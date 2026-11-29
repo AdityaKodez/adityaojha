@@ -318,9 +318,10 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   and idle glitch, with the foreground and `--verse-text-blend` theme tokens.
   Keep its built-in reduced-motion and offscreen pauses. The wave badge,
   separator dot, Earth + location pair, headline, and description reveal once
-  on mount in top-to-bottom reading order with a 3px blur, 10px rise, and
-  0.46s ease-out (`MOTION_EASE`). Reduced motion and no JavaScript show
-  everything immediately, sharp and fully visible. The footer
+  in reading order using CSS applied to the server-rendered HTML. The text
+  keeps its 3px blur, 10px rise, and 0.46s ease-out with the shared motion
+  easing token. Reduced motion and no JavaScript show everything immediately,
+  sharp and fully visible. The footer
   also has a slower one-time staggered entrance for its text and live status.
   The Earth reveals independently once it clears the bottom fade, with a
   80px viewport inset. It follows pointer movement with subtle spring-driven

@@ -6,67 +6,10 @@ import { VerseText } from "@/components/verse-text";
 import { heroConfig } from "@/config/hero";
 import { personalClientConfig } from "@/config/site-client";
 import { trackEvent } from "@/lib/analytics";
-import { MOTION_EASE } from "@/lib/motion";
-import { m, type Variants } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useHaptic } from "react-haptic";
 
-// Keep blur on the text itself, so the banner and section shell stay sharp.
-const textVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    filter: "blur(3px)",
-    y: 10,
-  },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: {
-      duration: 0.46,
-      ease: MOTION_EASE,
-      delay,
-      opacity: { duration: 0.24, ease: MOTION_EASE, delay },
-    },
-  }),
-};
-
-const badgeVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 5,
-    scale: 0.88,
-    rotate: -10,
-  },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    rotate: 0,
-    transition: {
-      duration: 0.38,
-      ease: MOTION_EASE,
-      delay,
-      opacity: { duration: 0.2, ease: MOTION_EASE, delay },
-    },
-  }),
-};
-
-const dotVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.5,
-  },
-  visible: (delay = 0) => ({
-    opacity: 1,
-    scale: 1,
-    transition: {
-      duration: 0.26,
-      ease: MOTION_EASE,
-      delay,
-    },
-  }),
-};
+import styles from "./hero.module.css";
 
 const locationTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: personalClientConfig.location.timeZone,
@@ -137,11 +80,7 @@ export function Hero() {
   }, []);
 
   return (
-    <m.section
-      className="relative z-20 space-y-4 px-6 pt-0"
-      initial="hidden"
-      animate="visible"
-    >
+    <section className="relative z-20 space-y-4 px-6 pt-0">
       <div className="flex flex-col items-start gap-2">
         <div className="w-full min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-sm:justify-between">
@@ -157,12 +96,7 @@ export function Hero() {
                 } as CSSProperties
               }
             />
-            <m.span
-              data-reveal=""
-              variants={badgeVariants}
-              custom={0.12}
-              className="no-js-visible flex items-center"
-            >
+            <span className={`${styles.wave} no-js-visible flex items-center`}>
               <span
                 className="inline-block text-xl leading-none"
                 onMouseEnter={() => {
@@ -192,25 +126,17 @@ export function Hero() {
                   />
                 )}
               </span>
-            </m.span>
+            </span>
             </div>
-            <m.span
-              data-reveal=""
-              variants={dotVariants}
-              custom={0.14}
+            <span
               aria-hidden="true"
-              className="no-js-visible size-2 rounded-full bg-muted ring-1 ring-inset ring-muted max-sm:hidden"
+              className={`${styles.dot} no-js-visible size-2 rounded-full bg-muted ring-1 ring-inset ring-muted max-sm:hidden`}
             />
             <Tooltip onOpenChange={setIsLocationTooltipOpen}>
               <TooltipTrigger
                 className="group micro-transition flex min-h-4 shrink-0 items-center whitespace-nowrap rounded-sm text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/20 hover:text-foreground sm:text-sm"
               >
-                <m.span
-                  data-reveal=""
-                  className="no-js-visible flex items-center gap-1.5"
-                  variants={textVariants}
-                  custom={0.16}
-                >
+                <span className={`${styles.location} no-js-visible flex items-center gap-1.5`}>
                   <SiteSticker
                     name="earth"
                     size={18}
@@ -222,7 +148,7 @@ export function Hero() {
                   <span className="inline-block font-sans">
                     {personalClientConfig.location.label}
                   </span>
-                </m.span>
+                </span>
               </TooltipTrigger>
               <TooltipContent>
                 <span className="font-sans text-xs tracking-wider">
@@ -232,11 +158,8 @@ export function Hero() {
             </Tooltip>
           </div>
 
-          <m.h1
-            data-reveal=""
-            className="no-js-visible text-lg sm:text-sm md:text-lg font-semibold leading-[1.05] tracking-tight text-balance"
-            variants={textVariants}
-            custom={0.22}
+          <h1
+            className={`${styles.headline} no-js-visible text-lg sm:text-sm md:text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
           >
             <span className="whitespace-nowrap">
               {heroConfig.headlineBefore} {heroConfig.highlightedPhrases[0]}
@@ -245,13 +168,10 @@ export function Hero() {
               in {heroConfig.highlightedPhrases[1]}
             </span>
             {headlineAfter}
-          </m.h1>
+          </h1>
 
-          <m.p
-            data-reveal=""
-            className="no-js-visible mt-2 text-sm text-muted-foreground max-sm:text-xs"
-            variants={textVariants}
-            custom={0.3}
+          <p
+            className={`${styles.description} no-js-visible mt-2 text-sm text-muted-foreground max-sm:text-xs`}
           >
             {afterHighlight === undefined ? (
               heroConfig.description
@@ -264,12 +184,12 @@ export function Hero() {
                 {afterHighlight}
               </>
             )}
-          </m.p>
+          </p>
 
         </div>
       </div>
 
       <audio src="/vibration.mp3" ref={vibrateAudio} loop preload="none" />
-    </m.section>
+    </section>
   );
 }
