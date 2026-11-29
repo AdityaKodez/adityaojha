@@ -374,9 +374,9 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   and dark mode.
 - The homepage OG route serves the 1200 × 630 banner at
   `public/images/og/home.png`. It places the name over blue dithered clouds
-  on a black background. Inner-route OG cards share the blue dithered clouds,
-  the dithered portfolio mark at the top right, and the page title in DM Sans
-  semibold at the bottom left. Keep the card artwork title-only and place
+  on a black background, with the dithered portfolio mark at the top right.
+  Inner-route OG cards share the clouds and mark, with the page title in DM
+  Sans semibold at the bottom left. Keep the card artwork title-only and place
   descriptions in the page metadata.
 - The 404 page is a standalone, full-viewport paper scene with the lost hiker,
   snail, mole, pine, sleeping fox, and grass drawn as inline SVG paths in
