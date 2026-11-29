@@ -1,8 +1,5 @@
-import { openGraphConfig } from "@/config/opengraph";
 import { projectsConfig } from "@/config/projects";
-import { siteConfig } from "@/config/site";
-import { getOgFonts, OG_CONTENT_TYPE, OG_SIZE, OgCard } from "@/lib/og/card";
-import { ImageResponse } from "next/og";
+import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/og/card";
 import { notFound } from "next/navigation";
 
 export const runtime = "nodejs";
@@ -27,13 +24,5 @@ export default async function Image({
   );
   if (!project) notFound();
 
-  return new ImageResponse(
-    <OgCard
-      eyebrow={openGraphConfig.routes.project.eyebrow}
-      title={project.title}
-      description={project.description}
-      footer={`${new URL(siteConfig.meta.url).host}/project/${project.id}`}
-    />,
-    { ...OG_SIZE, fonts: getOgFonts() },
-  );
+  return renderOgCard(project.title);
 }

@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./lib/fonts/**/*"],
     "/opengraph-image": ["./public/images/og/home.png"],
+    "/**/opengraph-image": ["./public/images/og/clouds.png", "./public/favicon.svg"],
   },
   images: {
     formats: ["image/avif", "image/webp"],

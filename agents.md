@@ -374,10 +374,10 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   and dark mode.
 - The homepage OG route serves the 1200 × 630 banner at
   `public/images/og/home.png`. It places the name over blue dithered clouds
-  on a black background. Public inner-route OG cards use a light palette,
-  centered Geist Serif headings, and the paper-cut garden from `config/opengraph.ts`.
-  Keep route descriptions, URLs, and install commands readable above the
-  artwork, with no dark grid or heavy panel.
+  on a black background. Inner-route OG cards share the blue dithered clouds,
+  the dithered portfolio mark at the top right, and the page title in DM Sans
+  semibold at the bottom left. Keep the card artwork title-only and place
+  descriptions in the page metadata.
 - The 404 page is a standalone, full-viewport paper scene with the lost hiker,
   snail, mole, pine, sleeping fox, and grass drawn as inline SVG paths in
   `app/not-found-illustrations.tsx`, with no raster images or embedded bitmaps.

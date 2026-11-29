@@ -1,5 +1,5 @@
 import { openGraphConfig } from "@/config/opengraph";
-import { siteConfig } from "@/config/site";
+import { ImageResponse } from "next/og";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createElement } from "react";
@@ -7,180 +7,94 @@ import { createElement } from "react";
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = "image/png";
 
-const SERIF = "Geist Serif";
-const SANS = "Geist";
-const MONO = "Geist Mono";
+const INSET_X = 96;
+const INSET_Y = 64;
+const LOGO_SIZE = 64;
+const TITLE_SIZE = 88;
+const FULL_SIZE_TITLE_LENGTH = 23;
+const TITLE_WIDTH = OG_SIZE.width - INSET_X * 2;
+const SHADE_FEATHER = 96;
 const { colors, artwork } = openGraphConfig;
 
-const loadFont = (file: string) =>
-  readFileSync(path.join(process.cwd(), "lib", "fonts", file));
+const fonts = [
+  {
+    name: "DM Sans",
+    data: readFileSync(path.join(process.cwd(), "lib/fonts/DM-Sans-Semibold.ttf")),
+    style: "normal" as const,
+    weight: 600 as const,
+  },
+];
 
-export function getOgFonts() {
-  return [
-    {
-      name: SERIF,
-      data: loadFont("GeistSerif-Regular.ttf"),
-      style: "normal" as const,
-      weight: 400 as const,
-    },
-    {
-      name: SANS,
-      data: loadFont("Geist-Regular.ttf"),
-      style: "normal" as const,
-      weight: 400 as const,
-    },
-    {
-      name: MONO,
-      data: loadFont("GeistMono-Regular.ttf"),
-      style: "normal" as const,
-      weight: 400 as const,
-    },
-  ];
-}
+const clouds = readFileSync(path.join(process.cwd(), "public", artwork), "base64");
+const logo = readFileSync(path.join(process.cwd(), "public/favicon.svg"), "base64");
 
-function clamp(text: string, max: number) {
-  const clean = text
-    .replace(/\u2318/g, "Cmd+")
-    .replace(/\s*\u2014\s*/g, ", ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max);
-  const at = cut.lastIndexOf(" ");
-  const body = (at > 0 ? cut.slice(0, at) : cut).replace(/[,;:.\s]+$/, "");
-  return `${body}…`;
-}
-
-function titleSize(length: number) {
-  if (length > 30) return 70;
-  if (length > 24) return 80;
-  if (length > 18) return 90;
-  return 104;
-}
-
-export type OgCardProps = {
-  eyebrow: string;
-  title: string;
-  description: string;
-  footer: string;
-  counter?: string;
-};
-
-export function OgCard({
-  eyebrow,
-  title,
-  description,
-  footer,
-  counter,
-}: OgCardProps) {
-  const heading = title.replace(/\s*\u2014\s*/g, ": ");
-  const garden = readFileSync(
-    path.join(process.cwd(), "public", artwork.src),
-    "base64",
+export function renderOgCard(title: string) {
+  const heading = title.replace(/\s*\u2014\s*/g, ", ").trim();
+  const fontSize = Math.min(
+    TITLE_SIZE,
+    Math.round((TITLE_SIZE * FULL_SIZE_TITLE_LENGTH) / Math.max(1, heading.length)),
+  );
+  const shadeWidth = Math.min(
+    OG_SIZE.width,
+    INSET_X + Math.round(heading.length * fontSize * 0.54) + 130,
   );
 
-  return (
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        alignItems: "center",
-        flexDirection: "column",
-        overflow: "hidden",
-        backgroundColor: colors.background,
-        color: colors.foreground,
-        fontFamily: SANS,
-      }}
-    >
-      {createElement("img", {
-        src: `data:image/png;base64,${garden}`,
-        alt: "",
-        width: OG_SIZE.width,
-        height: Math.round(OG_SIZE.width * artwork.height / artwork.width),
-        style: { position: "absolute", left: 0, bottom: -285 },
-      })}
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: 55,
-          alignItems: "center",
-          gap: 12,
-          fontSize: 20,
-          color: colors.mutedForeground,
-        }}
-      >
-        <span>{siteConfig.personal.fullName}</span>
-        <span>/</span>
-        <span>{eyebrow}</span>
-      </div>
-      {counter ? (
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            top: 59,
-            right: 56,
-            fontFamily: MONO,
-            fontSize: 16,
-            color: colors.mutedForeground,
-          }}
-        >
-          {counter}
-        </div>
-      ) : null}
+  return new ImageResponse(
+    (
       <div
         style={{
           display: "flex",
           position: "relative",
-          flexDirection: "column",
-          alignItems: "center",
-          width: 1000,
-          marginTop: 155,
-          textAlign: "center",
+          width: "100%",
+          height: "100%",
+          backgroundColor: colors.background,
+          color: colors.foreground,
+          fontFamily: "DM Sans",
         }}
       >
+        {createElement("img", {
+          src: `data:image/png;base64,${clouds}`,
+          alt: "",
+          ...OG_SIZE,
+          style: { position: "absolute", left: 0, top: 0 },
+        })}
         <div
           style={{
             display: "flex",
-            justifyContent: "center",
-            width: "100%",
-            fontFamily: SERIF,
-            fontSize: titleSize(heading.length),
-            fontWeight: 400,
-            lineHeight: 1.1,
-            letterSpacing: -1.5,
+            position: "absolute",
+            left: 0,
+            bottom: 0,
+            width: shadeWidth,
+            height: 250,
+            backgroundImage:
+              "linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7) 110px)",
+            maskImage: `linear-gradient(90deg, black 0px, black ${shadeWidth - SHADE_FEATHER}px, transparent ${shadeWidth}px)`,
+          }}
+        />
+        {createElement("img", {
+          src: `data:image/svg+xml;base64,${logo}`,
+          alt: "",
+          width: LOGO_SIZE,
+          height: LOGO_SIZE,
+          style: { position: "absolute", right: INSET_X, top: INSET_Y - 4 },
+        })}
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: INSET_X,
+            bottom: INSET_Y + 4,
+            maxWidth: TITLE_WIDTH,
+            fontSize,
+            fontWeight: 600,
+            lineHeight: 1,
+            overflowWrap: "break-word",
           }}
         >
           {heading}
         </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            width: 820,
-            marginTop: 20,
-            fontSize: 23,
-            lineHeight: 1.4,
-            color: colors.mutedForeground,
-          }}
-        >
-          {clamp(description, 180)}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 28,
-            fontFamily: MONO,
-            fontSize: 18,
-            lineHeight: 1.4,
-          }}
-        >
-          {footer}
-        </div>
       </div>
-    </div>
+    ),
+    { ...OG_SIZE, fonts },
   );
 }
