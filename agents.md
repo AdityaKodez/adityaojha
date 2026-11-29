@@ -372,10 +372,12 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   a sparkler, and walking back, alongside articulated petal placement, swaying
   lanterns, and a cat reacting. The live canvas preserves transparency in light
   and dark mode.
-- Public inner-route OG cards use the homepage OG's light palette, centered
-  Geist Serif heading, and paper-cut garden from `config/opengraph.ts`.
+- The homepage OG route serves the 1200 × 630 banner at
+  `public/images/og/home.png`. It places the name over blue dithered clouds
+  on a black background. Public inner-route OG cards use a light palette,
+  centered Geist Serif headings, and the paper-cut garden from `config/opengraph.ts`.
   Keep route descriptions, URLs, and install commands readable above the
-  artwork, with no dark grid or heavy panel. The homepage OG stays unchanged.
+  artwork, with no dark grid or heavy panel.
 - The 404 page is a standalone, full-viewport paper scene with the lost hiker,
   snail, mole, pine, sleeping fox, and grass drawn as inline SVG paths in
   `app/not-found-illustrations.tsx`, with no raster images or embedded bitmaps.

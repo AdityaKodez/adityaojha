@@ -3,7 +3,6 @@ import { footerConfig, siteConfig } from "@/config/site";
 const domain = new URL(siteConfig.meta.url).host;
 
 export const openGraphConfig = {
-  locationLabel: "Delhi, India",
   // Resolved light-theme tokens for the image renderer, which has no CSS cascade.
   colors: {
     background: "rgb(255, 255, 255)",

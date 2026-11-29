@@ -80,10 +80,10 @@ export const siteConfig: PortfolioConfig = {
     category: "technology",
     locale: "en_US",
     ogImage: {
-      url: "/opengraph-image",
+      url: "/opengraph-image?v=2",
       width: 1200,
       height: 630,
-      alt: "Aditya Ojha — building SaaS products in public",
+      alt: "Aditya Ojha in white serif type over blue dithered clouds on black",
     },
     twitterCreator: "@AdiKodez",
     icon: "/favicon.svg",
