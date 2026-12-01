@@ -1,3 +1,5 @@
+import "@/app/prose.css";
+import { MotionProvider } from "@/components/shared/motion-provider";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import { markdownComponents } from "@/lib/markdown/markdown-components";
@@ -89,10 +91,12 @@ export default async function ProjectPage({
   ]);
 
   return (
-    <ProjectContent
-      project={project}
-      weeklyDownloads={weeklyDownloads}
-      renderedContent={renderedContent}
-    />
+    <MotionProvider>
+      <ProjectContent
+        project={project}
+        weeklyDownloads={weeklyDownloads}
+        renderedContent={renderedContent}
+      />
+    </MotionProvider>
   );
 }

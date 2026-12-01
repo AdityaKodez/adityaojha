@@ -1,13 +1,19 @@
 "use client";
 
-import { Fragment, useRef, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import dynamic from "next/dynamic";
-import { m, useInView, useReducedMotion, useSpring, type Variants } from "motion/react";
 import { DiscordStatus } from "@/components/landing/discord-status";
 import { TrazoColophon } from "@/components/landing/trazo-colophon";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
-import { MOTION_EASE } from "@/lib/motion";
+import styles from "./footer-scene.module.css";
 
 const FooterEarth = dynamic(
   () =>
@@ -15,45 +21,79 @@ const FooterEarth = dynamic(
   { ssr: false },
 );
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, ease: MOTION_EASE },
-  },
-};
-const earthVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 1.1, ease: MOTION_EASE },
-  },
-};
-const parallaxSpring = { stiffness: 100, damping: 22, mass: 0.8 };
-const wordVariants: Variants = {
-  hidden: { opacity: 0, y: 6, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.65, ease: MOTION_EASE },
-  },
-};
-
 export function FooterScene({ children }: { children: ReactNode }) {
-  const reducedMotion = useReducedMotion();
+  const stackRef = useRef<HTMLDivElement>(null);
   const earthStageRef = useRef<HTMLDivElement>(null);
-  const earthMounted = useInView(earthStageRef, { once: true, margin: "400px" });
-  const x = useSpring(0, parallaxSpring);
-  const y = useSpring(0, parallaxSpring);
-  const rotate = useSpring(0, parallaxSpring);
+  const earthParallaxRef = useRef<HTMLDivElement>(null);
+  const [stackVisible, setStackVisible] = useState(false);
+  const [earthVisible, setEarthVisible] = useState(false);
+  const [earthMounted, setEarthMounted] = useState(false);
+
+  useEffect(() => {
+    const stackNode = stackRef.current;
+    const earthNode = earthStageRef.current;
+    if (typeof IntersectionObserver === "undefined") {
+      const id = window.requestAnimationFrame(() => {
+        setStackVisible(true);
+        setEarthVisible(true);
+        setEarthMounted(true);
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+
+    const observers: IntersectionObserver[] = [];
+
+    if (stackNode) {
+      const stackObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setStackVisible(true);
+            stackObserver.disconnect();
+          }
+        },
+        { rootMargin: "0px 0px -120px 0px", threshold: 0.5 },
+      );
+      stackObserver.observe(stackNode);
+      observers.push(stackObserver);
+    }
+
+    if (earthNode) {
+      const mountObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setEarthMounted(true);
+            mountObserver.disconnect();
+          }
+        },
+        { rootMargin: "400px 0px" },
+      );
+      mountObserver.observe(earthNode);
+      observers.push(mountObserver);
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setEarthVisible(true);
+            revealObserver.disconnect();
+          }
+        },
+        { rootMargin: "0px 0px -80px 0px", threshold: 0.1 },
+      );
+      revealObserver.observe(earthNode);
+      observers.push(revealObserver);
+    }
+
+    return () => {
+      for (const observer of observers) observer.disconnect();
+    };
+  }, []);
 
   const resetEarth = () => {
-    x.set(0);
-    y.set(0);
-    rotate.set(0);
+    const node = earthParallaxRef.current;
+    if (!node) return;
+    node.style.setProperty("--earth-x", "0px");
+    node.style.setProperty("--earth-y", "0px");
+    node.style.setProperty("--earth-r", "0deg");
   };
 
   return (
@@ -64,57 +104,52 @@ export function FooterScene({ children }: { children: ReactNode }) {
       <noscript>
         <style>{`[data-footer-reveal] [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style>
       </noscript>
-      <m.div
-        className="relative z-10 mx-auto flex max-w-[var(--frame-max-w)] flex-col items-center px-6 pt-14 sm:pt-20"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.5, margin: "0px 0px -120px 0px" }}
-        variants={{ visible: { transition: { staggerChildren: 0.16 } } }}
+      <div
+        ref={stackRef}
+        data-visible={stackVisible ? "true" : undefined}
+        className={`${styles.stack} relative z-10 mx-auto flex max-w-[var(--frame-max-w)] flex-col items-center px-6 pt-14 sm:pt-20`}
       >
         <figure className="max-w-sm text-center">
-          <m.blockquote
-            className="text-balance font-serif text-2xl italic leading-snug text-foreground"
-            variants={{ visible: { transition: { staggerChildren: 0.075 } } }}
-          >
+          <blockquote className="text-balance font-serif text-2xl italic leading-snug text-foreground">
             <p>
               <span className="sr-only">{footerConfig.quote}</span>
               <span aria-hidden="true">
                 {footerConfig.quote.split(" ").map((word, index) => (
                   <Fragment key={`${word}-${index}`}>
                     {index > 0 && " "}
-                    <m.span
+                    <span
                       data-reveal=""
-                      className="inline-block"
-                      variants={wordVariants}
+                      className={`${styles.word} inline-block`}
+                      style={{ "--word-delay": `${index * 75}ms` } as CSSProperties}
                     >
                       {word}
-                    </m.span>
+                    </span>
                   </Fragment>
                 ))}
               </span>
             </p>
-          </m.blockquote>
-          <m.figcaption
+          </blockquote>
+          <figcaption
             data-reveal=""
-            variants={itemVariants}
-            className="mt-4 font-mono text-[10px] tracking-[0.12em] text-muted-foreground"
+            className={`${styles.item} mt-4 font-mono text-[10px] tracking-[0.12em] text-muted-foreground`}
+            style={{ "--item-delay": "0ms" } as CSSProperties}
           >
             {footerConfig.attribution}
-          </m.figcaption>
+          </figcaption>
         </figure>
 
-        <m.div
+        <div
           data-reveal=""
-          variants={itemVariants}
-          className="mt-7 w-full max-w-[19rem]"
+          className={`${styles.item} mt-7 w-full max-w-[19rem]`}
+          style={{ "--item-delay": "160ms" } as CSSProperties}
         >
           <DiscordStatus />
-        </m.div>
+        </div>
 
-        <m.div
+        <div
           data-reveal=""
-          variants={itemVariants}
-          className="mt-5 flex flex-col items-center gap-1 sm:flex-row sm:gap-6"
+          className={`${styles.item} mt-5 flex flex-col items-center gap-1 sm:flex-row sm:gap-6`}
+          style={{ "--item-delay": "320ms" } as CSSProperties}
         >
           <p className="text-center font-mono text-[11px] leading-relaxed tracking-[0.06em] text-muted-foreground">
             {footerConfig.credit}
@@ -126,55 +161,50 @@ export function FooterScene({ children }: { children: ReactNode }) {
               aria-hidden="true"
             />
           </p>
-        </m.div>
+        </div>
 
-        <m.div
+        <div
           data-reveal=""
-          variants={itemVariants}
-          className="mt-4"
+          className={`${styles.item} mt-4`}
+          style={{ "--item-delay": "480ms" } as CSSProperties}
         >
           <TrazoColophon />
-        </m.div>
-      </m.div>
+        </div>
+      </div>
 
-      <m.div
+      <div
         ref={earthStageRef}
         aria-hidden="true"
         data-reveal=""
-        variants={earthVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1, margin: "0px 0px -80px 0px" }}
+        data-visible={earthVisible ? "true" : undefined}
         onPointerMove={(event) => {
-          if (reducedMotion || event.pointerType === "touch") return;
+          if (event.pointerType === "touch") return;
+          const node = earthParallaxRef.current;
+          if (!node) return;
           const bounds = event.currentTarget.getBoundingClientRect();
           const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
           const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
-          x.set(horizontal * 16);
-          y.set(vertical * 8);
-          rotate.set(horizontal * 1.2);
+          node.style.setProperty("--earth-x", `${(horizontal * 16).toFixed(2)}px`);
+          node.style.setProperty("--earth-y", `${(vertical * 8).toFixed(2)}px`);
+          node.style.setProperty("--earth-r", `${(horizontal * 1.2).toFixed(2)}deg`);
         }}
         onPointerLeave={resetEarth}
         onPointerCancel={resetEarth}
-        className="relative mt-2 h-48 select-none overflow-hidden sm:h-52"
+        className={`${styles.earthStage} relative mt-2 h-48 select-none overflow-hidden sm:h-52`}
       >
         <div className="relative left-1/2 h-full w-[calc(100%+24px)] min-w-180 -translate-x-1/2">
-          <m.div
-            className="h-full origin-bottom"
-            style={{
-              x: reducedMotion ? 0 : x,
-              y: reducedMotion ? 0 : y,
-              rotate: reducedMotion ? 0 : rotate,
-            }}
+          <div
+            ref={earthParallaxRef}
+            className={`${styles.earthParallax} h-full origin-bottom`}
           >
             {earthMounted ? <FooterEarth /> : null}
-          </m.div>
+          </div>
         </div>
 
         <div className="absolute inset-x-4 top-1/2 z-10 flex -translate-y-1/2 justify-center">
           {children}
         </div>
-      </m.div>
+      </div>
     </footer>
   );
 }

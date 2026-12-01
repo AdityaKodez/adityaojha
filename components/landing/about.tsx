@@ -1,7 +1,11 @@
+import dynamic from "next/dynamic";
 import { aboutGreetings, aboutItems, siteConfig } from "@/config/site";
 import { AboutGreeting } from "./about-greeting";
 import { AboutIllustration } from "./about-illustration";
-import { AboutMascots } from "./about-mascots";
+
+const AboutMascots = dynamic(() =>
+  import("./about-mascots").then((mod) => mod.AboutMascots),
+);
 
 export const About = () => {
   return (

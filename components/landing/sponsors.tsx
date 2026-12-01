@@ -11,7 +11,6 @@ import type { Sponsor } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { Message, Plus } from "@/components/shared/site-icons";
-import { m, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import {
   useCallback,
@@ -29,7 +28,6 @@ import { Signature } from "./signature";
 
 const Avvvatars = dynamic(() => import("avvvatars-react"), { ssr: false });
 
-const badgeSpring = { type: "spring", duration: 0.35, bounce: 0.3 } as const;
 const tooltipGlide =
   "transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 const tooltipFade =
@@ -38,7 +36,7 @@ const SEAT_PRICE_LABEL = `$${sponsorTiers.find((tier) => tier.enabled !== false)
 const hitTileClass =
   "group relative block size-14 shrink-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const visualTileClass =
-  "relative flex size-full items-center justify-center rounded-xl will-change-transform";
+  "relative flex size-full items-center justify-center rounded-xl will-change-transform motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-opacity motion-reduce:duration-150";
 const visualBadgeClass = `${visualTileClass} overflow-hidden`;
 
 const supportTiles = {
@@ -125,23 +123,16 @@ function TileFrame({
   onClick,
   children,
 }: TileFrameProps) {
-  const reduceMotion = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
 
   const active = hovered || focused;
-  const animate = reduceMotion
-    ? pressed
-      ? { opacity: 0.65 }
-      : active
-        ? { opacity: 0.8 }
-        : { opacity: 1 }
-    : pressed
-      ? { y: 0, scale: 0.94, rotate: 3 }
-      : active
-        ? { y: -4, scale: 1.08, rotate: -5 }
-        : { y: 0, scale: 1, rotate: 0 };
+  const stateClass = pressed
+    ? "motion-safe:scale-94 motion-safe:rotate-3 motion-reduce:opacity-65"
+    : active
+      ? "motion-safe:-translate-y-1 motion-safe:scale-108 motion-safe:-rotate-5 motion-reduce:opacity-80"
+      : "";
 
   const sharedEvents = {
     onPointerEnter: (event: PointerEvent<HTMLElement>) => {
@@ -170,14 +161,9 @@ function TileFrame({
   };
 
   const inner = (
-    <m.span
-      initial={false}
-      animate={animate}
-      transition={badgeSpring}
-      className={visualClassName}
-    >
+    <span className={cn(visualClassName, stateClass)}>
       {children}
-    </m.span>
+    </span>
   );
 
   const describedBy = tooltip.activeId === id ? tooltip.tooltipId : undefined;
@@ -234,7 +220,9 @@ function SponsorList({
                 alt=""
                 width={56}
                 height={56}
-                unoptimized
+                sizes="56px"
+                loading="lazy"
+                unoptimized={sponsor.logo.endsWith(".svg")}
                 className="size-full object-cover"
               />
             ) : (

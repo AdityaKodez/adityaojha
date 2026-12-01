@@ -61,7 +61,7 @@ export function Skills() {
   const categories = skillsSectionConfig.categories;
 
   return (
-    <section className="border-t border-dashed pt-6">
+    <section className="cv-auto border-t border-dashed pt-6">
       <h2 className="no-js-visible section-heading">
         {skillsSectionConfig.title}
       </h2>

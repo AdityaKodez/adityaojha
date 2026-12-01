@@ -5,14 +5,6 @@ import {
   ArrowUpRight,
   ImageIcon,
 } from "lucide-react";
-import {
-  AnimatePresence,
-  domAnimation,
-  LazyMotion,
-  m,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -20,6 +12,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ComponentType,
@@ -85,18 +78,30 @@ const defaultSampleProjects: ProjectExplorerItem[] = [
 ];
 
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-function subscribeHoverCapability(callback: () => void) {
-  const mql = window.matchMedia(HOVER_QUERY);
+function subscribeMediaQuery(query: string, callback: () => void) {
+  const mql = window.matchMedia(query);
   mql.addEventListener("change", callback);
   return () => mql.removeEventListener("change", callback);
 }
 
+const subscribeHoverCapability = (callback: () => void) =>
+  subscribeMediaQuery(HOVER_QUERY, callback);
 const getHoverSnapshot = () => window.matchMedia(HOVER_QUERY).matches;
+
+const subscribeReducedMotion = (callback: () => void) =>
+  subscribeMediaQuery(REDUCED_MOTION_QUERY, callback);
+const getReducedMotionSnapshot = () =>
+  window.matchMedia(REDUCED_MOTION_QUERY).matches;
+
 const getServerSnapshot = () => false;
 
 const PREVIEW_WIDTH = 300;
 const PREVIEW_HEIGHT = 240;
+const SPRING_STIFFNESS = 260;
+const SPRING_DAMPING = 26;
+const SPRING_MASS = 0.6;
 const PAPER_EDGE =
   "polygon(1% 2%, 12% 0.5%, 25% 1.5%, 38% 0%, 54% 1%, 69% 0.5%, 83% 1.5%, 98% 0%, 99% 14%, 98.5% 31%, 100% 48%, 99% 65%, 99.5% 82%, 98% 99%, 84% 98%, 70% 100%, 55% 98.5%, 40% 99.5%, 25% 98%, 11% 99.5%, 0% 98%, 1% 82%, 0% 65%, 1.5% 48%, 0.5% 31%, 1% 15%)";
 const PAPER_TEXTURE = {
@@ -220,7 +225,11 @@ function StatusBadge({ status }: { status: ProjectStatus }) {
 }
 
 interface PreviewHandlers {
-  onPreviewStart: (project: ProjectExplorerItem, anchor?: DOMRect) => void;
+  onPreviewStart: (
+    project: ProjectExplorerItem,
+    pointer?: { x: number; y: number },
+    anchor?: DOMRect,
+  ) => void;
   onPreviewEnd: () => void;
   showHoverPreview: boolean;
   onProjectClick?: (project: ProjectExplorerItem, targetType: "case_study" | "external_url", url: string) => void;
@@ -259,7 +268,10 @@ function WorkRow({
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
         onMouseEnter={
-          showHoverPreview ? () => onPreviewStart(project) : undefined
+          showHoverPreview
+            ? (event) =>
+                onPreviewStart(project, { x: event.clientX, y: event.clientY })
+            : undefined
         }
         onMouseLeave={showHoverPreview ? onPreviewEnd : undefined}
         onFocus={
@@ -267,6 +279,7 @@ function WorkRow({
             ? (event) =>
                 onPreviewStart(
                   project,
+                  undefined,
                   event.currentTarget.getBoundingClientRect(),
                 )
             : undefined
@@ -277,7 +290,7 @@ function WorkRow({
         <span className="min-w-0 flex-1 truncate text-sm font-medium transition-colors group-hover:text-primary group-focus-visible:text-primary">
           {subtitle ? (
             <>
-                <span className="inline font-medium text-foreground group-hover:text-primary group-focus-visible:text-primary">
+              <span className="inline font-medium text-foreground group-hover:text-primary group-focus-visible:text-primary">
                 {name}
               </span>
               <span className="ml-2 inline font-normal text-muted-foreground md:ml-4">
@@ -342,6 +355,23 @@ export function ProjectExplorer({
   className,
 }: ProjectExplorerProps) {
   const [activeProject, setActiveProject] = useState<ProjectExplorerItem | null>(null);
+  const [renderedProject, setRenderedProject] = useState<ProjectExplorerItem | null>(null);
+  const [previewVisible, setPreviewVisible] = useState(false);
+
+  const previewRef = useRef<HTMLDivElement>(null);
+  const exitTimerRef = useRef<number | null>(null);
+  const enterFrameRef = useRef<number | null>(null);
+  const springRef = useRef({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    tx: 0,
+    ty: 0,
+    initialized: false,
+    rafId: 0,
+    lastTime: 0,
+  });
 
   const projectsByYear = useMemo(() => {
     const enabledProjects = projects
@@ -385,65 +415,184 @@ export function ProjectExplorer({
     getHoverSnapshot,
     getServerSnapshot,
   );
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getServerSnapshot,
+  );
 
-  const springX = useSpring(0, { stiffness: 260, damping: 26, mass: 0.6 });
-  const springY = useSpring(0, { stiffness: 260, damping: 26, mass: 0.6 });
+  const stepSpring = useCallback(function tick(now: number) {
+    const s = springRef.current;
+    const dt = Math.min(0.05, Math.max(0.001, (now - s.lastTime) / 1000));
+    s.lastTime = now;
+
+    const ax = (-SPRING_STIFFNESS * (s.x - s.tx) - SPRING_DAMPING * s.vx) / SPRING_MASS;
+    const ay = (-SPRING_STIFFNESS * (s.y - s.ty) - SPRING_DAMPING * s.vy) / SPRING_MASS;
+    s.vx += ax * dt;
+    s.vy += ay * dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+
+    if (previewRef.current) {
+      previewRef.current.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`;
+    }
+
+    const settled =
+      Math.abs(s.x - s.tx) < 0.25 &&
+      Math.abs(s.y - s.ty) < 0.25 &&
+      Math.abs(s.vx) < 0.5 &&
+      Math.abs(s.vy) < 0.5;
+
+    if (settled) {
+      s.x = s.tx;
+      s.y = s.ty;
+      s.vx = 0;
+      s.vy = 0;
+      if (previewRef.current) {
+        previewRef.current.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`;
+      }
+      s.rafId = 0;
+    } else {
+      s.rafId = window.requestAnimationFrame(tick);
+    }
+  }, []);
+
+  const setSpringTarget = useCallback(
+    (tx: number, ty: number, snap = false) => {
+      const s = springRef.current;
+      s.tx = tx;
+      s.ty = ty;
+      if (snap || !s.initialized) {
+        s.x = tx;
+        s.y = ty;
+        s.vx = 0;
+        s.vy = 0;
+        s.initialized = true;
+        if (previewRef.current) {
+          previewRef.current.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`;
+        }
+        return;
+      }
+      if (!s.rafId) {
+        s.lastTime = performance.now();
+        s.rafId = window.requestAnimationFrame(stepSpring);
+      }
+    },
+    [stepSpring],
+  );
+
+  const handlePreviewEnd = useCallback(() => {
+    setActiveProject(null);
+    setPreviewVisible(false);
+    if (enterFrameRef.current) {
+      window.cancelAnimationFrame(enterFrameRef.current);
+      enterFrameRef.current = null;
+    }
+    if (exitTimerRef.current) {
+      window.clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = window.setTimeout(() => {
+      setRenderedProject(null);
+      springRef.current.initialized = false;
+      exitTimerRef.current = null;
+    }, 180);
+  }, []);
 
   useEffect(() => {
-    const hide = () => setActiveProject(null);
-    window.addEventListener("scroll", hide, { passive: true });
-    return () => window.removeEventListener("scroll", hide);
-  }, []);
+    const spring = springRef.current;
+    window.addEventListener("scroll", handlePreviewEnd, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handlePreviewEnd);
+      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+      if (enterFrameRef.current) window.cancelAnimationFrame(enterFrameRef.current);
+      if (spring.rafId) {
+        window.cancelAnimationFrame(spring.rafId);
+      }
+    };
+  }, [handlePreviewEnd]);
+
+  const computePointerTarget = (clientX: number, clientY: number) => {
+    const flip = clientX > window.innerWidth - PREVIEW_WIDTH - 48;
+    return {
+      x: clientX + (flip ? -(PREVIEW_WIDTH + 24) : 24),
+      y: Math.max(
+        16,
+        Math.min(
+          clientY - PREVIEW_HEIGHT / 2,
+          window.innerHeight - PREVIEW_HEIGHT - 24,
+        ),
+      ),
+    };
+  };
 
   const handleMouseMove = useCallback(
     (event: React.MouseEvent) => {
       if (!showHoverPreview || !activeProject) return;
-      const flip = event.clientX > window.innerWidth - PREVIEW_WIDTH - 48;
-      springX.set(event.clientX + (flip ? -(PREVIEW_WIDTH + 24) : 24));
-      springY.set(
-        Math.max(
-          16,
-          Math.min(
-            event.clientY - PREVIEW_HEIGHT / 2,
-            window.innerHeight - PREVIEW_HEIGHT - 24,
-          ),
-        ),
-      );
+      const target = computePointerTarget(event.clientX, event.clientY);
+      setSpringTarget(target.x, target.y);
     },
-    [springX, springY, showHoverPreview, activeProject],
+    [setSpringTarget, showHoverPreview, activeProject],
   );
 
   const handlePreviewStart = useCallback(
-    (project: ProjectExplorerItem, anchor?: DOMRect) => {
+    (
+      project: ProjectExplorerItem,
+      pointer?: { x: number; y: number },
+      anchor?: DOMRect,
+    ) => {
       if (!showHoverPreview) return;
+      if (exitTimerRef.current) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+      if (enterFrameRef.current) {
+        window.cancelAnimationFrame(enterFrameRef.current);
+        enterFrameRef.current = null;
+      }
+
+      const wasHidden = !activeProject;
       setActiveProject(project);
+      setRenderedProject(project);
+
       if (anchor) {
         const flip = anchor.right > window.innerWidth - PREVIEW_WIDTH - 48;
-        springX.set(
+        setSpringTarget(
           flip ? anchor.left - PREVIEW_WIDTH - 16 : anchor.right + 16,
-        );
-        springY.set(
           Math.max(
             16,
             Math.min(anchor.top, window.innerHeight - PREVIEW_HEIGHT - 24),
           ),
+          wasHidden,
         );
+      } else if (pointer) {
+        const target = computePointerTarget(pointer.x, pointer.y);
+        setSpringTarget(target.x, target.y, wasHidden);
+      }
+
+      if (wasHidden) {
+        setPreviewVisible(false);
+        enterFrameRef.current = window.requestAnimationFrame(() => {
+          enterFrameRef.current = null;
+          if (previewRef.current) {
+            const s = springRef.current;
+            previewRef.current.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`;
+          }
+          setPreviewVisible(true);
+        });
+      } else {
+        setPreviewVisible(true);
       }
     },
-    [springX, springY, showHoverPreview],
+    [activeProject, setSpringTarget, showHoverPreview],
   );
 
-  const handlePreviewEnd = useCallback(() => setActiveProject(null), []);
-
-  const showPreview = showHoverPreview && canHover && !prefersReducedMotion && Boolean(activeProject);
-
+  const allowPreview = showHoverPreview && canHover && !prefersReducedMotion;
+  const previewItem = allowPreview ? renderedProject : null;
   const hasImage = Boolean(
-    activeProject?.image && activeProject?.showImage !== false,
+    previewItem?.image && previewItem?.showImage !== false,
   );
 
   return (
-    <LazyMotion features={domAnimation}>
     <section
       id={id}
       className={cn(showHeading && "border-t border-dashed", "pt-6", className)}
@@ -489,90 +638,88 @@ export function ProjectExplorer({
                 </span>
               </button>
 
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <m.ul
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="ml-2 overflow-hidden"
-                  >
-                    {group.projects.map((project) => (
-                      <WorkRow
-                        key={project.id}
-                        project={project}
-                        onPreviewStart={handlePreviewStart}
-                        onPreviewEnd={handlePreviewEnd}
-                        showHoverPreview={showHoverPreview}
-                        onProjectClick={onProjectClick}
-                        linkIcon={linkIcon}
-                      />
-                    ))}
-                  </m.ul>
+              <div
+                aria-hidden={!isOpen}
+                inert={!isOpen || undefined}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                  isOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "pointer-events-none grid-rows-[0fr] opacity-0",
                 )}
-              </AnimatePresence>
+              >
+                <ul className="ml-2 min-h-0 overflow-hidden">
+                  {group.projects.map((project) => (
+                    <WorkRow
+                      key={project.id}
+                      project={project}
+                      onPreviewStart={handlePreviewStart}
+                      onPreviewEnd={handlePreviewEnd}
+                      showHoverPreview={showHoverPreview}
+                      onProjectClick={onProjectClick}
+                      linkIcon={linkIcon}
+                    />
+                  ))}
+                </ul>
+              </div>
             </div>
           );
         })}
       </div>
 
-      <AnimatePresence>
-        {showPreview && activeProject ? (
-          <m.div
-            key={activeProject.id}
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
-            animate={{ opacity: 1, scale: 1, rotate: 1.5 }}
-            exit={{ opacity: 0, scale: 0.95, rotate: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            style={{ x: springX, y: springY }}
-            className="pointer-events-none fixed left-0 top-0 z-50 w-[300px] drop-shadow-[2px_4px_6px_var(--border)]"
+      {previewItem ? (
+        <div
+          ref={previewRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed left-0 top-0 z-50 w-[300px] drop-shadow-[2px_4px_6px_var(--border)] will-change-transform"
+        >
+          <div
+            className={cn(
+              "relative isolate bg-card p-3 text-card-foreground transition-[opacity,transform] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              previewVisible
+                ? "scale-100 rotate-[1.5deg] opacity-100"
+                : "scale-[0.92] -rotate-2 opacity-0",
+            )}
+            style={{ clipPath: PAPER_EDGE }}
           >
             <div
-              className="relative isolate bg-card p-3 text-card-foreground"
-              style={{ clipPath: PAPER_EDGE }}
-            >
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08]"
+              style={PAPER_TEXTURE}
+            />
+            <div className="relative overflow-hidden bg-muted/40">
+              {hasImage ? (
+                <Image
+                  src={previewItem.image!}
+                  alt={previewItem.imageAlt ?? ""}
+                  width={600}
+                  height={338}
+                  sizes="276px"
+                  className="aspect-video w-full object-cover saturate-[0.7]"
+                />
+              ) : (
+                <div className="flex aspect-video w-full items-center justify-center text-muted-foreground">
+                  <ImageIcon aria-hidden="true" className="size-8 stroke-[1.25]" />
+                </div>
+              )}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08]"
+                className="pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-multiply dark:mix-blend-screen"
                 style={PAPER_TEXTURE}
               />
-              <div className="relative overflow-hidden bg-muted/40">
-                {hasImage ? (
-                  <Image
-                    src={activeProject.image!}
-                    alt={activeProject.imageAlt ?? ""}
-                    width={600}
-                    height={338}
-                    sizes="276px"
-                    className="aspect-video w-full object-cover saturate-[0.7]"
-                  />
-                ) : (
-                  <div className="flex aspect-video w-full items-center justify-center text-muted-foreground">
-                    <ImageIcon aria-hidden="true" className="size-8 stroke-[1.25]" />
-                  </div>
-                )}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-multiply dark:mix-blend-screen"
-                  style={PAPER_TEXTURE}
-                />
-              </div>
-              <div className="flex items-start gap-3 pt-2">
-                <div className="line-clamp-2 min-w-0 flex-1 font-serif text-lg italic leading-5">
-                  {activeProject.title}
-                </div>
-                <span className="shrink-0 pt-1 font-mono text-[10px] text-muted-foreground">
-                  {activeProject.year}
-                </span>
-              </div>
             </div>
-          </m.div>
-        ) : null}
-      </AnimatePresence>
+            <div className="flex items-start gap-3 pt-2">
+              <div className="line-clamp-2 min-w-0 flex-1 font-serif text-lg italic leading-5">
+                {previewItem.title}
+              </div>
+              <span className="shrink-0 pt-1 font-mono text-[10px] text-muted-foreground">
+                {previewItem.year}
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
-    </LazyMotion>
   );
 }
 

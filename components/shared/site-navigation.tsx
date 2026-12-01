@@ -1,19 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { m } from "motion/react";
 import { Plus } from "@/components/shared/site-icons";
 import { getNavigationIcon } from "@/components/showcase/component-icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { navigationConfig, navigationItems } from "@/config/navigation";
 import type { SiteNavigationItem } from "@/config/types";
-import { revealDelay, revealOnMount } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import styles from "./site-header.module.css";
-
-const MotionLink = m.create(Link);
 
 export function isNavigationItemActive(item: SiteNavigationItem, pathname: string) {
   const path = item.href;
@@ -32,15 +28,14 @@ export function SiteNavigationMenu() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <m.button
+        <button
           type="button"
-          {...revealOnMount({ y: -10 })}
           aria-label={open ? navigationConfig.close : navigationConfig.menu}
           className={cn(styles.tab, styles.mobileTrigger, "cursor-pointer")}
         >
           <span className={styles.label}>{navigationConfig.menu}</span>
           <span aria-hidden="true" className={styles.tile}><Plus className={styles.plus} /></span>
-        </m.button>
+        </button>
       </PopoverTrigger>
       <PopoverContent
         aria-label={navigationConfig.label}
@@ -54,13 +49,14 @@ export function SiteNavigationMenu() {
           {siteNavigationItems.map((item, index) => {
             const isActive = isNavigationItemActive(item, pathname);
             return (
-              <MotionLink
+              <Link
                 key={item.id}
-                {...revealOnMount({ y: -6, delay: revealDelay(index, 0.04, 0.16) })}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setOpen(false)}
+                style={{ "--item-delay": `${Math.min(index * 40, 160)}ms` } as CSSProperties}
                 className={cn(
+                  styles.menuItemReveal,
                   "group flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm micro-transition hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
                   isActive ? "bg-secondary text-foreground" : "text-muted-foreground",
                 )}
@@ -68,7 +64,7 @@ export function SiteNavigationMenu() {
                 <item.Icon className="size-6 shrink-0" />
                 <span>{item.label}</span>
                 {isActive && <span aria-hidden="true" className="ml-auto size-1 rounded-full bg-primary" />}
-              </MotionLink>
+              </Link>
             );
           })}
         </nav>

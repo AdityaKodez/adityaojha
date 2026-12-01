@@ -6,9 +6,30 @@ import { cn } from "@/lib/utils";
 import { reveal, revealDelay } from "@/lib/motion";
 import styles from "./bookshelf.module.css";
 
-// Load layout-projection features lazily so routes only download domMax when
-// the bookshelf hydrates, while keeping the component self-contained for registry consumers.
-const loadDomMax = () => import("motion/react").then((mod) => mod.domMax);
+// Load layout-projection features only once the bookshelf approaches the
+// viewport or is interacted with, so below-the-fold shelves do not download
+// domMax or force layout reads during initial page load.
+type DomMaxBundle = typeof import("motion/react").domMax;
+let domMaxPromise: Promise<DomMaxBundle> | null = null;
+const domMaxWaiters = new Set<(bundle: DomMaxBundle) => void>();
+
+function triggerDomMaxLoad() {
+  if (!domMaxPromise) {
+    domMaxPromise = import("motion/react").then((mod) => mod.domMax);
+  }
+  if (domMaxWaiters.size > 0) {
+    domMaxPromise.then((bundle) => {
+      for (const resolve of domMaxWaiters) resolve(bundle);
+      domMaxWaiters.clear();
+    });
+  }
+}
+
+const loadDomMax = () =>
+  domMaxPromise ??
+  new Promise<DomMaxBundle>((resolve) => {
+    domMaxWaiters.add(resolve);
+  });
 
 const TRANSITION = { duration: 0.38, ease: [0.22, 1, 0.36, 1] as const };
 const LIFT_TRANSITION = {
@@ -93,6 +114,7 @@ export function Bookshelf({
     ? selectedId
     : null;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [nearViewport, setNearViewport] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -101,6 +123,28 @@ export function Bookshelf({
   const lift = Number.isFinite(liftAmount)
     ? Math.min(20, Math.max(0, liftAmount))
     : 10;
+
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      triggerDomMaxLoad();
+      const id = window.requestAnimationFrame(() => setNearViewport(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearViewport(true);
+          triggerDomMaxLoad();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     function dismissOutside(event: PointerEvent) {
@@ -135,22 +179,25 @@ export function Bookshelf({
   }, []);
 
   useEffect(() => {
-    if (!activeId) return;
-    const book = root.current?.querySelector<HTMLElement>(
-      `[data-bookshelf-book="${CSS.escape(activeId)}"]`,
-    );
-    const position = book?.parentElement;
-    const railElement = rail.current;
-    if (!position || !railElement) return;
-    const max = railElement.scrollWidth - railElement.clientWidth;
-    const centered =
-      position.offsetLeft -
-      (railElement.clientWidth - position.offsetWidth) / 2;
-    const next = Math.max(0, Math.min(max, centered));
-    if (Math.abs(next - railElement.scrollLeft) > 1) {
-      railElement.scrollLeft = next;
-    }
-  }, [activeId, books]);
+    if (!activeId || !nearViewport) return;
+    const frameId = window.requestAnimationFrame(() => {
+      const book = root.current?.querySelector<HTMLElement>(
+        `[data-bookshelf-book="${CSS.escape(activeId)}"]`,
+      );
+      const position = book?.parentElement;
+      const railElement = rail.current;
+      if (!position || !railElement) return;
+      const max = railElement.scrollWidth - railElement.clientWidth;
+      const centered =
+        position.offsetLeft -
+        (railElement.clientWidth - position.offsetWidth) / 2;
+      const next = Math.max(0, Math.min(max, centered));
+      if (Math.abs(next - railElement.scrollLeft) > 1) {
+        railElement.scrollLeft = next;
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [activeId, books, nearViewport]);
 
   if (books.length === 0) {
     return (
@@ -173,6 +220,8 @@ export function Bookshelf({
       role="group"
       aria-label={label}
       className={cn(styles.shelf, className)}
+      onPointerEnter={triggerDomMaxLoad}
+      onFocusCapture={triggerDomMaxLoad}
     >
       <noscript>
         <style>{`.${styles.reveal} { opacity: 1 !important; transform: none !important; }`}</style>

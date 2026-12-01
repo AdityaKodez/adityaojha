@@ -91,7 +91,17 @@ export function FrameGutters() {
       }
     };
 
+    let measured = false;
+    const invalidateMeasure = () => {
+      measured = false;
+      boxes = [];
+    };
+
     const onPointerMove = (event: PointerEvent) => {
+      if (!measured) {
+        measure();
+        measured = true;
+      }
       clientX = event.clientX;
       clientY = event.clientY;
       if (frame === 0) frame = requestAnimationFrame(paint);
@@ -110,10 +120,11 @@ export function FrameGutters() {
       if (frame !== 0) cancelAnimationFrame(frame);
       frame = 0;
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", invalidateMeasure);
       document.documentElement.removeEventListener("pointerleave", dim);
       window.removeEventListener("blur", dim);
       dim();
+      invalidateMeasure();
     };
 
     const updateListeners = () => {
@@ -122,9 +133,8 @@ export function FrameGutters() {
         return;
       }
 
-      measure();
       window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("resize", measure);
+      window.addEventListener("resize", invalidateMeasure);
       document.documentElement.addEventListener("pointerleave", dim);
       window.addEventListener("blur", dim);
     };

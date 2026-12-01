@@ -65,8 +65,19 @@ export function FooterEarth() {
       mapContext.fill("evenodd");
     }
     const land = mapContext.getImageData(0, 0, map.width, map.height).data;
-    const palette = ["deep", "ocean", "light", "cloud"].map((name) =>
-      readColor(canvas, `--footer-earth-${name}`),
+    const isLittleEndian = (() => {
+      const buf = new ArrayBuffer(4);
+      new Uint32Array(buf)[0] = 0x11223344;
+      return new Uint8Array(buf)[0] === 0x44;
+    })();
+    const packColor = ([r, g, b]: number[]) =>
+      isLittleEndian
+        ? ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
+        : ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
+    const palette32 = new Uint32Array(
+      ["deep", "ocean", "light", "cloud"].map((name) =>
+        packColor(readColor(canvas, `--footer-earth-${name}`)),
+      ),
     );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -75,6 +86,91 @@ export function FooterEarth() {
     let elapsed = 0;
     let orbit: Animation | undefined;
     let imageBuffer: ImageData | null = null;
+    let pixels32: Uint32Array | null = null;
+
+    // Precomputed per-visible-sphere-pixel lookup tables, rebuilt only on resize.
+    let sphereCount = 0;
+    let spPixelIdx = new Int32Array(0);
+    let spBaseLon = new Float32Array(0);
+    let spSinLat17 = new Float32Array(0);
+    let spLat36 = new Float32Array(0);
+    let spLat23 = new Float32Array(0);
+    let spLat53 = new Float32Array(0);
+    let spSinLat29 = new Float32Array(0);
+    let spMapRowOff = new Int32Array(0);
+    let spLight = new Float32Array(0);
+    let spThreshold = new Float32Array(0);
+    let spEdge = new Float32Array(0);
+
+    const buildSphereLut = (width: number, height: number) => {
+      const radius = width * 0.68;
+      const centerY = height + Math.sqrt(radius * radius - (width * width) / 4);
+      const halfWidth = width / 2;
+      const maxPixels = width * height;
+
+      const tmpPixelIdx = new Int32Array(maxPixels);
+      const tmpBaseLon = new Float32Array(maxPixels);
+      const tmpSinLat17 = new Float32Array(maxPixels);
+      const tmpLat36 = new Float32Array(maxPixels);
+      const tmpLat23 = new Float32Array(maxPixels);
+      const tmpLat53 = new Float32Array(maxPixels);
+      const tmpSinLat29 = new Float32Array(maxPixels);
+      const tmpMapRowOff = new Int32Array(maxPixels);
+      const tmpLight = new Float32Array(maxPixels);
+      const tmpThreshold = new Float32Array(maxPixels);
+      const tmpEdge = new Float32Array(maxPixels);
+
+      let count = 0;
+      for (let row = 0; row < height; row++) {
+        const y = (centerY - row) / radius;
+        const ySq = y * y;
+        const ditherRow = (row & 3) * 4;
+        const rowPixelOff = row * width;
+
+        for (let column = 0; column < width; column++) {
+          const x = (column - halfWidth) / radius;
+          const distance = x * x + ySq;
+          if (distance >= 1) continue;
+
+          const z = Math.sqrt(1 - distance);
+          const latitude = Math.asin(y * 0.66 - z * 0.75);
+          const baseLon = Math.atan2(x, y * 0.75 + z * 0.66);
+          const mapY = Math.min(
+            map.height - 1,
+            Math.floor((0.5 - latitude / Math.PI) * map.height),
+          );
+          const light = Math.max(0, Math.min(1, 0.22 + x * 0.4 + y * 0.06 + z * 0.4));
+          const threshold = (DITHER[ditherRow + (column & 3)] + 0.5) / 16;
+          const edge = Math.min(1, z * 3.5);
+
+          tmpPixelIdx[count] = rowPixelOff + column;
+          tmpBaseLon[count] = baseLon;
+          tmpSinLat17[count] = Math.sin(latitude * 17) * 1.7;
+          tmpLat36[count] = latitude * 36;
+          tmpLat23[count] = latitude * 23;
+          tmpLat53[count] = latitude * 53;
+          tmpSinLat29[count] = Math.sin(latitude * 29) * 0.05;
+          tmpMapRowOff[count] = mapY * map.width;
+          tmpLight[count] = light;
+          tmpThreshold[count] = threshold;
+          tmpEdge[count] = edge;
+          count++;
+        }
+      }
+
+      sphereCount = count;
+      spPixelIdx = tmpPixelIdx.subarray(0, count);
+      spBaseLon = tmpBaseLon.subarray(0, count);
+      spSinLat17 = tmpSinLat17.subarray(0, count);
+      spLat36 = tmpLat36.subarray(0, count);
+      spLat23 = tmpLat23.subarray(0, count);
+      spLat53 = tmpLat53.subarray(0, count);
+      spSinLat29 = tmpSinLat29.subarray(0, count);
+      spMapRowOff = tmpMapRowOff.subarray(0, count);
+      spLight = tmpLight.subarray(0, count);
+      spThreshold = tmpThreshold.subarray(0, count);
+      spEdge = tmpEdge.subarray(0, count);
+    };
 
     const updateOrbit = () => {
       if (!orbit) return;
@@ -88,63 +184,66 @@ export function FooterEarth() {
       }
     };
 
+    const INV_TWO_PI = 1 / (Math.PI * 2);
+    const mapWidth = map.width;
+    const pal0 = palette32[0];
+    const pal1 = palette32[1];
+    const pal2 = palette32[2];
+    const pal3 = palette32[3];
+
     const draw = () => {
       const width = canvas.width;
       const height = canvas.height;
-      if (width <= 1 || height <= 1) return;
-      if (!imageBuffer || imageBuffer.width !== width || imageBuffer.height !== height) {
-        imageBuffer = context.createImageData(width, height);
-      } else {
-        imageBuffer.data.fill(0);
-      }
-      const image = imageBuffer;
-      const radius = width * 0.68;
-      const centerY = height + Math.sqrt(radius * radius - width * width / 4);
+      if (width <= 1 || height <= 1 || !imageBuffer || !pixels32) return;
+      pixels32.fill(0);
       const angle = 0.1 + elapsed * 0.000018;
 
-      for (let row = 0; row < height; row++) {
-        for (let column = 0; column < width; column++) {
-          const x = (column - width / 2) / radius;
-          const y = (centerY - row) / radius;
-          const distance = x * x + y * y;
-          if (distance >= 1) continue;
+      for (let i = 0; i < sphereCount; i++) {
+        const longitude = spBaseLon[i] + angle;
+        const wrapped = (longitude * INV_TWO_PI + 1.5) % 1;
+        const mapX = Math.floor(wrapped * mapWidth);
+        const isLand = land[(spMapRowOff[i] + mapX) * 4 + 3] > 0;
+        const clouds =
+          Math.sin(longitude * 14 + spSinLat17[i]) +
+          Math.sin(spLat36[i] + longitude * 5) * 0.65 +
+          Math.sin(longitude * 31 - spLat23[i]) * 0.3 +
+          Math.sin(longitude * 71 + spLat53[i]) * 0.16;
+        const light = spLight[i];
+        const terrain = Math.sin(longitude * 24) * spSinLat29[i];
+        const cloudDetail = Math.max(0, Math.min(0.12, (clouds - 0.8) * 0.12));
+        const detail = (isLand ? 0.12 + terrain : 0) + cloudDetail;
+        const brightness = Math.min(0.99, light * 0.8 + detail);
+        const threshold = spThreshold[i];
+        if (threshold > spEdge[i] * Math.min(1, 0.48 + brightness * 0.75)) continue;
 
-          const z = Math.sqrt(1 - distance);
-          const latitude = Math.asin(y * 0.66 - z * 0.75);
-          const longitude = Math.atan2(x, y * 0.75 + z * 0.66) + angle;
-          const mapX = Math.floor((longitude / (Math.PI * 2) + 1.5) % 1 * map.width);
-          const mapY = Math.min(map.height - 1, Math.floor((0.5 - latitude / Math.PI) * map.height));
-          const isLand = land[(mapY * map.width + mapX) * 4 + 3] > 0;
-          const clouds = Math.sin(longitude * 14 + Math.sin(latitude * 17) * 1.7) +
-            Math.sin(latitude * 36 + longitude * 5) * 0.65 +
-            Math.sin(longitude * 31 - latitude * 23) * 0.3 +
-            Math.sin(longitude * 71 + latitude * 53) * 0.16;
-          const light = Math.max(0, Math.min(1, 0.22 + x * 0.4 + y * 0.06 + z * 0.4));
-          const terrain = Math.sin(longitude * 24) * Math.sin(latitude * 29) * 0.05;
-          const detail = (isLand ? 0.12 + terrain : 0) + Math.max(0, Math.min(0.12, (clouds - 0.8) * 0.12));
-          const brightness = Math.min(0.99, light * 0.8 + detail);
-          const threshold = (DITHER[(row % 4) * 4 + column % 4] + 0.5) / 16;
-          const edge = Math.min(1, z * 3.5);
-          if (threshold > edge * Math.min(1, 0.48 + brightness * 0.75)) continue;
-
-          const shade = Math.floor(brightness * 3 + threshold);
-          const level = clouds > 1.5 && light > 0.58
+        const shade = Math.floor(brightness * 3 + threshold);
+        const level =
+          clouds > 1.5 && light > 0.58
             ? 3
-            : isLand ? Math.min(2, Math.max(1, shade + 1)) : Math.min(1, shade);
-          const offset = (row * width + column) * 4;
-          image.data[offset] = palette[level][0];
-          image.data[offset + 1] = palette[level][1];
-          image.data[offset + 2] = palette[level][2];
-          image.data[offset + 3] = 255;
-        }
+            : isLand
+              ? Math.min(2, Math.max(1, shade + 1))
+              : Math.min(1, shade);
+        pixels32[spPixelIdx[i]] =
+          level === 0 ? pal0 : level === 1 ? pal1 : level === 2 ? pal2 : pal3;
       }
-      context.putImageData(image, 0, 0);
+      context.putImageData(imageBuffer, 0, 0);
     };
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.round(bounds.width / PIXEL_SIZE));
-      canvas.height = Math.max(1, Math.round(bounds.height / PIXEL_SIZE));
+      const nextWidth = Math.max(1, Math.round(bounds.width / PIXEL_SIZE));
+      const nextHeight = Math.max(1, Math.round(bounds.height / PIXEL_SIZE));
+      if (
+        !imageBuffer ||
+        canvas.width !== nextWidth ||
+        canvas.height !== nextHeight
+      ) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        imageBuffer = context.createImageData(nextWidth, nextHeight);
+        pixels32 = new Uint32Array(imageBuffer.data.buffer);
+        buildSphereLut(nextWidth, nextHeight);
+      }
       const orbitTime = orbit?.currentTime ?? 0;
       orbit?.cancel();
       orbit = satelliteRef.current?.animate(satelliteOrbit(bounds.width, bounds.height, footer?.clientWidth ?? bounds.width), {
