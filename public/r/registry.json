@@ -5,6 +5,35 @@
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "press-button",
+      "type": "registry:ui",
+      "title": "Press button",
+      "description": "A beveled action button with press feedback, a rotating loading transition, and an expanding confirmation label.",
+      "author": "Aditya Ojha <https://akoder.xyz>",
+      "categories": [
+        "button",
+        "animation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "docs": "https://akoder.xyz/components/press-button",
+        "source": "https://github.com/AdityaKodez/adityaojha/blob/main/components/ui/press-button.tsx"
+      },
+      "files": [
+        {
+          "path": "components/ui/press-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/press-button.module.css",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "Install with `npx shadcn add @akoder/press-button`. Import `PressButton` from `@/components/ui/press-button` and render `<PressButton variant=\"push\">Save</PressButton>`. Set `state` to `loading` while an action runs and `success` when it completes."
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "usage-card",
       "type": "registry:ui",
       "title": "Usage card",

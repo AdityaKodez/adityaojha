@@ -65,6 +65,19 @@ export const componentsPageBenefits = [
 
 export const componentRegistry: ComponentDoc[] = [
   {
+    id: "press-button",
+    title: "Press button",
+    summary: "A beveled button that flips from label to spinner to confirmation.",
+    description:
+      "A tactile action button with a beveled face, a loading spinner that tips into place, and a success label that smoothly expands the button.",
+    icon: "press-button",
+    demoPath: "app/components/[id]/demos/press-button-demo.tsx",
+    docPath: "content/components/press-button.md",
+    order: -7,
+    enabled: true,
+    new: true,
+  },
+  {
     id: "usage-card",
     title: "Usage card",
     summary: "A nested quota card with status pills and an inline-labeled progress bar.",
@@ -88,7 +101,6 @@ export const componentRegistry: ComponentDoc[] = [
     docPath: "content/components/bookshelf.md",
     order: -5,
     enabled: true,
-    new: true,
   },
   {
     id: "fluid-testimonial-card",

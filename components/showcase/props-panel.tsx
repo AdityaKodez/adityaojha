@@ -181,7 +181,7 @@ function SegmentedControl({
       <div
         role="group"
         aria-label={control.label}
-        className="inline-flex rounded-md border bg-muted/40 p-0.5"
+        className="inline-flex min-w-0 flex-wrap rounded-md border bg-muted/40 p-0.5"
       >
         {control.options.map((option) => {
           const isActive = option.value === value;

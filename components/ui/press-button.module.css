@@ -1,0 +1,159 @@
+.button {
+  --fill: var(--foreground, #222);
+  --ink: var(--background, white);
+  --edge: color-mix(in srgb, var(--fill), black 28%);
+  --bevel: inset 0 1px 1px rgb(255 255 255 / 38%),
+    inset 0 5px 7px -5px rgb(255 255 255 / 32%),
+    inset 0 -5px 7px -4px rgb(0 0 0 / 23%);
+  --shadow: 0 0 0 1px var(--edge), 0 1px 2px rgb(0 0 0 / 15%),
+    0 4px 6px -3px rgb(0 0 0 / 22%);
+  --height: 2.25rem;
+  --pad: 1rem;
+  --settle: cubic-bezier(.2, .85, .25, 1);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  block-size: var(--height);
+  padding: 0 var(--pad);
+  border: 0;
+  border-radius: calc(var(--radius, .5rem) + 3px);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill);
+  box-shadow: var(--bevel), var(--shadow);
+  content: "";
+  transition: transform 200ms var(--settle), background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.button[data-variant="secondary"], .button[data-variant="push"] {
+  --fill: var(--secondary, #eee);
+  --ink: var(--secondary-foreground, #252525);
+}
+.button[data-variant="outline"] {
+  --fill: var(--background, white);
+  --ink: var(--foreground, #222);
+  --edge: var(--border, #ccc);
+}
+.button[data-variant="destructive"] {
+  --fill: color-mix(in srgb, var(--destructive, #bd2029), #971b22 40%);
+  --ink: white;
+}
+.button[data-variant="push"] {
+  --depth: 4px;
+  --shadow: 0 0 0 1px var(--edge), 0 var(--depth) 0 1px var(--edge),
+    0 6px 7px -3px rgb(0 0 0 / 22%);
+}
+.button[data-flat], .button[data-variant="ghost"], .button[data-variant="link"] {
+  --bevel: inset 0 0 transparent;
+  --shadow: 0 0 transparent;
+}
+.button[data-flat][data-variant="outline"] { --shadow: inset 0 0 0 1px var(--edge); }
+.button[data-variant="ghost"], .button[data-variant="link"] {
+  --ink: var(--foreground, #222);
+  --fill: transparent;
+}
+.button[data-variant="link"] .label { text-underline-offset: .2em; }
+.button[data-size="xs"] { --height: 1.5rem; --pad: .5rem; font-size: .75rem; }
+.button[data-size="sm"] { --height: 1.75rem; --pad: .625rem; font-size: .8rem; }
+.button[data-size="default"], .button[data-size="icon"] { --height: 2rem; --pad: .625rem; }
+.button[data-size="icon"] { --pad: 0; inline-size: var(--height); }
+.button[data-size="xs"], .button[data-size="sm"] { border-radius: var(--radius, .5rem); }
+.button[data-rounded] { border-radius: 9999px; }
+.button:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 4px; }
+.button:disabled, .button[aria-disabled="true"]:not([aria-busy]) { opacity: .5; cursor: default; }
+.button[aria-busy] { cursor: progress; }
+
+@media (hover: hover) and (pointer: fine) {
+  .button:where(:enabled:not([aria-disabled="true"])):hover::before {
+    background-color: color-mix(in srgb, var(--fill), var(--ink) 6%);
+  }
+  .button[data-variant="link"]:hover .label { text-decoration: underline; }
+}
+.button:where(:enabled:not([aria-disabled="true"])):active {
+  --press: translateY(1px) scale(.97);
+}
+.button[data-variant="push"]:not([data-flat]):where(:enabled:not([aria-disabled="true"])):active {
+  --depth: 1px;
+  --press: translateY(3px);
+}
+.button:active::before, .button:active .content {
+  transform: var(--press, none);
+  transition-duration: 80ms;
+}
+
+.content {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  transition: transform 200ms var(--settle);
+}
+.labelTrack, .successTrack {
+  display: grid;
+  min-inline-size: 0;
+  transition: grid-template-columns 300ms var(--settle);
+}
+.labelTrack, .button[data-state="success"] .successTrack { grid-template-columns: minmax(0, 1fr); }
+.successTrack, .button[data-state="success"] .labelTrack { grid-template-columns: minmax(0, 0fr); }
+.clip { min-inline-size: 0; overflow: hidden; }
+.label, .confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  white-space: nowrap;
+}
+.label, .confirmation, .loader {
+  transition: transform 300ms var(--settle), opacity 300ms var(--settle);
+}
+.label svg, .confirmation svg, .loader svg { width: 1em; height: 1em; flex: none; }
+.confirmation, .loader {
+  opacity: 0;
+  transform: perspective(320px) translateY(-.35em) rotateX(-85deg);
+}
+.loader {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 0;
+  pointer-events: none;
+}
+.loader svg { width: 1rem; height: 1rem; }
+.button[data-state="loading"] .loader,
+.button[data-state="success"] .confirmation { opacity: 1; transform: none; }
+.button:not([data-state="idle"]) .label {
+  opacity: 0;
+  transform: perspective(320px) translateY(.35em) rotateX(85deg);
+}
+.button[data-state="loading"] .loader svg { animation: spin 850ms steps(12, end) infinite; }
+.button[data-size="icon"] .successText { display: none; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .button::before, .button * { transition: none !important; animation: none !important; }
+  .button { --press: none !important; }
+}
+@media (forced-colors: active) {
+  .button::before { outline: 1px solid ButtonText; }
+}

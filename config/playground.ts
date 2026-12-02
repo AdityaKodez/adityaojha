@@ -88,6 +88,39 @@ export function findPalette(id: string): PlaygroundPalette {
  * snippet reads like the props table.
  */
 const PLAYGROUNDS: Record<string, PlaygroundSchema> = {
+  "press-button": {
+    componentName: "PressButton",
+    controls: [
+      {
+        kind: "segmented", key: "variant", label: "Variant", default: "default",
+        options: [
+          { value: "default", label: "Default" }, { value: "secondary", label: "Secondary" },
+          { value: "outline", label: "Outline" }, { value: "destructive", label: "Destructive" },
+          { value: "ghost", label: "Ghost" }, { value: "link", label: "Link" },
+          { value: "push", label: "Push" },
+        ],
+      },
+      {
+        kind: "segmented", key: "size", label: "Size", default: "lg",
+        options: [
+          { value: "xs", label: "XS" }, { value: "sm", label: "Small" },
+          { value: "default", label: "Default" }, { value: "lg", label: "Large" },
+          { value: "icon", label: "Icon" },
+        ],
+      },
+      {
+        kind: "segmented", key: "state", label: "State", default: "idle",
+        options: [
+          { value: "idle", label: "Idle" }, { value: "loading", label: "Loading" },
+          { value: "success", label: "Success" },
+        ],
+      },
+      { kind: "toggle", key: "flat", label: "Flat", default: false },
+      { kind: "toggle", key: "rounded", label: "Rounded", default: false },
+      { kind: "toggle", key: "disabled", label: "Disabled", default: false },
+    ],
+    resolve: (values) => ({ ...values }),
+  },
   "usage-card": {
     componentName: "UsageCard",
     controls: [
