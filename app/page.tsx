@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { About } from "@/components/landing/about";
 import { Bookmarks } from "@/components/landing/bookmarks";
 import { Bookshelf } from "@/components/landing/bookshelf";
@@ -8,13 +9,8 @@ import { GitHubSection } from "@/components/landing/github-section";
 import { Hero } from "@/components/landing/hero";
 import { Insights } from "@/components/landing/insights";
 import { ProfileBanner } from "@/components/landing/profile-banner";
-import { HomeProjectExplorer } from "@/components/landing/home-project-explorer";
-import { HomeSectionRail } from "@/components/landing/home-section-rail";
 import { GitSkeleton } from "@/components/skeletons/github-skeleton";
 import { Skills } from "@/components/landing/skills";
-import Social from "@/components/landing/social";
-import { SponsorsSection } from "@/components/landing/sponsors";
-import { Testimonials } from "@/components/landing/testimonials";
 import { PixelDissolve } from "@/components/ui/pixel-dissolve";
 import { SideNote } from "@/components/shared/side-note";
 import { projectsConfig, projectsSectionConfig } from "@/config/projects";
@@ -25,6 +21,24 @@ import type { SectionId } from "@/config/types";
 import type { ReactElement } from "react";
 import { Suspense } from "react";
 import type { ProjectExplorerItem } from "@/components/project-explorer";
+
+const HomeProjectExplorer = dynamic(() =>
+  import("@/components/landing/home-project-explorer").then(
+    (mod) => mod.HomeProjectExplorer,
+  ),
+);
+const Social = dynamic(() => import("@/components/landing/social"));
+const SponsorsSection = dynamic(() =>
+  import("@/components/landing/sponsors").then((mod) => mod.SponsorsSection),
+);
+const Testimonials = dynamic(() =>
+  import("@/components/landing/testimonials").then((mod) => mod.Testimonials),
+);
+const HomeSectionRail = dynamic(() =>
+  import("@/components/landing/home-section-rail").then(
+    (mod) => mod.HomeSectionRail,
+  ),
+);
 
 /* The explorer never reads case-study content, tags, or status, so those
    fields stay on the server instead of crossing the client boundary. */

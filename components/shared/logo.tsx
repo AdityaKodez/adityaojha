@@ -19,20 +19,47 @@ function insideMark(x: number, y: number) {
 const pixelPaths = PALETTE.map(() => "");
 
 for (let y = 0; y < 40; y++) {
+  let runShade = -1;
+  let runStart = 0;
+  let runLen = 0;
+
+  const flush = () => {
+    if (runShade >= 0 && runLen > 0) {
+      pixelPaths[runShade] += `M${runStart} ${y}h${runLen}v1h-${runLen}z`;
+    }
+    runShade = -1;
+    runLen = 0;
+  };
+
   for (let x = 0; x < 40; x++) {
     const front = insideMark(x + 0.5, y + 0.5);
     const side = insideMark(x - 1.5, y - 1.5);
-    if (!front && !side) continue;
+    if (!front && !side) {
+      flush();
+      continue;
+    }
 
     const threshold = (DITHER[(y % 4) * 4 + x % 4] + 0.5) / 16;
     const light = 1 - (x / 40 * 0.65 + y / 40 * 0.35);
-    if (front && threshold > 0.84 + light * 0.14) continue;
+    if (front && threshold > 0.84 + light * 0.14) {
+      flush();
+      continue;
+    }
 
     const shade = front
       ? Math.min(3, Math.floor(0.45 + light * 2.5 + threshold))
       : threshold > 0.8 ? 1 : 0;
-    pixelPaths[shade] += `M${x} ${y}h1v1h-1z`;
+
+    if (shade === runShade) {
+      runLen++;
+    } else {
+      flush();
+      runShade = shade;
+      runStart = x;
+      runLen = 1;
+    }
   }
+  flush();
 }
 
 export function Logo({ size = 20, className, ...props }: LogoProps) {

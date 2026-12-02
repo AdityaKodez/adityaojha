@@ -1,20 +1,18 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { m } from "motion/react";
 import { SiteNavigationMenu } from "@/components/shared/site-navigation";
-import { revealOnMount } from "@/lib/motion";
+import styles from "@/components/shared/site-header.module.css";
 
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <m.div
-      {...revealOnMount({ y: -10 })}
+    <div
       key={pathname}
-      className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-6 z-50 md:hidden"
+      className={`${styles.headerReveal} no-js-visible fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-6 z-50 md:hidden`}
     >
       <SiteNavigationMenu />
-    </m.div>
+    </div>
   );
 }

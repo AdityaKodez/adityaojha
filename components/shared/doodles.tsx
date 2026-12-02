@@ -1,13 +1,9 @@
-import { Caveat } from "next/font/google";
+import { handwriting } from "@/lib/fonts";
 import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./doodles.module.css";
 
-export const handwriting = Caveat({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
+export { handwriting };
 
 type DoodleProps = SVGProps<SVGSVGElement>;
 

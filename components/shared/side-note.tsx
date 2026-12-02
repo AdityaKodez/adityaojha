@@ -1,13 +1,7 @@
-import { Caveat } from "next/font/google";
+import { handwriting } from "@/lib/fonts";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./side-note.module.css";
-
-const handwriting = Caveat({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
 
 export interface SideNoteProps extends ComponentProps<"aside"> {
   side?: "left" | "right";

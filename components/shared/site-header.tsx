@@ -7,8 +7,6 @@ import { navigationConfig } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { m } from "motion/react";
-import { revealOnMount } from "@/lib/motion";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -16,10 +14,9 @@ export function SiteHeader() {
 
   return (
     <header className="pointer-events-none sticky top-3 z-40 mx-auto -mb-11 flex h-11 w-full max-w-[var(--frame-max-w)] items-center justify-between gap-4 px-6 sm:top-4">
-      <m.nav
-        {...revealOnMount({ y: -10 })}
+      <nav
         aria-label={navigationConfig.label}
-        className="pointer-events-auto flex items-center gap-2"
+        className={cn(styles.headerReveal, "no-js-visible pointer-events-auto flex items-center gap-2")}
       >
         <Link
           href="/"
@@ -75,7 +72,7 @@ export function SiteHeader() {
             );
           })}
         </div>
-      </m.nav>
+      </nav>
       <HeaderActions />
     </header>
   );

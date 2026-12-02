@@ -1373,6 +1373,51 @@ function VerseTextBody({
     let last = 0
     let carry = 0
     let raf = 0
+    let sleepTimer = 0
+    const scheduleNextWake = (nowTick: number) => {
+      const list = burstList(
+        mixSeed(seed, 1),
+        schedule.words.length,
+        schedule.end,
+        nowTick
+      )
+      const nextBurst = list.find((b) => b.start > nowTick)
+      if (!nextBurst) {
+        // Grow timeline by one more burst so we know the exact wake tick.
+        const grown = burstList(
+          mixSeed(seed, 1),
+          schedule.words.length,
+          schedule.end,
+          burstEnd(list.at(-1)!) + 1
+        )
+        const upcoming = grown.find((b) => b.start > nowTick)
+        if (!upcoming) return false
+        const delayMs = Math.max(
+          16,
+          ((upcoming.start - nowTick) * FRAME_MS) / speed
+        )
+        sleepTimer = window.setTimeout(() => {
+          sleepTimer = 0
+          position.current = upcoming.start - 1
+          last = 0
+          carry = 0
+          raf = requestAnimationFrame(step)
+        }, delayMs)
+        return true
+      }
+      const delayMs = Math.max(
+        16,
+        ((nextBurst.start - nowTick) * FRAME_MS) / speed
+      )
+      sleepTimer = window.setTimeout(() => {
+        sleepTimer = 0
+        position.current = nextBurst.start - 1
+        last = 0
+        carry = 0
+        raf = requestAnimationFrame(step)
+      }, delayMs)
+      return true
+    }
     const step = (now: number) => {
       if (last > 0) {
         carry += ((now - last) * speed) / FRAME_MS
@@ -1392,12 +1437,21 @@ function VerseTextBody({
           }
         }
         if (!idle && position.current > schedule.end) return
+        if (idle && position.current > schedule.end) {
+          const currentBurst = idleBurst(schedule, seed, position.current)
+          if (!moving(schedule, currentBurst, position.current)) {
+            if (scheduleNextWake(position.current)) return
+          }
+        }
       }
       last = now
       raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      if (sleepTimer) window.clearTimeout(sleepTimer)
+    }
   }, [running, speed, idle, schedule, seed])
 
   // the tick on screen: null while it waits, unprinted, or once still
@@ -1474,6 +1528,7 @@ const CSS = `
 
 .vt-sheet {
   position: relative;
+  contain: layout style;
 }
 
 .vt-prose {

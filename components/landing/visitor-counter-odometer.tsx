@@ -1,31 +1,27 @@
 "use client";
 
-import { m, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 import { SiteSticker } from "@/components/shared/site-sticker";
 
-/* Odometer digits roll inside a fixed-height cell. Same spring as the shared
-   reveal helpers so the counter speaks the site's motion language. */
+/* Odometer digits roll inside a fixed-height cell with a subtle spring settle
+   so the counter speaks the site's motion language without a JS runtime. */
 const CELL_HEIGHT = "28px";
-const ROLL_SPRING = {
-  type: "spring",
-  stiffness: 420,
-  damping: 34,
-  mass: 0.7,
-} as const;
 
-function Digit({ digit, animate }: { digit: number; animate: boolean }) {
+function Digit({ digit, rolled }: { digit: number; rolled: boolean }) {
   // Keep the same markup during hydration, even when the browser prefers
-  // reduced motion. Resolve the wheel immediately instead of replacing it.
+  // reduced motion. CSS disables the transition so the wheel resolves at once.
   return (
     <span
       className="inline-block overflow-hidden"
       style={{ height: CELL_HEIGHT }}
     >
-      <m.span
-        className="flex flex-col"
-        initial={{ y: 0 }}
-        animate={{ y: `calc(${digit} * -${CELL_HEIGHT})` }}
-        transition={animate ? ROLL_SPRING : { duration: 0 }}
+      <span
+        className="flex flex-col transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1.08,0.36,1)] motion-reduce:transition-none"
+        style={{
+          transform: rolled
+            ? `translateY(calc(${digit} * -${CELL_HEIGHT}))`
+            : "translateY(0)",
+        }}
       >
         {Array.from({ length: 10 }, (_, n) => (
           <span
@@ -36,14 +32,19 @@ function Digit({ digit, animate }: { digit: number; animate: boolean }) {
             {n}
           </span>
         ))}
-      </m.span>
+      </span>
     </span>
   );
 }
 
 export function VisitorCounterOdometer({ visitors }: { visitors: number }) {
-  const reducedMotion = useReducedMotion();
+  const [rolled, setRolled] = useState(false);
   const chars = visitors.toLocaleString("en-US").split("");
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setRolled(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   return (
     <p
@@ -72,7 +73,7 @@ export function VisitorCounterOdometer({ visitors }: { visitors: number }) {
               <Digit
                 key={`${chars.length}-${index}`}
                 digit={Number(char)}
-                animate={!reducedMotion}
+                rolled={rolled}
               />
             ) : (
               <span key={index} className="leading-none">

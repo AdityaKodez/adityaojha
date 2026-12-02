@@ -110,7 +110,7 @@ const Social = () => {
   }, [copyEnabled]);
 
   return (
-    <section className="no-js-visible border-t border-dashed pt-6">
+    <section className="cv-auto no-js-visible border-t border-dashed pt-6">
       <h2 className="section-heading">{socialSectionConfig.title}</h2>
 
       <div className="grid grid-cols-2 -mb-px overflow-hidden max-sm:grid-cols-1">

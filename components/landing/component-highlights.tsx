@@ -13,7 +13,7 @@ export function ComponentHighlights() {
   if (preview.length === 0) return null;
 
   return (
-    <section className="border-t border-dashed">
+    <section className="cv-auto border-t border-dashed">
       <h2 className="section-heading">{componentsSectionConfig.title}</h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2">

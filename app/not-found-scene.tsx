@@ -1,6 +1,6 @@
 "use client";
 
-import { Caveat } from "next/font/google";
+import { handwriting } from "@/lib/fonts";
 import {
   animate,
   motion,
@@ -25,8 +25,6 @@ import {
 } from "./not-found-illustrations";
 import { NOT_FOUND_EASE, notFoundTiming } from "./not-found-timing";
 import styles from "./not-found-scene.module.css";
-
-const handwriting = Caveat({ subsets: ["latin"], weight: "400", display: "swap" });
 
 const doodleVariants: Variants = {
   hidden: { opacity: 0, y: 16, scale: 0.94 },

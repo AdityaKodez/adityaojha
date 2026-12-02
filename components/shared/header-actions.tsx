@@ -6,8 +6,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { m } from "motion/react";
-import { revealOnMount } from "@/lib/motion";
 import dynamic from "next/dynamic";
 import { bannerClientConfig } from "@/config/site-client";
 import { trackEvent } from "@/lib/analytics";
@@ -28,6 +26,9 @@ const SiteCommandPalette = dynamic(
   { ssr: false },
 );
 
+const GITHUB_STARS_CACHE_KEY = "gh-stars-cache";
+const GITHUB_STARS_TTL_MS = 10 * 60 * 1000;
+
 function GitHubStarIcon() {
   return (
     <span aria-hidden="true" className="relative block size-[16.2px] shrink-0 perspective-near">
@@ -39,7 +40,7 @@ function GitHubStarIcon() {
           <SiteSticker
             name="starfish"
             size={16.2}
-            loading="eager"
+            loading="lazy"
             style={{ display: "block" }}
           />
         </span>
@@ -53,42 +54,83 @@ function GitHubNavLink() {
 
   useEffect(() => {
     const controller = new AbortController();
-    try {
-      const path = new URL(bannerClientConfig.openSourceUrl).pathname
-        .split("/")
-        .filter(Boolean);
-      const [owner, repo] = path;
+    let idleId = 0;
+    let timeoutId = 0;
 
-      if (!owner || !repo) return;
+    const startFetch = () => {
+      try {
+        const cachedRaw = sessionStorage.getItem(GITHUB_STARS_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw) as { value?: string; ts?: number };
+          if (
+            typeof cached.value === "string" &&
+            typeof cached.ts === "number" &&
+            Date.now() - cached.ts < GITHUB_STARS_TTL_MS
+          ) {
+            setStarCount(cached.value);
+            return;
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+      try {
+        const path = new URL(bannerClientConfig.openSourceUrl).pathname
+          .split("/")
+          .filter(Boolean);
+        const [owner, repo] = path;
+        if (!owner || !repo) return;
 
-      const fetchStarCount = async () => {
-        try {
-          const response = await fetch(
-            `https://api.github.com/repos/${owner}/${repo}`,
-            { signal: controller.signal },
-          );
-          if (!response.ok) return;
-
-          const data = (await response.json()) as { stargazers_count?: number };
-          if (typeof data.stargazers_count !== "number") return;
-
-          setStarCount(
-            new Intl.NumberFormat("en", {
+        fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+          signal: controller.signal,
+        })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data: { stargazers_count?: number } | null) => {
+            if (!data || typeof data.stargazers_count !== "number") return;
+            const formatted = new Intl.NumberFormat("en", {
               notation: "compact",
               maximumFractionDigits: 1,
-            }).format(data.stargazers_count),
-          );
-        } catch {
-          // silently fail to keep UI stable
-        }
-      };
+            }).format(data.stargazers_count);
+            setStarCount(formatted);
+            try {
+              sessionStorage.setItem(
+                GITHUB_STARS_CACHE_KEY,
+                JSON.stringify({ value: formatted, ts: Date.now() }),
+              );
+            } catch {
+              // ignore storage errors
+            }
+          })
+          .catch(() => {
+            // silently fail to keep UI stable
+          });
+      } catch {
+        // silently fail if URL parsing fails
+      }
+    };
 
-      fetchStarCount();
-    } catch {
-      // silently fail if URL parsing fails
+    const scheduleIdle = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(startFetch, { timeout: 2500 });
+      } else {
+        timeoutId = window.setTimeout(startFetch, 1200);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdle();
+    } else {
+      window.addEventListener("load", scheduleIdle, { once: true });
     }
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      window.removeEventListener("load", scheduleIdle);
+      if (idleId && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
   }, []);
 
   return (
@@ -179,9 +221,8 @@ export function HeaderActions() {
 
   return (
     <>
-      <m.div
-        {...revealOnMount({ y: -10 })}
-        className="pointer-events-auto flex shrink-0 items-center"
+      <div
+        className={`${styles.headerReveal} no-js-visible pointer-events-auto flex shrink-0 items-center`}
       >
         <Tooltip>
           <TooltipTrigger asChild>
@@ -220,7 +261,7 @@ export function HeaderActions() {
             <p>{bannerClientConfig.themeTooltip} <Kbd>{bannerClientConfig.themeShortcut}</Kbd></p>
           </TooltipContent>
         </Tooltip>
-      </m.div>
+      </div>
 
       <audio
         ref={themeAudioRef}

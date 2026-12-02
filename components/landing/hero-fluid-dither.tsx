@@ -11,24 +11,53 @@ const BAYER_4X4 = [
   15, 7, 13, 5,
 ];
 
+const BAYER_NORM = new Float32Array(BAYER_4X4.map((v) => (v + 0.5) / 16));
+const POW_135_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  POW_135_LUT[i] = Math.pow(i / 255, 1.35);
+}
+const POW_140_LUT = new Float32Array(128);
+for (let i = 0; i < 128; i++) {
+  POW_140_LUT[i] = Math.pow(i / 127, 1.4);
+}
 const PIXEL_SIZE = 3;
 const TIME_SEED = 14.2;
 const APPEAR_DURATION = 0.65;
 
-function readRgb(styles: CSSStyleDeclaration, name: string): RgbTriplet {
-  const parts = styles.getPropertyValue(name).trim().split(/\s+/).map(Number);
-  return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+const IS_LITTLE_ENDIAN = (() => {
+  const buf = new ArrayBuffer(4);
+  new Uint32Array(buf)[0] = 0x11223344;
+  return new Uint8Array(buf)[0] === 0x44;
+})();
+
+function packRgb([r, g, b]: RgbTriplet): number {
+  return IS_LITTLE_ENDIAN
+    ? ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
+    : ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
 }
 
-function readPalette(element: Element): RgbTriplet[] {
-  const styles = getComputedStyle(element);
-  return [
-    readRgb(styles, "--hero-wave-stop-1"),
-    readRgb(styles, "--hero-wave-stop-2"),
-    readRgb(styles, "--hero-wave-stop-3"),
-    readRgb(styles, "--hero-wave-stop-4"),
-    readRgb(styles, "--hero-wave-stop-5"),
-  ];
+// Matches --hero-wave-stop-1..5 in app/globals.css for light and dark themes,
+// avoiding getComputedStyle() forced style recalculation on mount.
+const LIGHT_PALETTE = new Uint32Array([
+  packRgb([30, 39, 54]),
+  packRgb([19, 54, 103]),
+  packRgb([35, 112, 190]),
+  packRgb([142, 196, 232]),
+  packRgb([216, 118, 82]),
+]);
+
+const DARK_PALETTE = new Uint32Array([
+  packRgb([28, 42, 66]),
+  packRgb([38, 88, 156]),
+  packRgb([84, 156, 232]),
+  packRgb([184, 224, 250]),
+  packRgb([235, 148, 104]),
+]);
+
+function readPackedPalette(): Uint32Array {
+  return document.documentElement.classList.contains("dark")
+    ? DARK_PALETTE
+    : LIGHT_PALETTE;
 }
 
 function hash1(n: number): number {
@@ -51,69 +80,9 @@ function noise1D(x: number): number {
   return hash1(i) + (hash1(i + 1) - hash1(i)) * f;
 }
 
-function noise2D(x: number, y: number): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = smooth(x - ix);
-  const fy = smooth(y - iy);
-
-  const a = hash2(ix, iy);
-  const b = hash2(ix + 1, iy);
-  const c = hash2(ix, iy + 1);
-  const d = hash2(ix + 1, iy + 1);
-
-  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
-}
-
 function ridge1D(x: number): number {
   const n = 1 - Math.abs(noise1D(x) * 2 - 1);
   return n * n * n;
-}
-
-interface ColumnProfile {
-  edgeRow: number;
-  spikeStrength: number;
-  valleyDepth: number;
-}
-
-function computeColumnProfile(
-  nx: number,
-  t: number,
-  rows: number,
-  pointerX: number,
-  pointerStrength: number,
-): ColumnProfile {
-  const macro = noise1D(nx * 3.1 + t * 0.055);
-  const valley = Math.pow(noise1D(nx * 5.6 - t * 0.042 + 19.3), 1.75);
-  const primarySpike = ridge1D(nx * 8.2 + t * 0.08 + 4.7);
-  const sharpSpike = ridge1D(nx * 19.4 - t * 0.1 + 31.2);
-  const grit = (noise1D(nx * 44 + t * 0.13 + 7.1) - 0.5) * 0.095;
-
-  let edgeFrac =
-    0.55 +
-    (macro - 0.5) * 0.28 -
-    valley * 0.29 +
-    primarySpike * 0.27 +
-    sharpSpike * 0.17 +
-    grit;
-
-  let pointerBoost = 0;
-  if (pointerStrength > 0.005) {
-    const dx = nx - pointerX;
-    const influence = Math.exp(-(dx * dx) / 0.018);
-    const localSpike = ridge1D(nx * 14 - t * 0.35 + 2.3);
-    edgeFrac += (localSpike - 0.35) * 0.16 * influence * pointerStrength;
-    pointerBoost = influence * pointerStrength * 0.25;
-  }
-
-  const clamped = Math.max(0.14, Math.min(0.94, edgeFrac));
-  const spikeStrength = Math.min(1, primarySpike * 0.85 + sharpSpike * 0.65 + pointerBoost);
-
-  return {
-    edgeRow: clamped * rows,
-    spikeStrength,
-    valleyDepth: valley,
-  };
 }
 
 export function HeroFluidDither({ className }: { className?: string }) {
@@ -126,172 +95,369 @@ export function HeroFluidDither({ className }: { className?: string }) {
     if (!context) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let palette = readPalette(canvas);
+    let palette: Uint32Array | null = null;
     let cols = 0;
     let rows = 0;
+    let canvasCssWidth = 0;
+    let canvasCssLeft = 0;
     let imageData: ImageData | null = null;
+    let pixels32: Uint32Array | null = null;
+
+    // Reusable per-column and per-row scratch buffers to avoid per-frame allocations.
+    let colEdgeRow = new Float32Array(0);
+    let colEdgeRowInv = new Float32Array(0);
+    let colSpike = new Float32Array(0);
+    let colValley = new Float32Array(0);
+    let colScatterInv = new Float32Array(0);
+    let colMaxRow = new Int32Array(0);
+    let colJitter = new Float32Array(0);
+    let colBroadIx = new Int32Array(0);
+    let colBroadFx = new Float32Array(0);
+    let colFineIx = new Int32Array(0);
+    let colFineFx = new Float32Array(0);
+    let colXPx = new Float32Array(0);
+    let rowBroadIy = new Int32Array(0);
+    let rowBroadFy = new Float32Array(0);
+    let rowFineIy = new Int32Array(0);
+    let rowFineFy = new Float32Array(0);
+    let rowNy = new Float32Array(0);
+    let rowYPx = new Float32Array(0);
+
+    // Precomputed lattice hash grids (9x6 = 54 entries for broad, 19x10 = 190 for fine)
+    // replace >100k inner-loop Math.sin calls with bit-exact identical lookups.
+    const broadGrid = new Float32Array(12 * 8);
+    const fineGrid = new Float32Array(24 * 14);
+
     let frameId = 0;
+    let pendingPaletteRead = false;
     let visible = true;
     let elapsed = 0;
     let appearElapsed = reducedMotion.matches ? APPEAR_DURATION : 0;
     let lastTimestamp = 0;
     let lastDrawTimestamp = 0;
+    let lastDrawDuration = 0;
     let pointerX = -1;
     let pointerStrength = 0;
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const nextCols = Math.max(1, Math.ceil(rect.width / PIXEL_SIZE));
-      const nextRows = Math.max(1, Math.ceil(rect.height / PIXEL_SIZE));
+    const ensureBuffers = (nextCols: number, nextRows: number) => {
+      if (colEdgeRow.length !== nextCols) {
+        colEdgeRow = new Float32Array(nextCols);
+        colEdgeRowInv = new Float32Array(nextCols);
+        colSpike = new Float32Array(nextCols);
+        colValley = new Float32Array(nextCols);
+        colScatterInv = new Float32Array(nextCols);
+        colMaxRow = new Int32Array(nextCols);
+        colJitter = new Float32Array(nextCols);
+        colBroadIx = new Int32Array(nextCols);
+        colBroadFx = new Float32Array(nextCols);
+        colFineIx = new Int32Array(nextCols);
+        colFineFx = new Float32Array(nextCols);
+        colXPx = new Float32Array(nextCols);
+        const colSpan = Math.max(1, nextCols - 1);
+        for (let c = 0; c < nextCols; c++) {
+          const nx = c / colSpan;
+          colJitter[c] = (noise1D(nx * 14 + 3.7) - 0.5) * 0.22;
+          colXPx[c] = (c + 0.5) * PIXEL_SIZE;
+        }
+      }
+      if (rowNy.length !== nextRows) {
+        rowBroadIy = new Int32Array(nextRows);
+        rowBroadFy = new Float32Array(nextRows);
+        rowFineIy = new Int32Array(nextRows);
+        rowFineFy = new Float32Array(nextRows);
+        rowNy = new Float32Array(nextRows);
+        rowYPx = new Float32Array(nextRows);
+        const rowSpan = Math.max(1, nextRows - 1);
+        for (let r = 0; r < nextRows; r++) {
+          rowNy[r] = r / rowSpan;
+          rowYPx[r] = (r + 0.5) * PIXEL_SIZE;
+        }
+      }
+    };
+
+    const resizeFromDimensions = (width: number, height: number) => {
+      canvasCssWidth = width;
+      const nextCols = Math.max(1, Math.ceil(width / PIXEL_SIZE));
+      const nextRows = Math.max(1, Math.ceil(height / PIXEL_SIZE));
+      if (nextCols === cols && nextRows === rows && imageData) return false;
 
       cols = nextCols;
       rows = nextRows;
       canvas.width = nextCols;
       canvas.height = nextRows;
       imageData = context.createImageData(nextCols, nextRows);
+      pixels32 = new Uint32Array(imageData.data.buffer);
+      ensureBuffers(nextCols, nextRows);
+      return true;
     };
 
     const draw = (time: number) => {
-      if (cols <= 1 || rows <= 1 || !imageData) return;
-      const data = imageData.data;
-      data.fill(0);
+      if (cols <= 1 || rows <= 1 || !imageData || !pixels32) return;
+      if (!palette || pendingPaletteRead) {
+        palette = readPackedPalette();
+        pendingPaletteRead = false;
+      }
+
+      pixels32.fill(0);
 
       const t = time + TIME_SEED;
       const colSpan = Math.max(1, cols - 1);
-      const rowSpan = Math.max(1, rows - 1);
       const rawAppear = Math.max(0, Math.min(1, appearElapsed / APPEAR_DURATION));
-      const appearEase = 1 - Math.pow(1 - rawAppear, 3);
+      const fullyAppeared = rawAppear >= 1;
+      const appearEase = 1 - (1 - rawAppear) * (1 - rawAppear) * (1 - rawAppear);
       const revealFloor = 0.14 + appearEase * 0.86;
+      const revealTerm = revealFloor * 1.28;
+
+      const broadXShift = t * 0.048;
+      const broadYShift = -t * 0.032;
+      const fineXShift = -t * 0.065 + 11.4;
+      const fineYShift = t * 0.04;
+
+      const broadXMin = Math.floor(broadXShift);
+      const broadYMin = Math.floor(broadYShift);
+      const broadW = Math.floor(7.4 + broadXShift) - broadXMin + 2;
+      const broadH = Math.floor(3.8 + broadYShift) - broadYMin + 2;
+      for (let gy = 0; gy < broadH; gy++) {
+        const wy = broadYMin + gy;
+        const rowOff = gy * broadW;
+        for (let gx = 0; gx < broadW; gx++) {
+          broadGrid[rowOff + gx] = hash2(broadXMin + gx, wy);
+        }
+      }
+
+      const fineXMin = Math.floor(fineXShift);
+      const fineYMin = Math.floor(fineYShift);
+      const fineW = Math.floor(17.5 + fineXShift) - fineXMin + 2;
+      const fineH = Math.floor(8.2 + fineYShift) - fineYMin + 2;
+      for (let gy = 0; gy < fineH; gy++) {
+        const wy = fineYMin + gy;
+        const rowOff = gy * fineW;
+        for (let gx = 0; gx < fineW; gx++) {
+          fineGrid[rowOff + gx] = hash2(fineXMin + gx, wy);
+        }
+      }
+
+      let globalMaxRow = 0;
+      const hasPointer = pointerStrength > 0.005;
+      const tMacro = t * 0.055;
+      const tValley = -t * 0.042 + 19.3;
+      const tPrimary = t * 0.08 + 4.7;
+      const tSharp = -t * 0.1 + 31.2;
+      const tGrit = t * 0.13 + 7.1;
+      const tLocal = -t * 0.35 + 2.3;
 
       for (let c = 0; c < cols; c++) {
         const nx = c / colSpan;
-        const { edgeRow, spikeStrength, valleyDepth } = computeColumnProfile(
-          nx,
-          t,
-          rows,
-          pointerX,
-          pointerStrength,
-        );
+        const macro = noise1D(nx * 3.1 + tMacro);
+        const valley = Math.pow(noise1D(nx * 5.6 + tValley), 1.75);
+        const primarySpike = ridge1D(nx * 8.2 + tPrimary);
+        const sharpSpike = ridge1D(nx * 19.4 + tSharp);
+        const grit = (noise1D(nx * 44 + tGrit) - 0.5) * 0.095;
 
-        const scatterRows = 4.5 + spikeStrength * 5;
+        let edgeFrac =
+          0.55 +
+          (macro - 0.5) * 0.28 -
+          valley * 0.29 +
+          primarySpike * 0.27 +
+          sharpSpike * 0.17 +
+          grit;
+
+        let pointerBoost = 0;
+        if (hasPointer) {
+          const dx = nx - pointerX;
+          const influence = Math.exp(-(dx * dx) / 0.018);
+          const localSpike = ridge1D(nx * 14 + tLocal);
+          edgeFrac += (localSpike - 0.35) * 0.16 * influence * pointerStrength;
+          pointerBoost = influence * pointerStrength * 0.25;
+        }
+
+        const clamped = edgeFrac < 0.14 ? 0.14 : edgeFrac > 0.94 ? 0.94 : edgeFrac;
+        const spike = Math.min(1, primarySpike * 0.85 + sharpSpike * 0.65 + pointerBoost);
+        const edgeRow = clamped * rows;
+        const scatterRows = 4.5 + spike * 5;
         const maxRow = Math.min(rows - 1, Math.ceil(edgeRow + scatterRows));
-        const colAppearJitter = (noise1D(nx * 14 + 3.7) - 0.5) * 0.22;
+        if (maxRow > globalMaxRow) globalMaxRow = maxRow;
 
-        for (let r = 0; r <= maxRow; r++) {
-          const distBelow = r - edgeRow;
-          const ny = r / rowSpan;
-          const bayer = (BAYER_4X4[(r & 3) * 4 + (c & 3)] + 0.5) / 16;
+        colEdgeRow[c] = edgeRow;
+        colEdgeRowInv[c] = 1 / (edgeRow > 1 ? edgeRow : 1);
+        colSpike[c] = spike;
+        colValley[c] = valley;
+        colScatterInv[c] = 1 / scatterRows;
+        colMaxRow[c] = maxRow;
 
-          const voidBroad = noise2D(nx * 7.4 + t * 0.048, ny * 3.8 - t * 0.032);
-          const voidFine = noise2D(nx * 17.5 - t * 0.065 + 11.4, ny * 8.2 + t * 0.04);
+        const bx = nx * 7.4 + broadXShift;
+        const bix = Math.floor(bx);
+        colBroadIx[c] = bix - broadXMin;
+        colBroadFx[c] = smooth(bx - bix);
+
+        const fx = nx * 17.5 + fineXShift;
+        const fix = Math.floor(fx);
+        colFineIx[c] = fix - fineXMin;
+        colFineFx[c] = smooth(fx - fix);
+      }
+
+      for (let r = 0; r <= globalMaxRow; r++) {
+        const ny = rowNy[r];
+        const by = ny * 3.8 + broadYShift;
+        const biy = Math.floor(by);
+        rowBroadIy[r] = (biy - broadYMin) * broadW;
+        rowBroadFy[r] = smooth(by - biy);
+
+        const fy = ny * 8.2 + fineYShift;
+        const fiy = Math.floor(fy);
+        rowFineIy[r] = (fiy - fineYMin) * fineW;
+        rowFineFy[r] = smooth(fy - fiy);
+      }
+
+      const pal0 = palette[0];
+      const pal1 = palette[1];
+      const pal2 = palette[2];
+      const pal3 = palette[3];
+      const pal4 = palette[4];
+
+      for (let r = 0; r <= globalMaxRow; r++) {
+        const ny = rowNy[r];
+        const yPx = rowYPx[r];
+        const inLogoY = yPx < 74;
+        const logoDy = inLogoY ? (yPx - 36) / 30 : 0;
+        const logoDySq = logoDy * logoDy;
+        const topAnchor = ny < 1 / 2.6 ? (1 - ny * 2.6) * 0.24 : 0;
+        const bRow0 = rowBroadIy[r];
+        const bRow1 = bRow0 + broadW;
+        const bFy = rowBroadFy[r];
+        const fRow0 = rowFineIy[r];
+        const fRow1 = fRow0 + fineW;
+        const fFy = rowFineFy[r];
+        const bayerRow = (r & 3) * 4;
+        const bayerColorRow = ((r + 2) & 3) * 4;
+        const pixelRowOffset = r * cols;
+
+        for (let c = 0; c < cols; c++) {
+          if (r > colMaxRow[c]) continue;
+
+          let appearMask = 1;
+          if (!fullyAppeared) {
+            appearMask = (revealTerm - ny * 0.95 + colJitter[c]) * 2.4;
+            if (appearMask <= 0) continue;
+            if (appearMask > 1) appearMask = 1;
+          }
+
+          const bIx = colBroadIx[c];
+          const bFx = colBroadFx[c];
+          const ba = broadGrid[bRow0 + bIx];
+          const bb = broadGrid[bRow0 + bIx + 1];
+          const bc = broadGrid[bRow1 + bIx];
+          const bd = broadGrid[bRow1 + bIx + 1];
+          const voidBroad = ba + (bb - ba) * bFx + (bc - ba) * bFy + (ba - bb - bc + bd) * bFx * bFy;
+
+          const fIx = colFineIx[c];
+          const fFx = colFineFx[c];
+          const fa = fineGrid[fRow0 + fIx];
+          const fb = fineGrid[fRow0 + fIx + 1];
+          const fc = fineGrid[fRow1 + fIx];
+          const fd = fineGrid[fRow1 + fIx + 1];
+          const voidFine = fa + (fb - fa) * fFx + (fc - fa) * fFy + (fa - fb - fc + fd) * fFx * fFy;
+
           const pocket = voidBroad * 0.66 + voidFine * 0.34;
 
-          // Top-down Bayer materialize cascade on initial mount.
-          const appearMask =
-            rawAppear >= 1
-              ? 1
-              : Math.max(
-                  0,
-                  Math.min(
-                    1,
-                    (revealFloor * 1.28 - ny * 0.95 + colAppearJitter) * 2.4,
-                  ),
-                );
-          if (appearMask <= 0) continue;
+          let logoCut = 0;
+          if (inLogoY) {
+            const xPx = colXPx[c];
+            if (xPx < 94) {
+              const logoDx = (xPx - 46) * (1 / 38);
+              const logoDistSq = logoDx * logoDx + logoDySq + (voidFine - 0.5) * 0.28;
+              if (logoDistSq < 1.35) {
+                const remain = 1 - logoDistSq * (1 / 1.35);
+                if (remain > 0) {
+                  const idx = remain >= 1 ? 127 : (remain * 127) | 0;
+                  logoCut = POW_140_LUT[idx] * 1.15;
+                }
+              }
+            }
+          }
 
-          // Carve a soft organic clearing around the top-left header logo so
-          // dense blue pixels do not camouflage the mark.
-          const xPx = (c + 0.5) * PIXEL_SIZE;
-          const yPx = (r + 0.5) * PIXEL_SIZE;
-          const logoDx = (xPx - 46) / 38;
-          const logoDy = (yPx - 36) / 30;
-          const logoDistSq =
-            logoDx * logoDx + logoDy * logoDy + (voidFine - 0.5) * 0.28;
-          const logoCut =
-            logoDistSq < 1.35
-              ? Math.pow(Math.max(0, 1 - logoDistSq / 1.35), 1.4) * 1.15
-              : 0;
+          const edgeRow = colEdgeRow[c];
+          const spikeStrength = colSpike[c];
+          const distBelow = r - edgeRow;
+          const bayer = BAYER_NORM[bayerRow + (c & 3)];
 
           let lit = false;
           let progress = 1;
 
           if (distBelow <= 0) {
-            progress = Math.max(0, Math.min(1, r / Math.max(1, edgeRow)));
-            const topAnchor = Math.max(0, 1 - ny * 2.6) * 0.24;
+            progress = r * colEdgeRowInv[c];
+            if (progress < 0) progress = 0;
+            else if (progress > 1) progress = 1;
             const bodyDensity =
               0.26 +
               (1 - progress) * 0.32 +
               spikeStrength * 0.32 * progress -
-              valleyDepth * 0.14;
+              colValley[c] * 0.14;
             const spaceCut = pocket < 0.42 ? (0.42 - pocket) * 2.05 : 0;
             const roughGrain = (voidFine - 0.5) * 0.36;
-            const density =
-              Math.max(
-                0,
-                Math.min(
-                  0.95,
-                  bodyDensity + topAnchor + roughGrain - spaceCut - logoCut,
-                ),
-              ) * appearMask;
-            lit = density > bayer;
+            let rawDensity = bodyDensity + topAnchor + roughGrain - spaceCut - logoCut;
+            if (rawDensity < 0) rawDensity = 0;
+            else if (rawDensity > 0.95) rawDensity = 0.95;
+            lit = rawDensity * appearMask > bayer;
           } else {
-            const falloff = Math.max(0, 1 - distBelow / scatterRows);
-            const scatterDensity =
-              Math.max(
-                0,
+            const falloff = 1 - distBelow * colScatterInv[c];
+            if (falloff > 0) {
+              const rawScatter =
                 falloff *
                   falloff *
                   (0.38 + spikeStrength * 0.44) *
                   (0.35 + voidFine * 0.95) -
-                  logoCut,
-              ) * appearMask;
-            lit = scatterDensity > bayer;
+                logoCut;
+              lit = rawScatter > 0 && rawScatter * appearMask > bayer;
+            }
           }
 
           if (!lit) continue;
 
-          const bayerColor =
-            (BAYER_4X4[((r + 2) & 3) * 4 + ((c + 1) & 3)] + 0.5) / 16;
-
+          const bayerColor = BAYER_NORM[bayerColorRow + ((c + 1) & 3)];
+          const accentBase = spikeStrength > 0.36 ? (spikeStrength - 0.36) * 1.45 : 0;
           const accentChance =
-            Math.max(0, (spikeStrength - 0.36) * 1.45) *
-              Math.pow(progress, 1.35) +
+            (accentBase > 0 ? accentBase * POW_135_LUT[(progress * 255) | 0] : 0) +
             (distBelow > 0 && spikeStrength > 0.48 ? 0.32 : 0);
 
-          let stopIndex: number;
+          let packedColor: number;
           if (accentChance > bayerColor) {
-            stopIndex = 4;
+            packedColor = pal4;
           } else {
-            const coolTone = Math.max(
-              0,
-              Math.min(
-                1,
-                progress * 0.68 +
-                  (1 - pocket) * 0.22 +
-                  (voidBroad - 0.5) * 0.26,
-              ),
-            );
+            let coolTone =
+              progress * 0.68 + (1 - pocket) * 0.22 + (voidBroad - 0.5) * 0.26;
+            if (coolTone < 0) coolTone = 0;
+            else if (coolTone > 1) coolTone = 1;
             const scaled = coolTone * 3;
-            const base = Math.min(2, Math.floor(scaled));
-            stopIndex = base + (scaled - base > bayerColor ? 1 : 0);
+            const base = scaled >= 2 ? 2 : scaled | 0;
+            const stopIndex = base + (scaled - base > bayerColor ? 1 : 0);
+            packedColor =
+              stopIndex === 0
+                ? pal0
+                : stopIndex === 1
+                  ? pal1
+                  : stopIndex === 2
+                    ? pal2
+                    : pal3;
           }
 
-          const [cr, cg, cb] = palette[stopIndex];
-          const offset = (r * cols + c) * 4;
-          data[offset] = cr;
-          data[offset + 1] = cg;
-          data[offset + 2] = cb;
-          data[offset + 3] = 255;
+          pixels32[pixelRowOffset + c] = packedColor;
         }
       }
 
       context.putImageData(imageData, 0, 0);
     };
 
+    let ambientTimer = 0;
+
     const stopLoop = () => {
       if (frameId) {
         window.cancelAnimationFrame(frameId);
         frameId = 0;
+      }
+      if (ambientTimer) {
+        window.clearTimeout(ambientTimer);
+        ambientTimer = 0;
       }
       lastTimestamp = 0;
       lastDrawTimestamp = 0;
@@ -305,7 +471,7 @@ export function HeroFluidDither({ className }: { className?: string }) {
         return;
       }
 
-      const dt = lastTimestamp ? Math.min(0.05, (timestamp - lastTimestamp) / 1000) : 0;
+      const dt = lastTimestamp ? Math.min(0.1, (timestamp - lastTimestamp) / 1000) : 0;
       lastTimestamp = timestamp;
       elapsed += dt;
       if (appearElapsed < APPEAR_DURATION) {
@@ -318,14 +484,44 @@ export function HeroFluidDither({ className }: { className?: string }) {
         pointerStrength = Math.min(1, pointerStrength + dt * 2.4);
       }
 
-      // Keep full 60fps during the initial 0.65s appear cascade and while
-      // hovering, then throttle slow ambient drift to ~20fps to cut idle CPU.
-      const highPriority = appearElapsed < APPEAR_DURATION || pointerStrength > 0.005;
-      if (highPriority || !lastDrawTimestamp || timestamp - lastDrawTimestamp >= 50) {
+      const hovering = pointerX >= 0 || pointerStrength > 0.005;
+      const appearing = appearElapsed < APPEAR_DURATION;
+
+      // Full 60fps while hovering, ~30fps during the initial 0.65s appear
+      // cascade, and timer-paced ~15fps during slow ambient drift so idle
+      // pages do not spin a 60fps rAF callback forever.
+      const baseInterval = hovering ? 0 : appearing ? 32 : 66;
+      const minInterval =
+        lastDrawDuration > 10
+          ? Math.max(baseInterval, lastDrawDuration * 2.5)
+          : baseInterval;
+      if (!lastDrawTimestamp || timestamp - lastDrawTimestamp >= minInterval) {
         lastDrawTimestamp = timestamp;
+        const t0 = performance.now();
         draw(elapsed);
+        lastDrawDuration = performance.now() - t0;
       }
-      frameId = window.requestAnimationFrame(tick);
+
+      if (!hovering && !appearing) {
+        ambientTimer = window.setTimeout(() => {
+          ambientTimer = 0;
+          if (visible && !document.hidden && !reducedMotion.matches && !frameId) {
+            frameId = window.requestAnimationFrame(tick);
+          }
+        }, minInterval);
+      } else {
+        frameId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const wakeForHover = () => {
+      if (ambientTimer) {
+        window.clearTimeout(ambientTimer);
+        ambientTimer = 0;
+        if (visible && !document.hidden && !reducedMotion.matches && !frameId) {
+          frameId = window.requestAnimationFrame(tick);
+        }
+      }
     };
 
     const syncPlayback = () => {
@@ -333,10 +529,15 @@ export function HeroFluidDither({ className }: { className?: string }) {
         stopLoop();
         pointerStrength = 0;
         appearElapsed = APPEAR_DURATION;
-        draw(elapsed);
+        if (!frameId) {
+          frameId = window.requestAnimationFrame(() => {
+            frameId = 0;
+            draw(elapsed);
+          });
+        }
         return;
       }
-      if (visible && !document.hidden && !frameId) {
+      if (visible && !document.hidden && !frameId && !ambientTimer) {
         lastTimestamp = 0;
         frameId = window.requestAnimationFrame(tick);
       } else if (!visible || document.hidden) {
@@ -344,20 +545,38 @@ export function HeroFluidDither({ className }: { className?: string }) {
       }
     };
 
+    const handlePointerEnter = () => {
+      const rect = canvas.getBoundingClientRect();
+      canvasCssLeft = rect.left;
+      canvasCssWidth = rect.width;
+      wakeForHover();
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
       if (reducedMotion.matches || event.pointerType !== "mouse") return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      pointerX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      if (canvasCssWidth <= 0) {
+        const rect = canvas.getBoundingClientRect();
+        canvasCssLeft = rect.left;
+        canvasCssWidth = rect.width;
+      }
+      if (canvasCssWidth <= 0) return;
+      pointerX = Math.max(0, Math.min(1, (event.clientX - canvasCssLeft) / canvasCssWidth));
+      wakeForHover();
     };
 
     const resetPointer = () => {
       pointerX = -1;
     };
 
-    const resizeObserver = new ResizeObserver(() => {
-      resize();
-      draw(elapsed);
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      if (width <= 0 || height <= 0) return;
+      resizeFromDimensions(width, height);
+      if (reducedMotion.matches || !frameId) {
+        syncPlayback();
+      }
     });
     resizeObserver.observe(canvas);
 
@@ -371,8 +590,13 @@ export function HeroFluidDither({ className }: { className?: string }) {
     intersectionObserver.observe(canvas);
 
     const themeObserver = new MutationObserver(() => {
-      palette = readPalette(canvas);
-      draw(elapsed);
+      pendingPaletteRead = true;
+      if (reducedMotion.matches && !frameId) {
+        frameId = window.requestAnimationFrame(() => {
+          frameId = 0;
+          draw(elapsed);
+        });
+      }
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -387,21 +611,19 @@ export function HeroFluidDither({ className }: { className?: string }) {
       syncPlayback();
     };
 
+    canvas.addEventListener("pointerenter", handlePointerEnter);
     canvas.addEventListener("pointermove", handlePointerMove);
     canvas.addEventListener("pointerleave", resetPointer);
     canvas.addEventListener("pointercancel", resetPointer);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     reducedMotion.addEventListener("change", handleMotionChange);
 
-    resize();
-    draw(elapsed);
-    syncPlayback();
-
     return () => {
       stopLoop();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       themeObserver.disconnect();
+      canvas.removeEventListener("pointerenter", handlePointerEnter);
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerleave", resetPointer);
       canvas.removeEventListener("pointercancel", resetPointer);

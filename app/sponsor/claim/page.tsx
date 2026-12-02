@@ -1,3 +1,4 @@
+import { MotionProvider } from "@/components/shared/motion-provider";
 import { siteConfig } from "@/config/site";
 import { handwriting } from "@/components/shared/doodles";
 import { cn } from "@/lib/utils";
@@ -68,7 +69,9 @@ export default function SponsorClaimPage() {
           <span className="sr-only">Loading your seat details…</span>
         </div>
       }>
-        <ClaimForm />
+        <MotionProvider>
+          <ClaimForm />
+        </MotionProvider>
       </Suspense>
     </main>
   );

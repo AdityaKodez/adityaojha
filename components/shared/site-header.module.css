@@ -267,6 +267,50 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .headerReveal {
+    animation:
+      header-rise 280ms var(--motion-ease-standard) backwards,
+      header-fade 180ms var(--motion-ease-standard) backwards;
+  }
+
+  .menuItemReveal {
+    animation:
+      menu-item-rise 240ms var(--motion-ease-standard) var(--item-delay, 0ms) backwards,
+      header-fade 180ms var(--motion-ease-standard) var(--item-delay, 0ms) backwards;
+  }
+}
+
+@keyframes header-rise {
+  from {
+    transform: translateY(-10px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes menu-item-rise {
+  from {
+    transform: translateY(-6px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes header-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .label,
   .tile,

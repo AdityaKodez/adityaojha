@@ -30,7 +30,7 @@ export function Insights() {
   return (
     <section
       aria-labelledby="insights-heading"
-      className="border-t border-dashed pt-6"
+      className="cv-auto border-t border-dashed pt-6"
     >
       <h2 id="insights-heading" className="section-heading">
         {insightsConfig.title}
