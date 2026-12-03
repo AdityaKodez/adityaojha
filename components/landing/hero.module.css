@@ -1,3 +1,7 @@
+.headlineSticker {
+  vertical-align: -0.2em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .wave {
     animation:
@@ -17,6 +21,11 @@
     --entrance-delay: 220ms;
   }
 
+  .headlineSticker {
+    animation: headline-sticker-entrance 300ms var(--motion-ease-standard)
+      calc(var(--entrance-delay) + 90ms) backwards;
+  }
+
   .description {
     --entrance-delay: 300ms;
   }
@@ -27,6 +36,23 @@
     animation:
       text-entrance 460ms var(--motion-ease-standard) var(--entrance-delay) backwards,
       fade-in 240ms var(--motion-ease-standard) var(--entrance-delay) backwards;
+  }
+}
+
+@keyframes headline-sticker-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(0.24em) rotate(-12deg) scale(0.7);
+  }
+
+  70% {
+    opacity: 1;
+    transform: rotate(3deg) scale(1.06);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

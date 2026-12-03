@@ -162,7 +162,14 @@ export function Hero() {
             className={`${styles.headline} no-js-visible text-lg sm:text-sm md:text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
           >
             <span className="whitespace-nowrap">
-              {heroConfig.headlineBefore} {heroConfig.highlightedPhrases[0]}
+              {heroConfig.headlineBefore}{" "}
+              <SiteSticker
+                name="crt-monitor"
+                size="1.2em"
+                loading="eager"
+                className={`${styles.headlineSticker} no-js-visible`}
+              />{" "}
+              {heroConfig.highlightedPhrases[0]}
             </span>{" "}
             <span className="whitespace-nowrap">
               in {heroConfig.highlightedPhrases[1]}

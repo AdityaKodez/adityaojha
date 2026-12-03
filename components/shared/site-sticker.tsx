@@ -16,6 +16,7 @@ const STICKER_DIMENSIONS = {
   asterisk: { width: 256, height: 256 },
   "star-outline": { width: 256, height: 256 },
   earth: { width: 256, height: 256 },
+  "crt-monitor": { width: 256, height: 256 },
   "peace-hand": { width: 289, height: 301 },
   coffee: { width: 464, height: 464 },
   "app-badge": { width: 505, height: 246 },
