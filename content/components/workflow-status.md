@@ -4,40 +4,50 @@
 import { WorkflowStatusBadge } from "@/components/ui/workflow-status";
 
 export function DeploymentState() {
-  return <WorkflowStatusBadge status="in-progress" />;
+  return <WorkflowStatusBadge status="success" />;
 }
 ```
 
-The component includes seven workflow states: `pending`, `in-progress`, `submitted`, `in-review`, `success`, `failed`, and `expired`.
+The component ships six primary semantic states: `success` ("Successful"), `refreshed` ("Refreshed"), `submitted` ("Submitted"), `failed` ("Failure"), `alert` ("Alert"), and `unknown` ("Unknown"). It also includes legacy workflow states (`pending`, `in-progress`, `in-review`, and `expired`) for existing integrations.
+
+## Variants
+
+Switch between the crisp `outline` pill (default) and the glossy `solid` pill with `variant`.
+
+```tsx
+<WorkflowStatusBadge status="success" variant="outline" />
+<WorkflowStatusBadge status="success" variant="solid" />
+```
 
 ## Custom labels
 
-Use `label` when the state needs product-specific language. The semantic colour and icon remain tied to the selected state.
+Use `label` when the state needs product-specific language. The semantic colour and glyph remain tied to the selected state.
 
 ```tsx
-<WorkflowStatusBadge status="in-review" label="Awaiting approval" />
+<WorkflowStatusBadge status="alert" label="Awaiting approval" />
 ```
 
 ## Compact size
 
-Use `size="sm"` to reduce the badge height, spacing, text, and icon size in dense layouts.
+Use `size="sm"` to reduce the badge height, ring weight, spacing, text, and icon size in dense layouts.
 
 ```tsx
-<WorkflowStatusBadge status="in-review" size="sm" />
+<WorkflowStatusBadge status="refreshed" size="sm" />
+<WorkflowStatusBadge status="refreshed" variant="solid" size="sm" />
 ```
 
 ## Icon only
 
-For dense interfaces, render the icon-only form. It works with either size. The state label stays in the accessibility tree as visually hidden text, so screen readers still announce it and no `aria-label` is needed.
+For dense interfaces, render the icon-only form. It works with either variant and size. The state label stays in the accessibility tree as visually hidden text, so screen readers still announce it and no `aria-label` is needed.
 
 ```tsx
 <WorkflowStatusBadge status="success" iconOnly />
-<WorkflowStatusBadge status="success" iconOnly size="sm" />
+<WorkflowStatusBadge status="success" variant="solid" iconOnly size="sm" />
 ```
 
 ## Custom states
 
-Pass any status string and provide an icon and colour classes for product-specific states. If `label` is omitted, values such as `awaiting_payment` are displayed as “Awaiting payment”.
+Pass any status string and provide an icon and colour classes for product-specific states. If `label` is omitted, values such as `awaiting_payment` are displayed as "Awaiting payment".
 
 ```tsx
 import { Ban, PackageCheck } from "lucide-react";
@@ -46,13 +56,14 @@ import { Ban, PackageCheck } from "lucide-react";
   status="queued"
   label="Queued for release"
   icon={PackageCheck}
-  colorClassName="bg-cyan-500/12 text-cyan-700 dark:text-cyan-300"
+  colorClassName="bg-cyan-500/10 text-cyan-700 ring-cyan-500/35 dark:text-cyan-300"
 />
 
 <WorkflowStatusBadge
   status="cancelled"
+  variant="solid"
   icon={Ban}
-  colorClassName="bg-orange-500/12 text-orange-700 dark:text-orange-300"
+  colorClassName="bg-gradient-to-b from-slate-600 to-slate-800 text-white"
 />
 ```
 
@@ -76,9 +87,10 @@ const options = workflowStatuses.map((status) => ({
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `status` | `WorkflowStatusValue` | required | Selects a built-in state or identifies a custom state. |
+| `variant` | `"outline" \| "solid"` | `"outline"` | Switches between the outlined pill and the glossy solid pill. |
 | `label` | `string` | state label | Replaces the visible and accessible label. |
-| `icon` | `LucideIcon` | state icon | Replaces the built-in icon. Custom states fall back to `CircleDashed`. |
-| `colorClassName` | `string` | state colours | Replaces the badge background and foreground colour classes. |
+| `icon` | `WorkflowStatusIcon` | state icon | Replaces the built-in cutout SVG glyph. Accepts any SVG component or Lucide icon. |
+| `colorClassName` | `string` | state colours | Replaces the badge surface, ring, shadow, and foreground colour classes. |
 | `iconClassName` | `string` | | Adds classes to the icon without changing the badge. |
 | `size` | `"sm" \| "default"` | `"default"` | Reduces the badge and icon footprint when set to `"sm"`. |
 | `iconOnly` | `boolean` | `false` | Renders a circular badge without visible text. |
@@ -86,9 +98,8 @@ const options = workflowStatuses.map((status) => ({
 
 ## Notes & features
 
-- **Semantic states.** Every built-in state pairs a distinct icon and colour, so users do not need to decode colour alone.
+- **Self-contained glyphs.** Built-in states use inline `evenodd` cutout SVG glyphs, so no icon library is required unless you pass a custom `icon`.
+- **Outline and solid treatments.** Both variants pair a distinct silhouette, semantic palette, and accessible label so users never have to decode colour alone.
 - **No wrapper.** The component only renders the badge. Use a list, table, or card around it according to your layout.
 - **Accessible by default.** The icon is decorative and the visible label carries the state. Icon-only badges keep that label as visually hidden text rather than an `aria-label`, which is not reliably exposed on a generic element.
-- **Custom states.** Use any status string with `icon` and `colorClassName`, or reuse and extend the exported `workflowStatusPresentations` map.
 - **Predictable overrides.** Colour overrides are explicit through `colorClassName`; layout overrides remain in `className`. Both merge through `tailwind-merge`.
-- **Reduced motion.** Only the in-progress icon spins. Operating-system reduced-motion preferences stop the browser animation.

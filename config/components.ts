@@ -334,9 +334,9 @@ export const componentRegistry: ComponentDoc[] = [
   {
     id: "workflow-status",
     title: "Workflow Status",
-    summary: "Workflow badges with custom states, icons, and colors.",
+    summary: "Outlined and solid status pills with cutout icons and custom states.",
     description:
-      "Compact workflow badges with semantic defaults, custom states, icon and colour overrides, two sizes, and an icon-only form.",
+      "Semantic workflow status pills in outlined and glossy solid variants, with inline cutout glyphs, custom state overrides, two sizes, and an icon-only form.",
     icon: "status",
     demoPath: "app/components/[id]/demos/workflow-status-demo.tsx",
     docPath: "content/components/workflow-status.md",

@@ -649,7 +649,7 @@
       "name": "workflow-status",
       "type": "registry:ui",
       "title": "Workflow Status",
-      "description": "Compact workflow badges with semantic defaults, custom states, icon and colour overrides, two sizes, and an icon-only form.",
+      "description": "Semantic workflow status pills in outlined and glossy solid variants, with inline cutout glyphs, custom state overrides, two sizes, and an icon-only form.",
       "author": "Aditya Ojha <https://akoder.xyz>",
       "categories": [
         "status",
@@ -658,7 +658,6 @@
         "accessibility"
       ],
       "dependencies": [
-        "lucide-react",
         "clsx",
         "tailwind-merge"
       ],
@@ -673,7 +672,7 @@
           "type": "registry:ui"
         }
       ],
-      "docs": "## Installation\n\n```bash\nnpx shadcn@latest add @akoder/workflow-status\n```\n\n## Usage\n\n```tsx\nimport { WorkflowStatusBadge } from \"@/components/ui/workflow-status\";\n\nexport function DeploymentState() {\n  return <WorkflowStatusBadge status=\"in-progress\" />;\n}\n```\n\nPass any of the built-in semantic states: `pending`, `in-progress`, `submitted`, `in-review`, `success`, `failed`, or `expired`. Use `label` for product-specific language, or `iconOnly` for compact interface areas."
+      "docs": "## Installation\n\n```bash\nnpx shadcn add @akoder/workflow-status\n```\n\n## Usage\n\n```tsx\nimport { WorkflowStatusBadge } from \"@/components/ui/workflow-status\";\n\nexport function DeploymentState() {\n  return <WorkflowStatusBadge status=\"success\" variant=\"solid\" />;\n}\n```\n\nPass any of the built-in semantic states: `success`, `refreshed`, `submitted`, `failed`, `alert`, or `unknown` (plus legacy workflow states `pending`, `in-progress`, `in-review`, and `expired`). Switch treatments with `variant=\"outline\"` or `variant=\"solid\"`, override copy with `label`, or use `iconOnly` for compact interfaces."
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",

@@ -414,13 +414,23 @@ const PLAYGROUNDS: Record<string, PlaygroundSchema> = {
     controls: [
       {
         kind: "segmented",
+        key: "variant",
+        label: "Variant",
+        options: [
+          { value: "solid", label: "Solid" },
+          { value: "outline", label: "Outline" },
+        ],
+        default: "solid",
+      },
+      {
+        kind: "segmented",
         key: "size",
         label: "Size",
         options: [
           { value: "default", label: "Default" },
           { value: "sm", label: "Small" },
         ],
-        default: "sm",
+        default: "default",
       },
       {
         kind: "toggle",
@@ -431,7 +441,11 @@ const PLAYGROUNDS: Record<string, PlaygroundSchema> = {
       },
     ],
     // The badge takes a required `status`; the snippet shows the controls only.
-    resolve: (values) => ({ size: values.size, iconOnly: values.iconOnly }),
+    resolve: (values) => ({
+      variant: values.variant,
+      size: values.size,
+      iconOnly: values.iconOnly,
+    }),
   },
 
   "copy-command-block": {
