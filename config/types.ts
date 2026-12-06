@@ -404,6 +404,7 @@ export interface SponsorPageConfig {
 }
 
 export type ComponentIcon =
+  | "code-block"
   | "press-button"
   | "usage"
   | "bookshelf"

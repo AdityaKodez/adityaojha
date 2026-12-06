@@ -5,6 +5,40 @@
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "Winkfold’s syntax-highlighted code tray with language icons, optional filenames, a compact layout, and animated copy feedback.",
+      "author": "Aditya Ojha <https://akoder.xyz>",
+      "categories": [
+        "code",
+        "documentation",
+        "clipboard"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "docs": "https://akoder.xyz/components/code-block",
+        "source": "https://github.com/AdityaKodez/adityaojha/blob/main/components/ui/code-block.tsx"
+      },
+      "files": [
+        {
+          "path": "components/ui/code-block.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/code-block.module.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/code-block-highlight.ts",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "## Installation\n\n```bash\nnpx shadcn add @akoder/code-block\n```\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nexport function Example() {\n  return <CodeBlock language=\"ts\" filename=\"hello.ts\" code={'const message = \"Hello, world!\";'} />;\n}\n```"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "press-button",
       "type": "registry:ui",
       "title": "Press button",

@@ -15,6 +15,11 @@ import { Skeleton } from "@/components/ui/skeleton";
  * chunks and keeps the loading fallback for when a chunk is still in flight.
  */
 const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
+  "code-block": demoChunk(() =>
+    import("@/app/components/[id]/demos/code-block-demo").then(
+      (m) => m.CodeBlockDemo,
+    ),
+  ),
   "press-button": demoChunk(() =>
     import("@/app/components/[id]/demos/press-button-demo").then(
       (m) => m.PressButtonDemo as ComponentType<Record<string, unknown>>,

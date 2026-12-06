@@ -65,6 +65,19 @@ export const componentsPageBenefits = [
 
 export const componentRegistry: ComponentDoc[] = [
   {
+    id: "code-block",
+    title: "Code block",
+    summary: "Syntax-highlighted snippets in a nested tray with one-click copy.",
+    description:
+      "Winkfold’s code block with language icons, optional filenames, and an animated copy button. Use the compact layout for short commands.",
+    icon: "code-block",
+    demoPath: "app/components/[id]/demos/code-block-demo.tsx",
+    docPath: "content/components/code-block.md",
+    order: -8,
+    enabled: true,
+    new: true,
+  },
+  {
     id: "press-button",
     title: "Press button",
     summary: "A beveled button that flips from label to spinner to confirmation.",
@@ -88,7 +101,6 @@ export const componentRegistry: ComponentDoc[] = [
     docPath: "content/components/usage-card.md",
     order: -6,
     enabled: true,
-    new: true,
   },
   {
     id: "bookshelf",
