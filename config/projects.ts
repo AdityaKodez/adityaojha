@@ -16,8 +16,8 @@ export const projectsConfig: Project[] = [
     content:
       "Explore Doodles, Blocks, Profiles, and Bloom in the avatar library, or install @winkfold/avatars. Give it a name or user ID to get the same character and colors every time.",
     image: "/winkfold.png",
-    imageAlt: "Winkfold wordmark and folded avatar logo",
-    imageTone: "dark",
+    imageAlt: "Winkfold homepage",
+    imageTone: "light",
     liveUrl: "https://winkfold.akoder.xyz",
     githubUrl: "https://github.com/AdityaKodez/winkfold",
     npmPackage: "@winkfold/avatars",
