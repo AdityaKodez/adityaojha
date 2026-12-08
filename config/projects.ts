@@ -8,6 +8,27 @@ export const projectsSectionConfig = {
 
 export const projectsConfig: Project[] = [
   {
+    id: "winkfold",
+    title: "Winkfold",
+    tagline: "Animated SVG avatars",
+    description:
+      "Handcrafted, interactive SVG avatars for React, Web Components, and plain HTML.",
+    content:
+      "Explore Doodles, Blocks, Profiles, and Bloom in the avatar library, or install @winkfold/avatars. Give it a name or user ID to get the same character and colors every time.",
+    image: "/winkfold.png",
+    imageAlt: "Winkfold wordmark and folded avatar logo",
+    imageTone: "dark",
+    liveUrl: "https://winkfold.akoder.xyz",
+    githubUrl: "https://github.com/AdityaKodez/winkfold",
+    npmPackage: "@winkfold/avatars",
+    tags: ["React", "SVG", "Animation", "Web Components"],
+    year: 2026,
+    status: "new",
+    category: "Developer tools",
+    order: 0,
+    enabled: true,
+  },
+  {
     id: "trazo",
     title: "Trazo",
     tagline: "Hand-drawn crayon SVG stickers",
