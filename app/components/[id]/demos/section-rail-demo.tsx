@@ -58,7 +58,7 @@ That is the whole pattern: stable IDs, useful labels, and content worth navigati
   },
 ] as const;
 
-export type SectionRailDemoProps = Partial<SectionRailProps> & {
+export type SectionRailDemoProps = Pick<SectionRailProps, "activeId"> & {
   sectionCount?: number;
   richCards?: boolean;
 };
@@ -101,9 +101,12 @@ export function SectionRailDemo({
     if (!scrollRoot || !target || !scrollRoot.contains(target)) return;
     const rootRect = scrollRoot.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     scrollRoot.scrollTo({
       top: scrollRoot.scrollTop + targetRect.top - rootRect.top,
-      behavior: "smooth",
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   }, [resolvedActiveId]);
 

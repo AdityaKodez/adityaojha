@@ -14,7 +14,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Kbd } from "@/components/ui/kbd";
 import {
   CommandPalette,
@@ -26,17 +26,46 @@ import { playCopySound } from "@/lib/copy-sound";
 
 const INSTALL_COMMAND =
   "npx shadcn@latest add https://akoder.xyz/r/command-palette.json";
+const DEMO_STORAGE_KEY = "command-palette-demo:recents";
+const MOBILE_MEDIA_QUERY = "(max-width: 639px)";
+
+export type CommandPaletteDemoProps = Pick<
+  CommandPaletteProps,
+  "recents" | "maxRecents" | "placeholder" | "disableOnMobile" | "storageKey"
+>;
 
 export function CommandPaletteDemo({
   recents = true,
   maxRecents = 3,
   placeholder = "Type a command or search…",
   disableOnMobile = false,
-}: Partial<CommandPaletteProps> = {}) {
+  storageKey = DEMO_STORAGE_KEY,
+}: CommandPaletteDemoProps = {}) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [lastAction, setLastAction] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!disableOnMobile || typeof window === "undefined") return;
+    const mql = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    mql.addEventListener("change", handleChange);
+    return () => mql.removeEventListener("change", handleChange);
+  }, [disableOnMobile]);
+
+  const handleOpen = useCallback(() => {
+    if (
+      disableOnMobile &&
+      typeof window !== "undefined" &&
+      window.matchMedia(MOBILE_MEDIA_QUERY).matches
+    ) {
+      return;
+    }
+    setOpen(true);
+  }, [disableOnMobile]);
 
   const report = useCallback((label: string) => {
     setLastAction(label);
@@ -162,7 +191,7 @@ export function CommandPaletteDemo({
     <div className="flex flex-col items-center justify-center gap-4">
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={handleOpen}
         aria-label="Open command palette"
         className="inline-flex h-9 items-center gap-2.5 rounded-md bg-muted/30 px-3.5 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
       >
@@ -180,14 +209,15 @@ export function CommandPaletteDemo({
         {lastAction ?? "Press ⌘K or click to open"}
       </p>
 
-      {/* the site header owns ⌘K site-wide — the demo stays click-only to avoid
-          double-toggling when both instances are mounted */}
+      {/* The site header owns Cmd+K site-wide; the demo stays click-only to avoid
+          double-toggling when both instances are mounted. */}
       <CommandPalette
         groups={groups}
         pages={pages}
         open={open}
         onOpenChange={setOpen}
         recents={recents}
+        storageKey={storageKey}
         maxRecents={maxRecents}
         placeholder={placeholder}
         disableOnMobile={disableOnMobile}
