@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
@@ -73,6 +73,13 @@ if (checkOnly) {
 }
 
 mkdirSync(publicRDir, { recursive: true });
+
+for (const entry of readdirSync(publicRDir)) {
+  if (entry.endsWith(".json") && !outputs.has(entry)) {
+    unlinkSync(path.join(publicRDir, entry));
+    console.log(`Removed stale public/r/${entry}`);
+  }
+}
 
 for (const [fileName, content] of outputs) {
   writeFileSync(path.join(publicRDir, fileName), content, "utf-8");

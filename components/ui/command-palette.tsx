@@ -118,15 +118,20 @@ function writeRecents(storageKey: string, ids: string[]): boolean {
 
 function subscribeRecents(listener: () => void) {
   recentsListeners.add(listener);
-  if (typeof window === "undefined") {
-    return () => {
-      recentsListeners.delete(listener);
-    };
-  }
-  window.addEventListener("storage", listener);
-  return () => {
+  const cleanup = () => {
     recentsListeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    if (recentsListeners.size === 0) recentsCache.clear();
+  };
+  if (typeof window === "undefined") return cleanup;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null) recentsMemory.clear();
+    else recentsMemory.delete(event.key);
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    cleanup();
   };
 }
 
@@ -146,14 +151,15 @@ function getRecentsSnapshot(storageKey: string, max: number): string[] {
     return cached.value;
   }
   let value: string[];
-  if (storageAccessible && raw !== null) {
-    value = parseRecents(raw, max);
-  } else if (fallback) {
+  if (fallback) {
     const sliced = fallback.slice(0, max);
     value = sliced.length > 0 ? sliced : EMPTY_RECENTS;
+  } else if (storageAccessible && raw !== null) {
+    value = parseRecents(raw, max);
   } else {
     value = EMPTY_RECENTS;
   }
+  if (recentsCache.size >= 64) recentsCache.clear();
   recentsCache.set(cacheKey, { raw, fallback, value });
   return value;
 }
