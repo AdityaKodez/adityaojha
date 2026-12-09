@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import type { ComponentCategory, ComponentDoc } from "@/config/types";
 import { componentCategories } from "@/config/components";
@@ -32,6 +32,7 @@ function matchesQuery(component: ComponentDoc, tokens: string[]): boolean {
 export function ComponentsCatalog({ components }: ComponentsCatalogProps) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const tokens = useMemo(
     () => query.trim().toLowerCase().split(/\s+/).filter(Boolean),
@@ -68,9 +69,15 @@ export function ComponentsCatalog({ components }: ComponentsCatalogProps) {
 
   const isFiltered = query.trim().length > 0 || activeCategory !== "all";
 
+  const handleClearSearch = () => {
+    setQuery("");
+    searchInputRef.current?.focus();
+  };
+
   const handleReset = () => {
     setQuery("");
     setActiveCategory("all");
+    searchInputRef.current?.focus();
   };
 
   return (
@@ -83,6 +90,7 @@ export function ComponentsCatalog({ components }: ComponentsCatalogProps) {
               className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground"
             />
             <input
+              ref={searchInputRef}
               type="text"
               role="searchbox"
               value={query}
@@ -100,7 +108,7 @@ export function ComponentsCatalog({ components }: ComponentsCatalogProps) {
             {query ? (
               <button
                 type="button"
-                onClick={() => setQuery("")}
+                onClick={handleClearSearch}
                 aria-label="Clear search"
                 className="absolute right-1.5 flex size-6 items-center justify-center rounded-md text-muted-foreground micro-transition hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
