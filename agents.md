@@ -144,8 +144,8 @@ All types live in `config/types.ts`.
   `highlights`, `order`, `enabled`.
 - **`Bookmark` / `Certification`**, `id`, `url`, `title`, `domain`, `date`
   (certifications only), `icon` component.
-- **`ComponentDoc`**, `id`, `title`, `description`, `icon`, `demoPath`,
-  `docPath`, `order`, `enabled`.
+- **`ComponentDoc`**, `id`, `title`, `description`, `category`, `icon`,
+  `demoPath`, `docPath`, `order`, `enabled`.
 - **`ContactConfig`**, `title`, `description`, `pricing` (label, value, note),
   `channels` (reuses `SocialLink`).
 - **`PortfolioConfig`**, `meta`, `personal`, `sectionOrder`, `sectionFlags`,

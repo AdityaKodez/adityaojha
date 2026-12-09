@@ -111,9 +111,16 @@ export function ComponentsCatalog({ components }: ComponentsCatalogProps) {
 
           <span
             aria-live="polite"
+            aria-atomic="true"
             className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground"
           >
-            {filteredComponents.length} / {components.length}
+            <span aria-hidden="true">
+              {filteredComponents.length} / {components.length}
+            </span>
+            <span className="sr-only">
+              {filteredComponents.length} of {components.length}{" "}
+              {components.length === 1 ? "component" : "components"} shown
+            </span>
           </span>
         </div>
 

@@ -145,7 +145,7 @@ const RELEASE_UPDATES: CarouselItem[] = [
   },
 ];
 
-export type CarouselDemoProps = Partial<CarouselProps> & {
+export type CarouselDemoProps = Pick<CarouselProps, "ariaLabel" | "className"> & {
   slideCount?: number;
   showDescriptions?: boolean;
 };

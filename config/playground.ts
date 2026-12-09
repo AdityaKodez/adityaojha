@@ -952,12 +952,28 @@ const PLAYGROUNDS: Record<string, PlaygroundSchema> = {
       },
     ],
     omitFromSnippet: ["sectionCount", "richCards"],
-    resolve: (values) => ({
-      variant: "contained",
-      activeId: values.activeId === "auto" ? undefined : values.activeId,
-      sectionCount: values.sectionCount,
-      richCards: values.richCards,
-    }),
+    resolve: (values) => {
+      const sectionIds = [
+        "rail-demo-overview",
+        "rail-demo-structure",
+        "rail-demo-behavior",
+        "rail-demo-finish",
+      ];
+      const count = Math.max(2, Math.min(sectionIds.length, Number(values.sectionCount)));
+      const visibleIds = sectionIds.slice(0, count);
+      const rawActive = values.activeId === "auto" ? undefined : String(values.activeId);
+      const activeId = rawActive
+        ? visibleIds.includes(rawActive)
+          ? rawActive
+          : visibleIds[visibleIds.length - 1]
+        : undefined;
+      return {
+        variant: "contained",
+        activeId,
+        sectionCount: count,
+        richCards: values.richCards,
+      };
+    },
   },
 
   carousel: {
