@@ -11,6 +11,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import { cn } from "@/lib/utils";
@@ -84,27 +85,87 @@ const DEFAULT_PLACEHOLDER = "Type a command or search…";
 const DEFAULT_EMPTY = "No matching commands";
 const DEFAULT_STORAGE_KEY = "command-palette:recents";
 
-function readRecents(storageKey: string, max: number): string[] {
-  if (typeof window === "undefined") return [];
+const EMPTY_RECENTS: string[] = [];
+const recentsListeners = new Set<() => void>();
+const recentsMemory = new Map<string, string[]>();
+const recentsCache = new Map<
+  string,
+  { raw: string | null; fallback: string[] | undefined; value: string[] }
+>();
+
+function parseRecents(raw: string | null, max: number): string[] {
+  if (!raw || max <= 0) return EMPTY_RECENTS;
   try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
+    if (!Array.isArray(parsed)) return EMPTY_RECENTS;
+    const filtered = parsed
       .filter((entry): entry is string => typeof entry === "string")
       .slice(0, max);
+    return filtered.length > 0 ? filtered : EMPTY_RECENTS;
   } catch {
-    return [];
+    return EMPTY_RECENTS;
   }
 }
 
-function writeRecents(storageKey: string, ids: string[]) {
+function writeRecents(storageKey: string, ids: string[]): boolean {
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(ids));
+    return true;
   } catch {
-    // Ignore localStorage access issues
+    return false;
   }
+}
+
+function subscribeRecents(listener: () => void) {
+  recentsListeners.add(listener);
+  const cleanup = () => {
+    recentsListeners.delete(listener);
+    if (recentsListeners.size === 0) recentsCache.clear();
+  };
+  if (typeof window === "undefined") return cleanup;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null) recentsMemory.clear();
+    else recentsMemory.delete(event.key);
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    cleanup();
+  };
+}
+
+function getRecentsSnapshot(storageKey: string, max: number): string[] {
+  if (typeof window === "undefined" || max <= 0) return EMPTY_RECENTS;
+  let raw: string | null = null;
+  let storageAccessible = true;
+  try {
+    raw = window.localStorage.getItem(storageKey);
+  } catch {
+    storageAccessible = false;
+  }
+  const cacheKey = `${storageKey}\0${max}`;
+  const fallback = recentsMemory.get(storageKey);
+  const cached = recentsCache.get(cacheKey);
+  if (cached && cached.raw === raw && cached.fallback === fallback) {
+    return cached.value;
+  }
+  let value: string[];
+  if (fallback) {
+    const sliced = fallback.slice(0, max);
+    value = sliced.length > 0 ? sliced : EMPTY_RECENTS;
+  } else if (storageAccessible && raw !== null) {
+    value = parseRecents(raw, max);
+  } else {
+    value = EMPTY_RECENTS;
+  }
+  if (recentsCache.size >= 64) recentsCache.clear();
+  recentsCache.set(cacheKey, { raw, fallback, value });
+  return value;
+}
+
+function getRecentsServerSnapshot(): string[] {
+  return EMPTY_RECENTS;
 }
 
 /** Shared kbd chip style for the static hints (esc key, footer legend). */
@@ -220,9 +281,19 @@ export function CommandPalette({
   /* -- page stack + search ------------------------------------------------ */
   const [stack, setStack] = useState<string[]>([]);
   const [query, setQuery] = useState<string>("");
-  const dirRef = useRef<1 | -1>(1);
-  /** true = the next list mount appears instantly (open), false = it slides (page change). */
-  const skipListAnimRef = useRef(true);
+  const [navAnim, setNavAnim] = useState<{ dir: 1 | -1; skip: boolean }>({
+    dir: 1,
+    skip: true,
+  });
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setStack([]);
+      setQuery("");
+      setNavAnim({ dir: 1, skip: true });
+    }
+  }
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -254,19 +325,31 @@ export function CommandPalette({
   }, [groups, pages]);
 
   /* -- recents ------------------------------------------------------------ */
-  const [recentIds, setRecentIds] = useState<string[]>([]);
+  const getRecentIds = useCallback(
+    () => (recents ? getRecentsSnapshot(storageKey, maxRecents) : EMPTY_RECENTS),
+    [recents, storageKey, maxRecents],
+  );
+  const recentIds = useSyncExternalStore(
+    subscribeRecents,
+    getRecentIds,
+    getRecentsServerSnapshot,
+  );
 
   const recordRecent = useCallback(
     (id: string) => {
       if (!recents) return;
-      setRecentIds((prev) => {
-        const next = [id, ...prev.filter((entry) => entry !== id)].slice(
-          0,
-          Math.max(1, maxRecents),
-        );
-        writeRecents(storageKey, next);
-        return next;
-      });
+      const limit = Math.max(1, maxRecents);
+      const prev = getRecentsSnapshot(storageKey, limit);
+      const next = [id, ...prev.filter((entry) => entry !== id)].slice(
+        0,
+        limit,
+      );
+      if (writeRecents(storageKey, next)) {
+        recentsMemory.delete(storageKey);
+      } else {
+        recentsMemory.set(storageKey, next);
+      }
+      for (const listener of recentsListeners) listener();
     },
     [recents, maxRecents, storageKey],
   );
@@ -290,23 +373,9 @@ export function CommandPalette({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [hotkey, toggleOpen]);
 
-  /* -- reset the stack + refresh recents on every open --------------------- */
-  useEffect(() => {
-    if (!open) return;
-    dirRef.current = 1;
-    setStack([]);
-    setQuery("");
-    if (recents) setRecentIds(readRecents(storageKey, maxRecents));
-  }, [open, recents, storageKey, maxRecents]);
-
   /* -- keep focus in the input across page changes ------------------------- */
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
-  }, [commandKey]);
-
-  /* -- re-arm the list slide after page changes ---------------------------- */
-  useEffect(() => {
-    skipListAnimRef.current = true;
   }, [commandKey]);
 
   /* -- keep the active row visible while arrowing through long lists ------- */
@@ -332,8 +401,7 @@ export function CommandPalette({
 
   /* -- item selection ------------------------------------------------------ */
   const goBack = useCallback(() => {
-    dirRef.current = -1;
-    skipListAnimRef.current = false;
+    setNavAnim({ dir: -1, skip: false });
     setStack((prev) => prev.slice(0, -1));
     setQuery("");
   }, []);
@@ -341,8 +409,7 @@ export function CommandPalette({
   const runItem = useCallback(
     (item: CommandPaletteItem) => {
       if (item.page && pagesById.has(item.page)) {
-        dirRef.current = 1;
-        skipListAnimRef.current = false;
+        setNavAnim({ dir: 1, skip: false });
         setStack((prev) => [...prev, item.page as string]);
         setQuery("");
         return;
@@ -527,11 +594,9 @@ export function CommandPalette({
                   <motion.div
                     key={commandKey}
                     initial={
-                      // eslint-disable-next-line react-hooks/refs
-                      skipListAnimRef.current
+                      navAnim.skip
                         ? false
-                        : // eslint-disable-next-line react-hooks/refs
-                          { opacity: 0, x: 6 * dirRef.current }
+                        : { opacity: 0, x: 6 * navAnim.dir }
                     }
                     animate={{ opacity: 1, x: 0 }}
                     transition={{

@@ -147,6 +147,10 @@ export function PromptBar<TContextData = unknown, TSkillData = unknown>({
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const [selectedId, setSelectedId] = useState("");
   const [contextOpen, setContextOpen] = useState(false);
+  const updateSkill = useCallback((next: PromptBarSkill<TSkillData> | null) => {
+    if (controlledSkill === undefined) setSelectedSkill(next);
+    onSkillChange?.(next);
+  }, [controlledSkill, onSkillChange]);
   const text = value ?? draft;
   const busy = pending || submitting;
   const canSubmit = Boolean(text.trim() || attachments.length);
@@ -178,11 +182,6 @@ export function PromptBar<TContextData = unknown, TSkillData = unknown>({
     contextUsage ? `${contextUsage.usedTokens.toLocaleString("en-US")} of ${contextUsage.maxTokens.toLocaleString("en-US")} context tokens used, ${usagePercent?.toFixed(1)} percent` : "Context usage unavailable",
     contextUsage?.cacheHitRate !== undefined ? `Average cache hit rate ${contextUsage.cacheHitRate.toFixed(1)} percent` : null,
   ].filter(Boolean).join(". ");
-
-  const updateSkill = useCallback((next: PromptBarSkill<TSkillData> | null) => {
-    if (controlledSkill === undefined) setSelectedSkill(next);
-    onSkillChange?.(next);
-  }, [controlledSkill, onSkillChange]);
   const chips: PromptChip[] = useMemo(() => [
     ...(skill ? [{ key: `skill-${skill.id}`, label: skill.label, icon: skill.icon || <Zap />, remove: () => updateSkill(null), restore: () => updateSkill(skill) }] : []),
     ...contexts.map((context) => ({ key: `context-${context.id}`, label: context.label, icon: context.icon || <AtSign />, remove: onContextRemove ? () => onContextRemove(context.id) : undefined, restore: () => onContextAdd?.(context) })),
