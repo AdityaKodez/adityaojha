@@ -1,0 +1,136 @@
+.slide {
+  position: relative;
+  display: flex;
+  width: 21.25rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  border-inline: 1px solid var(--border);
+  padding: 0.875rem 1rem;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  .slide {
+    width: 21.875rem;
+  }
+}
+
+.slide:hover {
+  background-color: color-mix(in oklab, var(--muted) 10%, transparent);
+}
+
+.slideLink {
+  cursor: pointer;
+}
+
+.hatch {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slide:hover .hatch {
+  opacity: 1;
+}
+
+.inner {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.overlayLink {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.875rem;
+  line-height: 1.375;
+  color: var(--muted-foreground);
+}
+
+.caption {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.avatar {
+  position: relative;
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  user-select: none;
+}
+
+.avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  mix-blend-mode: darken;
+}
+
+:global(.dark) .avatar::after {
+  mix-blend-mode: lighten;
+}
+
+.avatarImg {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.avatarFallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--muted);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.meta {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}

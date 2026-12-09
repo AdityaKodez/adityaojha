@@ -1,0 +1,167 @@
+@keyframes github-col-in {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.grid {
+  display: flex;
+  padding-block: 0.25rem;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid[data-phase="armed"] .col {
+  opacity: 0;
+}
+
+.grid[data-phase="shown"] .col {
+  animation: github-col-in 280ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid[data-phase="armed"] .col,
+  .grid[data-phase="shown"] .col {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.up {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.btn {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.btn:hover {
+  z-index: 10;
+}
+
+.btn:focus-visible {
+  z-index: 10;
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+
+.btn > span[data-l] {
+  pointer-events: none;
+  display: inline-flex;
+  width: 0.75rem;
+  height: 0.75rem;
+  user-select: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn:hover > span[data-l] {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+
+.btn > span[data-l="0"] {
+  background-color: var(--heatmap-level-0);
+}
+
+.btn > span[data-l="1"] {
+  background-color: var(--heatmap-level-1);
+}
+
+.btn > span[data-l="2"] {
+  background-color: var(--heatmap-level-2);
+}
+
+.btn > span[data-l="3"] {
+  background-color: var(--heatmap-level-3);
+}
+
+.btn > span[data-l="4"] {
+  background-color: var(--heatmap-level-4);
+}
+
+.btn > span[data-l="m"] {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.fg {
+  color: var(--foreground);
+}
+
+.bg {
+  color: var(--background);
+}
+
+.n1 {
+  font-size: 7.5px;
+}
+
+.n2 {
+  font-size: 6px;
+  letter-spacing: -0.06em;
+}
+
+.n3 {
+  font-size: 5px;
+  letter-spacing: -0.08em;
+}
+
+.stickerWrap {
+  pointer-events: none;
+  display: flex;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.sticker {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sticker {
+    transition: transform 150ms ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .sticker {
+    transform: scale(1.25);
+  }
+}

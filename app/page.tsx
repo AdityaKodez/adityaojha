@@ -77,7 +77,21 @@ const staticSections: Partial<
   ),
   components: () => <ComponentHighlights />,
   bookmarks: () => <Bookmarks />,
-  bookshelf: () => <Bookshelf books={getEnabledBooks()} />,
+  bookshelf: () => (
+    <Bookshelf
+      books={getEnabledBooks().map((book) => ({
+        id: book.id,
+        title: book.title,
+        author: book.author,
+        cover: book.cover,
+        spine: {
+          src: book.spine.src,
+          height: book.spine.height,
+          width: book.spine.width,
+        },
+      }))}
+    />
+  ),
   certifications: () => <Certifications />,
   insights: () => <Insights />,
   sponsors: () => <SponsorsSection />,
@@ -94,7 +108,7 @@ export default function Home() {
     <>
       <main
         id="main-content"
-        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip border-x bg-background pt-0 xl:overflow-x-visible"
+        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-0 xl:overflow-x-visible"
       >
         <div id="hero" className="bg-background scroll-mt-20">
           <ProfileBanner />

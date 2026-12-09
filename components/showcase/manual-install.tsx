@@ -4,14 +4,14 @@ import {
   getDependencyCommands,
   getPrimitiveCommands,
 } from "@/config/registry";
-import { getRegistrySource } from "@/lib/registry/registry-source";
+import { getRegistryManualSource } from "@/lib/registry/registry-source";
 
 /**
  * The paste-it-yourself path for a registry item.
  *
- * Dependencies, primitives, and the source itself all come from
- * `registry.json`, so a doc page can never drift from what the CLI installs and
- * no doc has to repeat "copy this file" without showing the file.
+ * Dependencies, primitives, and file metadata all come from `registry.json`,
+ * so a doc page can never drift from what the CLI installs. Full multi-file
+ * source loads on demand from `/r/<id>.json` to keep SSR HTML lean.
  */
 export async function ManualInstall({
   componentId,
@@ -20,7 +20,7 @@ export async function ManualInstall({
   componentId: string;
   componentTitle: string;
 }) {
-  const source = await getRegistrySource(componentId);
+  const source = await getRegistryManualSource(componentId);
   if (!source || source.files.length === 0) return null;
 
   const dependencyCommands = getDependencyCommands(source.dependencies);
@@ -74,11 +74,7 @@ export async function ManualInstall({
         <SourceCodeBlock
           className="mt-2"
           componentId={componentId}
-          files={source.files.map((file) => ({
-            path: file.path,
-            html: file.html,
-            raw: file.raw,
-          }))}
+          files={source.files}
         />
       </div>
 

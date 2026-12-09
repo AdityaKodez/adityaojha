@@ -1,0 +1,69 @@
+.pre {
+  margin: 0;
+  background-color: transparent;
+  font: inherit;
+}
+
+.code {
+  display: block;
+  color: var(--foreground);
+  font: inherit;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.keyword {
+  color: var(--destructive);
+}
+
+.string {
+  color: var(--primary);
+}
+
+.comment {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.number {
+  color: var(--chart-4);
+}
+
+.tag {
+  color: var(--chart-5);
+}
+
+.component {
+  color: var(--primary);
+}
+
+.attr {
+  color: var(--chart-4);
+}
+
+.fn {
+  color: var(--chart-5);
+}
+
+.punct {
+  color: var(--muted-foreground);
+}
+
+.flag {
+  color: var(--chart-4);
+}
+
+.property {
+  color: var(--primary);
+}
+
+:global(.dark) .number,
+:global(.dark) .attr,
+:global(.dark) .flag {
+  color: var(--chart-2);
+}
+
+:global(.dark) .tag,
+:global(.dark) .fn {
+  color: var(--chart-1);
+}

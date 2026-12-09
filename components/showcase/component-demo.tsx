@@ -10,9 +10,10 @@ import { Skeleton } from "@/components/ui/skeleton";
  * "mode-toggler" also pulled in matter-js, cmdk, react-markdown and every
  * other demo's dependency graph.
  *
- * Server rendering stays on: the demos are client components that are already
- * SSR'd on first paint, so this only moves their JavaScript into separate
- * chunks and keeps the loading fallback for when a chunk is still in flight.
+ * Server rendering stays on for standard UI demos via `demoChunk`, moving
+ * their JavaScript into separate chunks while keeping the loading fallback.
+ * Heavy procedural SVG/grid demos use `clientDemoChunk` (`ssr: false`) so
+ * they do not inflate SSR HTML.
  */
 const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   "code-block": demoChunk(() =>
@@ -70,7 +71,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
       (m) => m.ModelPickerDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
-  "dotted-world-map": demoChunk(() =>
+  "dotted-world-map": clientDemoChunk(() =>
     import("@/app/components/[id]/demos/dotted-world-map-demo").then(
       (m) => m.DottedWorldMapDemo as ComponentType<Record<string, unknown>>,
     ),
@@ -80,7 +81,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
       (m) => m.CopyCommandBlockDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
-  "github-map": demoChunk(() =>
+  "github-map": clientDemoChunk(() =>
     import("@/app/components/[id]/demos/github-map-demo").then(
       (m) => m.GitHubMapDemo as ComponentType<Record<string, unknown>>,
     ),
@@ -167,6 +168,16 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
  */
 function demoChunk(load: () => Promise<ComponentType<Record<string, unknown>>>) {
   return dynamic(load, { loading: DemoFallback });
+}
+
+/**
+ * Like demoChunk, but skips SSR. Use only for demos whose markup depends on
+ * client-only state or generates heavy procedural SVG/grid DOM in server HTML.
+ */
+function clientDemoChunk(
+  load: () => Promise<ComponentType<Record<string, unknown>>>,
+) {
+  return dynamic(load, { loading: DemoFallback, ssr: false });
 }
 
 /**

@@ -1,9 +1,8 @@
 // Server-only reader for the registry catalog at the project root.
 //
-// The component detail page uses this to show the real source of a registry
-// item instead of telling readers to go find the file on GitHub. Sources are
-// read from disk rather than from `public/r/*.json` so the page never lags
-// behind an edit that has not been through `npm run registry:build` yet.
+// Reads file metadata and an 18-line collapsed preview from disk at request
+// or build time; full multi-file source loads lazily on the client from the
+// built `public/r/<id>.json` artifact (keep it synced via `npm run registry:build`).
 
 import "server-only";
 
@@ -30,23 +29,23 @@ type RegistryCatalog = {
   items?: RegistryItem[];
 };
 
-export type RegistrySourceFile = {
-  /** Path in this repository, also the suggested destination in a consumer project. */
+export type RegistryManualFile = {
+  /** Destination path in a consumer project, shown as the block header. */
   path: string;
-  /** Language passed to Shiki. */
+  /** Language identifier for highlighting. */
   lang: string;
-  /** Raw source, used for clipboard copy. */
-  raw: string;
-  /** Pre-rendered highlighted markup. */
-  html: string;
+  /** Total line count of the source file. */
+  lineCount: number;
+  /** Shiki-highlighted HTML for the collapsed preview (primary file only). */
+  previewHtml?: string;
+  /** Inline raw source only when the file is short enough not to bloat SSR HTML. */
+  raw?: string;
 };
 
-export type RegistrySource = {
+export type RegistryManualSource = {
   dependencies: string[];
   registryDependencies: string[];
-  /** Code files, highlighted and ready to paste. */
-  files: RegistrySourceFile[];
-  /** Non-code files an item ships (icons, images) — listed by path only. */
+  files: RegistryManualFile[];
   assets: string[];
 };
 
@@ -58,6 +57,9 @@ const CODE_LANGS: Record<string, string> = {
   ".css": "css",
   ".json": "json",
 };
+
+const PREVIEW_LINE_LIMIT = 18;
+const INLINE_SHORT_FILE_LINES = 24;
 
 // The catalog is cached for the life of the process in production only. In dev
 // every call re-reads it, because the module-level cache would otherwise pin a
@@ -77,19 +79,7 @@ function readCatalog(): Promise<RegistryCatalog> {
   return request;
 }
 
-/**
- * Source of one registry item, or null when the id is not published. Callers
- * render nothing in that case: a component can exist in the showcase without
- * being installable.
- */
-export async function getRegistrySource(
-  id: string,
-): Promise<RegistrySource | null> {
-  const catalog = await readCatalog();
-  const item = catalog.items?.find((entry) => entry.name === id);
-  if (!item) return null;
-
-  const entries = item.files ?? [];
+function splitEntries(entries: RegistryFileEntry[]) {
   const assets: string[] = [];
   const codeEntries: Array<{ entry: RegistryFileEntry; lang: string }> = [];
 
@@ -102,18 +92,57 @@ export async function getRegistrySource(
     }
   }
 
+  return { assets, codeEntries };
+}
+
+/**
+ * Lightweight manual-install metadata for SSR.
+ *
+ * Highlights only a collapsed preview of the primary file so full multi-file
+ * source code is never duplicated across SSR DOM and RSC flight payloads. The
+ * client fetches full source on demand from the static `/r/<id>.json` asset.
+ */
+export async function getRegistryManualSource(
+  id: string,
+): Promise<RegistryManualSource | null> {
+  const catalog = await readCatalog();
+  const item = catalog.items?.find((entry) => entry.name === id);
+  if (!item) return null;
+
+  const { assets, codeEntries } = splitEntries(item.files ?? []);
+
   const files = await Promise.all(
-    codeEntries.map(async ({ entry, lang }) => {
-      const raw = await readFile(
-        path.join(/*turbopackIgnore: true*/ process.cwd(), entry.path),
-        "utf8",
-      );
+    codeEntries.map(async ({ entry, lang }, index) => {
+      const raw = (
+        await readFile(
+          path.join(/*turbopackIgnore: true*/ process.cwd(), entry.path),
+          "utf8",
+        )
+      ).replace(/\r\n/g, "\n");
+      const lines = raw.trimEnd().split("\n");
+      const lineCount = lines.length;
+      const filePath = entry.target ?? entry.path;
+
+      if (index === 0) {
+        const isShort = lineCount <= INLINE_SHORT_FILE_LINES;
+        const previewSnippet = isShort
+          ? raw
+          : lines.slice(0, PREVIEW_LINE_LIMIT).join("\n");
+        const previewHtml = await highlightCode(previewSnippet, lang);
+        return {
+          path: filePath,
+          lang,
+          lineCount,
+          previewHtml,
+          ...(isShort ? { raw } : {}),
+        } satisfies RegistryManualFile;
+      }
+
       return {
-        path: entry.target ?? entry.path,
+        path: filePath,
         lang,
-        raw,
-        html: await highlightCode(raw, lang),
-      } satisfies RegistrySourceFile;
+        lineCount,
+      } satisfies RegistryManualFile;
     }),
   );
 
