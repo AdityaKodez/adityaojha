@@ -771,6 +771,290 @@ const PLAYGROUNDS: Record<string, PlaygroundSchema> = {
       step: values.step,
     }),
   },
+
+  "code-block": {
+    componentName: "CodeBlock",
+    controls: [
+      {
+        kind: "segmented",
+        key: "language",
+        label: "Language",
+        options: [
+          { value: "tsx", label: "TSX" },
+          { value: "ts", label: "TypeScript" },
+          { value: "bash", label: "Bash" },
+          { value: "json", label: "JSON" },
+        ],
+        default: "tsx",
+      },
+      {
+        kind: "toggle",
+        key: "compact",
+        label: "Compact",
+        description: "Hide the header and place copy beside the code",
+        default: false,
+      },
+      {
+        kind: "toggle",
+        key: "filename",
+        label: "Filename",
+        description: "Show the file name in the header",
+        default: true,
+      },
+    ],
+    resolve: (values) => {
+      const language = String(values.language);
+      const filenames: Record<string, string> = {
+        tsx: "user-avatar.tsx",
+        ts: "registry.ts",
+        bash: "install.sh",
+        json: "components.json",
+      };
+      return {
+        language,
+        compact: values.compact,
+        filename: values.filename && !values.compact ? filenames[language] : undefined,
+      };
+    },
+  },
+
+  "model-picker": {
+    componentName: "ModelPicker",
+    controls: [
+      {
+        kind: "segmented",
+        key: "size",
+        label: "Size",
+        options: [
+          { value: "default", label: "Default" },
+          { value: "sm", label: "Small" },
+        ],
+        default: "default",
+      },
+      {
+        kind: "segmented",
+        key: "side",
+        label: "Popover",
+        options: [
+          { value: "bottom", label: "Bottom" },
+          { value: "top", label: "Top" },
+          { value: "left", label: "Left" },
+          { value: "right", label: "Right" },
+        ],
+        default: "bottom",
+      },
+      {
+        kind: "segmented",
+        key: "align",
+        label: "Align",
+        options: [
+          { value: "start", label: "Start" },
+          { value: "center", label: "Center" },
+          { value: "end", label: "End" },
+        ],
+        default: "center",
+      },
+      {
+        kind: "toggle",
+        key: "closeOnSelect",
+        label: "Close on select",
+        description: "Dismiss the popover as soon as a model is picked",
+        default: false,
+      },
+    ],
+    resolve: (values) => ({
+      size: values.size,
+      side: values.side,
+      align: values.align,
+      closeOnSelect: values.closeOnSelect,
+    }),
+  },
+
+  "command-palette": {
+    componentName: "CommandPalette",
+    controls: [
+      {
+        kind: "toggle",
+        key: "recents",
+        label: "Recents",
+        description: "Show recently picked actions at the top",
+        default: true,
+      },
+      {
+        kind: "slider",
+        key: "maxRecents",
+        label: "Max recents",
+        min: 1,
+        max: 5,
+        step: 1,
+        default: 3,
+        format: (value) => String(value),
+      },
+      {
+        kind: "segmented",
+        key: "placeholder",
+        label: "Placeholder",
+        options: [
+          { value: "Type a command or search…", label: "Default" },
+          { value: "Jump to a page or action…", label: "Navigation" },
+          { value: "Search workspace commands…", label: "Workspace" },
+        ],
+        default: "Type a command or search…",
+      },
+      {
+        kind: "toggle",
+        key: "disableOnMobile",
+        label: "Disable on mobile",
+        description: "Ignore triggers below 640px viewports",
+        default: false,
+      },
+    ],
+    resolve: (values) => ({
+      recents: values.recents,
+      maxRecents: values.maxRecents,
+      placeholder: values.placeholder,
+      disableOnMobile: values.disableOnMobile,
+    }),
+  },
+
+  "section-rail": {
+    componentName: "SectionRail",
+    controls: [
+      {
+        kind: "segmented",
+        key: "activeId",
+        label: "Active mark",
+        options: [
+          { value: "auto", label: "Auto" },
+          { value: "rail-demo-overview", label: "Overview" },
+          { value: "rail-demo-structure", label: "Structure" },
+          { value: "rail-demo-behavior", label: "Behavior" },
+          { value: "rail-demo-finish", label: "Finish" },
+        ],
+        default: "auto",
+      },
+      {
+        kind: "slider",
+        key: "sectionCount",
+        label: "Sections",
+        min: 2,
+        max: 4,
+        step: 1,
+        default: 4,
+        format: (value) => String(value),
+      },
+      {
+        kind: "toggle",
+        key: "richCards",
+        label: "Hover cards",
+        description: "Show preview cards when hovering marks",
+        default: false,
+      },
+    ],
+    omitFromSnippet: ["sectionCount", "richCards"],
+    resolve: (values) => {
+      const sectionIds = [
+        "rail-demo-overview",
+        "rail-demo-structure",
+        "rail-demo-behavior",
+        "rail-demo-finish",
+      ];
+      const count = Math.max(2, Math.min(sectionIds.length, Number(values.sectionCount)));
+      const visibleIds = sectionIds.slice(0, count);
+      const rawActive = values.activeId === "auto" ? undefined : String(values.activeId);
+      const activeId = rawActive
+        ? visibleIds.includes(rawActive)
+          ? rawActive
+          : visibleIds[visibleIds.length - 1]
+        : undefined;
+      return {
+        variant: "contained",
+        activeId,
+        sectionCount: count,
+        richCards: values.richCards,
+      };
+    },
+  },
+
+  carousel: {
+    componentName: "Carousel",
+    controls: [
+      {
+        kind: "slider",
+        key: "slideCount",
+        label: "Slides",
+        min: 2,
+        max: 4,
+        step: 1,
+        default: 3,
+        format: (value) => String(value),
+      },
+      {
+        kind: "toggle",
+        key: "showDescriptions",
+        label: "Descriptions",
+        description: "Show subtitle copy under each slide heading",
+        default: true,
+      },
+      {
+        kind: "segmented",
+        key: "className",
+        label: "Width",
+        options: [
+          { value: "max-w-sm", label: "Compact" },
+          { value: "max-w-xl", label: "Default" },
+          { value: "max-w-full", label: "Full" },
+        ],
+        default: "max-w-xl",
+      },
+    ],
+    omitFromSnippet: ["slideCount", "showDescriptions"],
+    resolve: (values) => ({
+      ariaLabel: "Product operations carousel",
+      className: values.className,
+      slideCount: values.slideCount,
+      showDescriptions: values.showDescriptions,
+    }),
+  },
+
+  "mode-toggler": {
+    componentName: "ModeToggler",
+    controls: [
+      {
+        kind: "toggle",
+        key: "audioSrc",
+        label: "Click sound",
+        description: "Play switch audio when toggling theme",
+        default: false,
+      },
+      {
+        kind: "slider",
+        key: "audioDelay",
+        label: "Audio delay",
+        min: 0,
+        max: 500,
+        step: 50,
+        default: 200,
+        format: (value) => `${value}ms`,
+      },
+      {
+        kind: "segmented",
+        key: "className",
+        label: "Shape",
+        options: [
+          { value: "default", label: "Default" },
+          { value: "rounded-full", label: "Round" },
+          { value: "border-0 shadow-none", label: "Borderless" },
+        ],
+        default: "default",
+      },
+    ],
+    resolve: (values) => ({
+      audioSrc: values.audioSrc ? "/switch.mp3" : undefined,
+      audioDelay: values.audioDelay,
+      className: values.className === "default" ? undefined : values.className,
+    }),
+  },
 };
 
 export function getPlayground(id: string): PlaygroundSchema | undefined {

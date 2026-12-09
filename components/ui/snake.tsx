@@ -11,7 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { VscSnake } from "react-icons/vsc";
-import { Button } from "./button";
+import { Button } from "@/components/ui/button";
 
 /*
  * Theme tokens with the literals a consumer project without them falls back
