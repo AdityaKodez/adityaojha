@@ -93,11 +93,17 @@ describe("lib/sponsor-store", () => {
 
   it("detectImageContentType rejects truncated, prefix-only, zero-dimension, and spoofed SVG/HTML payloads", () => {
     const pngPrefixOnly = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-    const truncatedPng = buildMinimalPng().slice(0, 40);
+    // 46 bytes (>= 45 min-length guard) with IEND stripped so the PNG chunk walk rejects it.
+    const truncatedPng = buildMinimalPng().slice(0, -12);
     const zeroDimPng = buildMinimalPng(0, 1);
     const jpegPrefixOnly = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
-    const truncatedWebp = buildMinimalWebp().slice(0, 18);
-    const gifMissingTrailer = buildMinimalGif().slice(0, 13);
+    // 20 bytes (>= 16 min-length guard) with EOI stripped so the SOS/EOI scan rejects it.
+    const truncatedJpeg = buildMinimalJpeg().slice(0, -2);
+    // 22 bytes (>= 20 min-length guard) where declared RIFF payload (24) exceeds buffer length.
+    const truncatedWebp = buildMinimalWebp().slice(0, 22);
+    // 14 bytes (>= 14 min-length guard) with a non-0x3b final byte so the trailer check rejects it.
+    const gifMissingTrailer = new Uint8Array(buildMinimalGif());
+    gifMissingTrailer[gifMissingTrailer.length - 1] = 0x00;
     const spoofedSvg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>");
     const spoofedHtml = new TextEncoder().encode("<!doctype html><html><body>hi</body></html>");
 
@@ -105,6 +111,7 @@ describe("lib/sponsor-store", () => {
     assert.equal(store.detectImageContentType(truncatedPng), null);
     assert.equal(store.detectImageContentType(zeroDimPng), null);
     assert.equal(store.detectImageContentType(jpegPrefixOnly), null);
+    assert.equal(store.detectImageContentType(truncatedJpeg), null);
     assert.equal(store.detectImageContentType(truncatedWebp), null);
     assert.equal(store.detectImageContentType(gifMissingTrailer), null);
     assert.equal(store.detectImageContentType(spoofedSvg), null);

@@ -31,7 +31,8 @@ at `/components` that doubles as a public shadcn registry. There is no runtime
 database or user auth; site content lives in typed configuration, while Next.js
 API route handlers power Dodo Payments sponsor checkout/webhook/claim flows
 (committing supporter records via the GitHub Contents API), Discord presence,
-Talvess visitor stats, and moderated component suggestions.
+and moderated component suggestions, and server components fetch Talvess
+visitor stats directly.
 
 - Production: https://akoder.xyz
 - Repository: github.com/AdityaKodez/adityaojha
@@ -72,7 +73,7 @@ There is no typecheck script; run `npx tsc --noEmit` directly.
 
 | Path | Contents |
 | --- | --- |
-| `app/` | Routes: `page.tsx` (home), `components/` and `components/[id]/` (showcase; the detail route adds `preview-box.tsx` and `playground.tsx`), `project/[id]/` (case studies), `testimonials/` (all quotes, 2 col grid), `api/` (discord-status, visitor-count, sponsor-checkout, sponsor-claim, dodo-webhook, component-suggestion); plus `layout.tsx`, `error.tsx`, `globals.css`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx`, `not-found.tsx`. `bookmarks/` and `certifications/` are home sections only, not routes. |
+| `app/` | Routes: `page.tsx` (home), `components/` and `components/[id]/` (showcase; the detail route adds `preview-box.tsx` and `playground.tsx`), `project/[id]/` (case studies), `testimonials/` (all quotes, 2 col grid), `api/` (discord-status, sponsor-checkout, sponsor-claim, dodo-webhook, component-suggestion); plus `layout.tsx`, `error.tsx`, `globals.css`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx`, `not-found.tsx`. `bookmarks/` and `certifications/` are home sections only, not routes. |
 | `components/` | Subdivided into `landing/` (one file per home section, hero, about, skills, etc.), `showcase/` (catalog, preview, props panel), `shared/` (header, footer, theme provider, logo), `ui/`, `motion-primitives/`, `skeletons/` |
 | `components/ui/` | Vendored shadcn and Radix primitives; source of most registry items |
 | `components/motion-primitives/` | Motion-heavy building blocks |

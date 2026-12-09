@@ -23,11 +23,11 @@ describe("proxy rate limiting", () => {
   it("enforces the 30-request rate limit on other /api/* paths", async () => {
     const apiIp = "198.51.100.20";
     for (let i = 0; i < 30; i += 1) {
-      const response = proxy(makeRequest("/api/visitor-count", apiIp));
+      const response = proxy(makeRequest("/api/component-suggestion", apiIp));
       assert.equal(response.status, 200);
     }
 
-    const blocked = proxy(makeRequest("/api/visitor-count", apiIp));
+    const blocked = proxy(makeRequest("/api/component-suggestion", apiIp));
     assert.equal(blocked.status, 429);
     assert.equal(blocked.headers.get("Retry-After"), "60");
     const body = (await blocked.json()) as { error?: string };
