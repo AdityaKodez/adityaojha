@@ -420,7 +420,7 @@ export interface CommittedLogo {
   sha?: string;
 }
 
-/** Commits the uploaded logo and returns its public src path and git metadata. */
+/** Commits the uploaded logo to a request-unique path and returns its public src path and git metadata. */
 export async function commitLogo(
   paymentId: string,
   bytes: Buffer,
@@ -431,27 +431,29 @@ export async function commitLogo(
   const ext = logoExtension(contentType);
   if (!ext) return null;
 
-  const repoPath = `${LOGO_DIR}/${paymentId}.${ext}`;
-  const contentBase64 = bytes.toString("base64");
-  const outcome = await putFileWithRetry(repoPath, () => ({
-    action: "write",
-    contentBase64,
-    message: `Add sponsor logo for ${paymentId}`,
-  }));
+  const uploadId = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+  const filename = `${paymentId}-${uploadId}.${ext}`;
+  const repoPath = `${LOGO_DIR}/${filename}`;
+  const written = await putFile(
+    repoPath,
+    bytes.toString("base64"),
+    undefined,
+    `Add sponsor logo for ${paymentId}`,
+  );
 
-  if (outcome.status !== "committed") return null;
+  if (!written.ok) return null;
 
   return {
-    publicPath: `/sponsors/${paymentId}.${ext}`,
+    publicPath: `/sponsors/${filename}`,
     repoPath,
-    sha: outcome.sha,
+    sha: written.sha,
   };
 }
 
 /**
- * Best-effort cleanup of a newly committed logo when the matching claim commit
- * did not land. Skips deletion if a concurrent winning claim already references
- * this exact logo path.
+ * Best-effort cleanup of a newly committed request-unique logo when the
+ * matching claim commit did not land. Because each upload writes to its own
+ * path, deleting it cannot affect a concurrent winning claim's image.
  */
 export async function deleteLogoIfOrphaned(
   logo: CommittedLogo,
