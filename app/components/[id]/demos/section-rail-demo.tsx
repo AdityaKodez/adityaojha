@@ -1,14 +1,20 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 
-import { SectionRail, type RailItem } from "@/components/section-rail";
+import {
+  SectionRail,
+  type RailItem,
+  type SectionRailProps,
+} from "@/components/section-rail";
 
 const sections = [
   {
     id: "rail-demo-overview",
-    label: "overview",
+    label: "Overview",
+    cardTitle: "A calmer table of contents",
+    cardDescription: "Quiet edge navigation that expands as you hover or scroll.",
     markdown: `## A calmer table of contents
 
 Long-form pages should stay readable without making navigation feel heavy. The rail turns the document outline into a quiet waveform at the edge of the page.
@@ -19,7 +25,9 @@ Long-form pages should stay readable without making navigation feel heavy. The r
   },
   {
     id: "rail-demo-structure",
-    label: "structure",
+    label: "Structure",
+    cardTitle: "Heading outline",
+    cardDescription: "Each mark binds to a matching section id in the document.",
     markdown: `## Structure
 
 Each rail item points to an element with the same \`id\`. The content can come from Markdown, MDX, a CMS, or ordinary React components.
@@ -28,7 +36,9 @@ Each rail item points to an element with the same \`id\`. The content can come f
   },
   {
     id: "rail-demo-behavior",
-    label: "behavior",
+    label: "Behavior",
+    cardTitle: "Scroll tracking",
+    cardDescription: "Intersection observer picks the section nearest the reading band.",
     markdown: `## Scroll behavior
 
 An intersection observer follows the section nearest the reading band. Selecting a mark scrolls smoothly, while **reduced motion preferences** switch the jump to instant scrolling.
@@ -37,7 +47,9 @@ The contained variant can track an overflow panel like this preview instead of t
   },
   {
     id: "rail-demo-finish",
-    label: "finish",
+    label: "Finish",
+    cardTitle: "Ready to publish",
+    cardDescription: "Works for full-page articles or embedded overflow panels.",
     markdown: `## Ready to publish
 
 Use the default viewport variant for articles and documentation pages. Use \`variant="contained"\` with a \`scrollRootRef\` for dialogs, side panels, and component previews.
@@ -46,16 +58,60 @@ That is the whole pattern: stable IDs, useful labels, and content worth navigati
   },
 ] as const;
 
-const railItems: RailItem[] = sections.map(({ id, label }) => ({ id, label }));
+export type SectionRailDemoProps = Partial<SectionRailProps> & {
+  sectionCount?: number;
+  richCards?: boolean;
+};
 
-export function SectionRailDemo() {
+export function SectionRailDemo({
+  activeId,
+  sectionCount = 4,
+  richCards = false,
+}: SectionRailDemoProps = {}) {
   const scrollRootRef = useRef<HTMLDivElement>(null);
+
+  const visibleSections = useMemo(
+    () => sections.slice(0, Math.max(2, Math.min(sections.length, sectionCount))),
+    [sectionCount],
+  );
+
+  const railItems: RailItem[] = useMemo(
+    () =>
+      visibleSections.map(({ id, label, cardTitle, cardDescription }) =>
+        richCards
+          ? {
+              id,
+              label,
+              card: { title: cardTitle, description: cardDescription },
+            }
+          : { id, label },
+      ),
+    [visibleSections, richCards],
+  );
+
+  const resolvedActiveId =
+    activeId && visibleSections.some((section) => section.id === activeId)
+      ? activeId
+      : undefined;
+
+  useEffect(() => {
+    if (!resolvedActiveId) return;
+    const scrollRoot = scrollRootRef.current;
+    const target = document.getElementById(resolvedActiveId);
+    if (!scrollRoot || !target || !scrollRoot.contains(target)) return;
+    const rootRect = scrollRoot.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    scrollRoot.scrollTo({
+      top: scrollRoot.scrollTop + targetRect.top - rootRect.top,
+      behavior: "smooth",
+    });
+  }, [resolvedActiveId]);
 
   return (
     <>
-    
       <SectionRail
         items={railItems}
+        activeId={resolvedActiveId}
         variant="contained"
         scrollRootRef={scrollRootRef}
         className="left-3"
@@ -64,7 +120,7 @@ export function SectionRailDemo() {
         ref={scrollRootRef}
         className="h-[360px] overflow-y-auto scroll-smooth pl-24 pr-7"
       >
-        {sections.map((section) => (
+        {visibleSections.map((section) => (
           <section
             key={section.id}
             id={section.id}

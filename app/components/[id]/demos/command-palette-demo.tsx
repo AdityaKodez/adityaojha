@@ -20,13 +20,19 @@ import {
   CommandPalette,
   type CommandPaletteGroup,
   type CommandPalettePage,
+  type CommandPaletteProps,
 } from "@/components/ui/command-palette";
 import { playCopySound } from "@/lib/copy-sound";
 
 const INSTALL_COMMAND =
   "npx shadcn@latest add https://akoder.xyz/r/command-palette.json";
 
-export function CommandPaletteDemo() {
+export function CommandPaletteDemo({
+  recents = true,
+  maxRecents = 3,
+  placeholder = "Type a command or search…",
+  disableOnMobile = false,
+}: Partial<CommandPaletteProps> = {}) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -181,7 +187,10 @@ export function CommandPaletteDemo() {
         pages={pages}
         open={open}
         onOpenChange={setOpen}
-        recents
+        recents={recents}
+        maxRecents={maxRecents}
+        placeholder={placeholder}
+        disableOnMobile={disableOnMobile}
         hotkey={false}
       />
     </div>
