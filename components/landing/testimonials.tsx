@@ -21,7 +21,7 @@ import {
 const MARQUEE_SPEED = 64;
 const MARQUEE_SPEED_HOVER = 24;
 const MARQUEE_GAP = 15;
-/* Must match the slide's w-85 / md:w-87.5 classes. */
+/* Must match .slide width (21.25rem / 21.875rem) in testimonials.module.css. */
 const SLIDE_WIDTH = 340;
 const SLIDE_WIDTH_MD = 350;
 

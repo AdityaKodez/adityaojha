@@ -1,8 +1,8 @@
 import { BookshelfLazy } from "@/components/landing/bookshelf-lazy";
+import type { BookshelfBook } from "@/components/ui/bookshelf";
 import { bookshelfConfig } from "@/config/books";
-import type { Book } from "@/config/types";
 
-export function Bookshelf({ books }: { books: Book[] }) {
+export function Bookshelf({ books }: { books: readonly BookshelfBook[] }) {
   return (
     <section
       className="cv-auto border-t border-dashed pt-4"

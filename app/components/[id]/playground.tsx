@@ -17,9 +17,7 @@ import { PreviewBox } from "./preview-box";
 export type ComponentPlaygroundProps = {
   componentId: string;
   ariaLabel: string;
-  /** Optional pre-rendered syntax-highlighted HTML for the Code tab. */
-  codeHtml?: string;
-  /** Raw demo source for clipboard copy. */
+  /** Raw demo source for clipboard copy and lazy client highlighting. */
   rawCode: string;
 };
 
@@ -34,7 +32,6 @@ export type ComponentPlaygroundProps = {
 export function ComponentPlayground({
   componentId,
   ariaLabel,
-  codeHtml,
   rawCode,
 }: ComponentPlaygroundProps) {
   const schema = getPlayground(componentId);
@@ -64,7 +61,6 @@ export function ComponentPlayground({
         ariaLabel={ariaLabel}
         componentId={componentId}
         preview={<ComponentDemo id={componentId} props={resolved} />}
-        codeHtml={codeHtml}
         rawCode={rawCode}
       />
       {schema ? (

@@ -1,9 +1,8 @@
 // Server-only reader for the registry catalog at the project root.
 //
-// The component detail page uses this to show the real source of a registry
-// item instead of telling readers to go find the file on GitHub. Sources are
-// read from disk rather than from `public/r/*.json` so the page never lags
-// behind an edit that has not been through `npm run registry:build` yet.
+// Reads file metadata and an 18-line collapsed preview from disk at request
+// or build time; full multi-file source loads lazily on the client from the
+// built `public/r/<id>.json` artifact (keep it synced via `npm run registry:build`).
 
 import "server-only";
 
@@ -28,26 +27,6 @@ type RegistryItem = {
 
 type RegistryCatalog = {
   items?: RegistryItem[];
-};
-
-export type RegistrySourceFile = {
-  /** Path in this repository, also the suggested destination in a consumer project. */
-  path: string;
-  /** Language passed to Shiki. */
-  lang: string;
-  /** Raw source, used for clipboard copy. */
-  raw: string;
-  /** Pre-rendered highlighted markup. */
-  html: string;
-};
-
-export type RegistrySource = {
-  dependencies: string[];
-  registryDependencies: string[];
-  /** Code files, highlighted and ready to paste. */
-  files: RegistrySourceFile[];
-  /** Non-code files an item ships (icons, images), listed by path only. */
-  assets: string[];
 };
 
 export type RegistryManualFile = {
@@ -164,41 +143,6 @@ export async function getRegistryManualSource(
         lang,
         lineCount,
       } satisfies RegistryManualFile;
-    }),
-  );
-
-  return {
-    dependencies: item.dependencies ?? [],
-    registryDependencies: item.registryDependencies ?? [],
-    files,
-    assets,
-  };
-}
-
-/**
- * Full source of one registry item, or null when the id is not published.
- */
-export async function getRegistrySource(
-  id: string,
-): Promise<RegistrySource | null> {
-  const catalog = await readCatalog();
-  const item = catalog.items?.find((entry) => entry.name === id);
-  if (!item) return null;
-
-  const { assets, codeEntries } = splitEntries(item.files ?? []);
-
-  const files = await Promise.all(
-    codeEntries.map(async ({ entry, lang }) => {
-      const raw = await readFile(
-        path.join(/*turbopackIgnore: true*/ process.cwd(), entry.path),
-        "utf8",
-      );
-      return {
-        path: entry.target ?? entry.path,
-        lang,
-        raw,
-        html: await highlightCode(raw, lang),
-      } satisfies RegistrySourceFile;
     }),
   );
 

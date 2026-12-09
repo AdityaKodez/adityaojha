@@ -13,11 +13,11 @@
 }
 
 .keyword {
-  color: var(--chart-1);
+  color: var(--destructive);
 }
 
 .string {
-  color: var(--chart-2);
+  color: var(--primary);
 }
 
 .comment {
@@ -26,11 +26,11 @@
 }
 
 .number {
-  color: var(--chart-3);
+  color: var(--chart-4);
 }
 
 .tag {
-  color: var(--chart-2);
+  color: var(--chart-5);
 }
 
 .component {
@@ -55,4 +55,15 @@
 
 .property {
   color: var(--primary);
+}
+
+:global(.dark) .number,
+:global(.dark) .attr,
+:global(.dark) .flag {
+  color: var(--chart-2);
+}
+
+:global(.dark) .tag,
+:global(.dark) .fn {
+  color: var(--chart-1);
 }

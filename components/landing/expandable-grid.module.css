@@ -10,7 +10,8 @@
   transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.link:hover {
+.link:hover,
+.link:focus-visible {
   background-color: color-mix(in oklab, var(--muted) 10%, transparent);
 }
 
@@ -38,7 +39,8 @@
   transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.card:hover .iconBox {
+.card:hover .iconBox,
+.card:focus-within .iconBox {
   color: var(--foreground);
 }
 
@@ -60,7 +62,8 @@
   transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.card:hover .title {
+.card:hover .title,
+.card:focus-within .title {
   color: var(--foreground);
 }
 
@@ -83,7 +86,8 @@
     color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.card:hover .arrow {
+.card:hover .arrow,
+.card:focus-within .arrow {
   transform: translate(0.125rem, 0.125rem);
   color: var(--primary);
 }
@@ -103,7 +107,8 @@
   transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.card:hover .hatch {
+.card:hover .hatch,
+.card:focus-within .hatch {
   opacity: 1;
 }
 
@@ -123,6 +128,7 @@
   transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.card:hover .shine {
+.card:hover .shine,
+.card:focus-within .shine {
   opacity: 1;
 }

@@ -145,38 +145,38 @@ const CalendarGrid = memo(function CalendarGrid({
               const level =
                 day.count === null ? "m" : String(Math.min(day.count, 4));
               return (
-                <button
-                  key={day.date}
-                  role="gridcell"
-                  type="button"
-                  tabIndex={index === selectedIndex ? 0 : -1}
-                  aria-label={label.ariaLabel}
-                  data-index={index}
-                  className={styles.btn}
-                >
-                  {stickerName ? (
-                    <span aria-hidden="true" className={styles.stickerWrap}>
-                      <SiteSticker
-                        name={stickerName}
-                        size={12}
-                        loading="lazy"
-                        className={styles.sticker}
-                      />
-                    </span>
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      data-l={level}
-                      className={
-                        day.count !== null && day.count > 0
-                          ? countTextClass(day.count)
-                          : undefined
-                      }
-                    >
-                      {day.count !== null && day.count > 0 ? day.count : null}
-                    </span>
-                  )}
-                </button>
+                <div key={day.date} role="gridcell" className={styles.cell}>
+                  <button
+                    type="button"
+                    tabIndex={index === selectedIndex ? 0 : -1}
+                    aria-label={label.ariaLabel}
+                    data-index={index}
+                    className={styles.btn}
+                  >
+                    {stickerName ? (
+                      <span aria-hidden="true" className={styles.stickerWrap}>
+                        <SiteSticker
+                          name={stickerName}
+                          size={12}
+                          loading="lazy"
+                          className={styles.sticker}
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        data-l={level}
+                        className={
+                          day.count !== null && day.count > 0
+                            ? countTextClass(day.count)
+                            : undefined
+                        }
+                      >
+                        {day.count !== null && day.count > 0 ? day.count : null}
+                      </span>
+                    )}
+                  </button>
+                </div>
               );
             }
             return (

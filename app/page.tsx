@@ -80,9 +80,10 @@ const staticSections: Partial<
   bookshelf: () => (
     <Bookshelf
       books={getEnabledBooks().map((book) => ({
-        ...book,
-        sourceUrl: "",
-        coverSourceUrl: "",
+        id: book.id,
+        title: book.title,
+        author: book.author,
+        cover: book.cover,
         spine: {
           src: book.spine.src,
           height: book.spine.height,

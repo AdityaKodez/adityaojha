@@ -4,9 +4,11 @@ import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { playCopySound } from "@/lib/copy-sound";
 import {
+  type KeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -29,8 +31,6 @@ const TAB_LABELS: Record<Tab, string> = {
 
 export type PreviewBoxProps = {
   preview: ReactNode;
-  /** Optional pre-rendered syntax-highlighted HTML for the Code tab. */
-  codeHtml?: string;
   /** Raw source string for clipboard copy and lazy client highlighting. */
   rawCode: string;
   /** Optional title shown above the box (only used for accessibility). */
@@ -42,7 +42,6 @@ export type PreviewBoxProps = {
 
 export function PreviewBox({
   preview,
-  codeHtml,
   rawCode,
   ariaLabel,
   componentId = "unknown",
@@ -55,6 +54,11 @@ export function PreviewBox({
   // mounted until the Code tab is first opened.
   const [codeMounted, setCodeMounted] = useState(false);
   const copyResetTimer = useRef<number | undefined>(undefined);
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({
+    preview: null,
+    code: null,
+  });
+  const baseId = useId();
 
   useEffect(() => () => window.clearTimeout(copyResetTimer.current), []);
 
@@ -70,6 +74,27 @@ export function PreviewBox({
     [componentId],
   );
 
+  const handleTabKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+      let nextIndex: number | null = null;
+      if (event.key === "ArrowRight") {
+        nextIndex = (currentIndex + 1) % TABS.length;
+      } else if (event.key === "ArrowLeft") {
+        nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
+      } else if (event.key === "Home") {
+        nextIndex = 0;
+      } else if (event.key === "End") {
+        nextIndex = TABS.length - 1;
+      }
+      if (nextIndex === null) return;
+      event.preventDefault();
+      const nextTab = TABS[nextIndex];
+      selectTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    },
+    [selectTab],
+  );
+
   const handleCopy = useCallback(() => {
     if (typeof navigator === "undefined") return;
     navigator.clipboard
@@ -83,13 +108,18 @@ export function PreviewBox({
         window.clearTimeout(copyResetTimer.current);
         copyResetTimer.current = window.setTimeout(() => setCopied(false), 2000);
       })
-      .catch(() => {});
+      .catch(() => {
+        setCopied(false);
+      });
   }, [rawCode, componentId]);
+
+  const tabId = (tab: Tab) => `${baseId}-tab-${tab}`;
+  const panelId = (tab: Tab) => `${baseId}-panel-${tab}`;
 
   return (
     <div
       className={cn(
-        "relative mx-6 mt-5 overflow-hidden rounded-2xl border bg-muted/20",
+        "preview-box relative mx-6 mt-5 overflow-hidden rounded-2xl border bg-muted/20",
         className,
       )}
       role="region"
@@ -108,13 +138,20 @@ export function PreviewBox({
           aria-label="Preview mode"
           className="relative z-10 flex items-center gap-1"
         >
-          {TABS.map((tab) => (
+          {TABS.map((tab, index) => (
             <button
               key={tab}
+              ref={(el) => {
+                tabRefs.current[tab] = el;
+              }}
+              id={tabId(tab)}
               type="button"
               role="tab"
               aria-selected={activeTab === tab}
+              aria-controls={panelId(tab)}
+              tabIndex={activeTab === tab ? 0 : -1}
               onClick={() => selectTab(tab)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={cn(
                 "relative px-3 py-1.5 text-xs font-medium transition-colors",
                 activeTab === tab
@@ -151,6 +188,9 @@ export function PreviewBox({
           radius stays concentric with the frame's (16px frame, 12px stage). */}
       <div className="preview-body relative mx-1 mb-1 overflow-hidden rounded-xl border bg-background shadow-xs">
         <div
+          id={panelId("preview")}
+          role="tabpanel"
+          aria-labelledby={tabId("preview")}
           data-active={activeTab === "preview"}
           className="preview-pane flex px-4 py-4 sm:px-6 sm:py-5"
         >
@@ -158,20 +198,16 @@ export function PreviewBox({
         </div>
 
         <div
+          id={panelId("code")}
+          role="tabpanel"
+          aria-labelledby={tabId("code")}
           data-active={activeTab === "code"}
           className="preview-pane preview-pane--code no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {codeMounted ? (
-            codeHtml ? (
-              <div
-                className="px-3 py-3 font-mono text-[12.5px] leading-relaxed sm:px-4 no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                dangerouslySetInnerHTML={{ __html: codeHtml }}
-              />
-            ) : (
-              <div className="overflow-x-auto px-3 py-3 font-mono text-[12.5px] leading-relaxed sm:px-4 no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <ClientHighlightedCode raw={rawCode} lang="tsx" />
-              </div>
-            )
+            <div className="overflow-x-auto px-3 py-3 font-mono text-[12.5px] leading-relaxed sm:px-4 no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <ClientHighlightedCode raw={rawCode} lang="tsx" />
+            </div>
           ) : null}
         </div>
       </div>
