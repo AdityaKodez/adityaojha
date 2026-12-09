@@ -120,7 +120,7 @@ export const sponsorSupportLinks: SponsorSupportLink[] = [
   {
     id: "talk-on-x",
     label: "Talk on X",
-    href: "https://x.com/i/chat/1740734892550291456-1740734892550291456",
+    href: "https://x.com/messages/compose?recipient_id=1740734892550291456",
     icon: "x",
     order: 2,
     enabled: true,

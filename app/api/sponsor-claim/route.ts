@@ -7,8 +7,12 @@ import { orbitSeatProductId } from "@/config/sponsors";
 import {
   commitLogo,
   commitSponsorClaim,
+  deleteLogoIfOrphaned,
+  detectImageContentType,
+  isValidPaymentId,
   resolveClaimablePayment,
   type ClaimPatch,
+  type CommittedLogo,
 } from "@/lib/sponsor-store";
 import { NextResponse } from "next/server";
 
@@ -64,7 +68,9 @@ function listItems(data: unknown): Array<Record<string, unknown>> {
 }
 
 function hasOrbitSeat(payment: Record<string, unknown>): boolean {
-  if (!orbitSeatProductId) return true;
+  // Fail closed: without the configured product id there is no way to tell an
+  // orbit seat payment from any other.
+  if (!orbitSeatProductId) return false;
   const cart = payment.product_cart;
   return (
     Array.isArray(cart) &&
@@ -104,15 +110,20 @@ async function findPaidPaymentsByEmail(email: string): Promise<string[]> {
       ),
     )
     .map((payment) => payment.payment_id)
-    .filter((id): id is string => typeof id === "string");
+    .filter((id): id is string => typeof id === "string" && isValidPaymentId(id));
 }
 
-type PaymentCheck = { error: string; code?: ClaimErrorCode } | null;
+type PaymentCheck = { error: string; status?: number; code?: ClaimErrorCode } | null;
 
 async function verifyPayment(paymentId: string): Promise<PaymentCheck> {
-  if (!API_KEY) return { error: "Payments are not configured." };
+  if (!API_KEY || !orbitSeatProductId) {
+    return { error: "Payments are not configured.", status: 503 };
+  }
+  if (!isValidPaymentId(paymentId)) {
+    return { error: "A valid payment id is required.", status: 400 };
+  }
 
-  const response = await dodoGet(`/payments/${paymentId}`);
+  const response = await dodoGet(`/payments/${encodeURIComponent(paymentId)}`);
   if (!response) return { error: "The payment could not be verified. Try again." };
 
   if (response.status === 404) {
@@ -157,43 +168,15 @@ export async function POST(request: Request) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return error("That email address does not look valid.", 400);
   }
-
-  // Payment id wins when present (it arrives pre-filled from the checkout
-  // redirect); otherwise the payment is found by the email paid with.
-  let candidates: string[];
-  if (paymentIdInput) {
-    if (paymentIdInput.length > 100) {
-      return error("A valid payment id is required.", 400);
-    }
-    const paymentError = await verifyPayment(paymentIdInput);
-    if (paymentError) return error(paymentError.error, 409, paymentError.code);
-    candidates = [paymentIdInput];
-  } else if (email) {
-    if (!API_KEY) return error("Payments are not configured.", 503);
-    candidates = await findPaidPaymentsByEmail(email);
-    if (!candidates.length) {
-      return error(NO_SEAT_MESSAGE, 409, "not-registered");
-    }
-  } else {
+  if (paymentIdInput && !isValidPaymentId(paymentIdInput)) {
+    return error("A valid payment id is required.", 400);
+  }
+  if (!paymentIdInput && !email) {
     return error(
       "Add the email you paid with, or the payment id from your receipt.",
       400,
     );
   }
-
-  const resolved = await resolveClaimablePayment(candidates);
-  // Identical answer for "never paid" and "paid but not registered yet" so a
-  // probe cannot tell which emails or payment ids hold a seat.
-  if (resolved === "not-found") {
-    return error(NO_SEAT_MESSAGE, 409, "not-registered");
-  }
-  if (resolved === "already-claimed") {
-    return error("This seat has already been claimed.", 409);
-  }
-  if (!resolved || !resolved.paymentId) {
-    return error("The claim could not be saved. Try again.", 502);
-  }
-  const paymentId = resolved.paymentId;
 
   const name = String(form.get("name") ?? "").trim().slice(0, 60);
   const rawUrl = String(form.get("url") ?? "").trim().slice(0, 300);
@@ -210,32 +193,83 @@ export async function POST(request: Request) {
   if (logo !== null && !(logo instanceof File)) {
     return error("Invalid logo upload.", 400);
   }
+  let logoUpload: { bytes: Buffer; contentType: string } | null = null;
   if (logo instanceof File && logo.size > 0) {
-    if (!ACCEPTED_LOGO_TYPES.includes(logo.type)) {
-      return error("Logos must be PNG, JPEG or WebP.", 415);
-    }
     if (logo.size > MAX_LOGO_BYTES) {
       return error("Logos must be 512KB or smaller.", 413);
     }
+    const bytes = Buffer.from(await logo.arrayBuffer());
+    const detectedType = detectImageContentType(bytes);
+    if (!detectedType || !ACCEPTED_LOGO_TYPES.includes(detectedType)) {
+      return error("Logos must be PNG, JPEG or WebP.", 415);
+    }
+    logoUpload = { bytes, contentType: detectedType };
   }
+
+  if (!API_KEY || !orbitSeatProductId) {
+    if (!orbitSeatProductId) {
+      console.error("sponsor-claim: DODO_ORBIT_SEAT_PRODUCT_ID is not set");
+    }
+    return error("Payments are not configured.", 503);
+  }
+
+  // Payment id wins when present (it arrives pre-filled from the checkout
+  // redirect); otherwise the payment is found by the email paid with.
+  let candidates: string[];
+  if (paymentIdInput) {
+    const paymentError = await verifyPayment(paymentIdInput);
+    if (paymentError) {
+      return error(paymentError.error, paymentError.status ?? 409, paymentError.code);
+    }
+    candidates = [paymentIdInput];
+  } else {
+    candidates = await findPaidPaymentsByEmail(email);
+    if (!candidates.length) {
+      return error(NO_SEAT_MESSAGE, 409, "not-registered");
+    }
+  }
+
+  const resolved = await resolveClaimablePayment(candidates);
+  // Identical answer for "never paid" and "paid but not registered yet" so a
+  // probe cannot tell which emails or payment ids hold a seat.
+  if (resolved === "not-found") {
+    return error(NO_SEAT_MESSAGE, 409, "not-registered");
+  }
+  if (resolved === "already-claimed") {
+    return error("This seat has already been claimed.", 409);
+  }
+  if (!resolved || !resolved.paymentId) {
+    return error("The claim could not be saved. Try again.", 502);
+  }
+  const paymentId = resolved.paymentId;
 
   const patch: ClaimPatch = {};
   if (name) patch.name = name;
   if (url) patch.url = url;
 
-  if (logo instanceof File && logo.size > 0) {
-    const bytes = Buffer.from(await logo.arrayBuffer());
-    const logoPath = await commitLogo(paymentId, bytes, logo.type);
-    if (!logoPath) {
+  let committedLogo: CommittedLogo | null = null;
+  if (logoUpload) {
+    committedLogo = await commitLogo(
+      paymentId,
+      logoUpload.bytes,
+      logoUpload.contentType,
+    );
+    if (!committedLogo) {
       return error("The logo could not be saved. Try again.", 502);
     }
-    patch.logo = logoPath;
+    patch.logo = committedLogo.publicPath;
   }
 
   const result = await commitSponsorClaim(paymentId, patch);
+  if (result === "committed") {
+    return NextResponse.json({ ok: true }, { status: 200 });
+  }
+
+  if (committedLogo) {
+    await deleteLogoIfOrphaned(committedLogo, paymentId);
+  }
+
   switch (result) {
-    case "committed":
-      return NextResponse.json({ ok: true }, { status: 200 });
     case "not-found":
       return error(
         "The seat is not registered yet. It appears a minute or two after payment, then you can claim it.",
