@@ -10,7 +10,7 @@ export const experienceConfig: ExperienceItem[] = [
     id: "indie-builder",
     role: "Independent Full-Stack Developer",
     company: "Self-employed",
-    period: "2023 — Present",
+    period: "2023 - Present",
     summary:
       "Building and shipping products end-to-end with rapid iteration and strong product feedback loops.",
     highlights: [

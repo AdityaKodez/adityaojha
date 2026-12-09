@@ -22,6 +22,12 @@ import {
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
 import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
+import {
+  getEnabledSponsors,
+  sponsorPageConfig,
+  sponsorTiers,
+} from "@/config/sponsors";
+import { getAllTestimonials } from "@/config/testimonials";
 
 /** House rule: no em dashes anywhere in generated copy. */
 function dedash(input: string): string {
@@ -103,12 +109,36 @@ function registryPreamble(): string[] {
   ];
 }
 
+function sponsorSummaryLines(): string[] {
+  const tier =
+    sponsorTiers.find((item) => item.enabled !== false) ?? sponsorTiers[0];
+  const sponsors = getEnabledSponsors();
+  const supporterNames = sponsors.map((s) => oneLine(s.name)).join(", ");
+  const pitch = tier
+    ? `$${tier.price} (${oneLine(tier.duration)}). ${oneLine(tier.description)}`
+    : oneLine(sponsorPageConfig.description);
+
+  return [
+    `- [Sponsor](${siteUrl}/sponsor): ${pitch}`,
+    ...(supporterNames
+      ? [`- Current supporters (${sponsors.length}): ${supporterNames}`]
+      : []),
+  ];
+}
+
+function testimonialSummaryLines(): string[] {
+  const testimonials = getAllTestimonials();
+  return [
+    `- [Testimonials](${siteUrl}/testimonials): ${testimonials.length} quotes from builders, designers, developers, and community members.`,
+  ];
+}
+
 /**
  * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
  * a blockquote summary, then `##` sections of `- [name](url): description`.
  */
 export function buildLlmsTxt(): string {
-  const { meta, personal, about } = siteConfig;
+  const { meta, personal, about, services, contact } = siteConfig;
 
   const sections: string[] = [
     `# ${personal.fullName}`,
@@ -121,6 +151,14 @@ export function buildLlmsTxt(): string {
     "",
     oneLine(about.body),
     "",
+    "## Services & MVP Engagement",
+    "",
+    ...services.items.map((item) => `- ${oneLine(item)}`),
+    ...contact.pricing.map(
+      (tier) =>
+        `- ${oneLine(tier.label)}: ${oneLine(tier.value)} (${oneLine(tier.note)})`,
+    ),
+    "",
     "## Projects",
     "",
     ...projectIndexLines(),
@@ -130,6 +168,14 @@ export function buildLlmsTxt(): string {
     ...registryPreamble(),
     "",
     ...componentIndexLines(),
+    "",
+    "## Sponsor",
+    "",
+    ...sponsorSummaryLines(),
+    "",
+    "## Testimonials",
+    "",
+    ...testimonialSummaryLines(),
     "",
     "## Stack",
     "",
@@ -272,6 +318,41 @@ export async function buildLlmsFullTxt(): Promise<string> {
   for (const tier of contact.pricing) {
     sections.push(`- ${oneLine(tier.label)}: ${oneLine(tier.value)}. ${dedash(tier.note)}`);
   }
+
+  const activeTier =
+    sponsorTiers.find((item) => item.enabled !== false) ?? sponsorTiers[0];
+  sections.push(
+    "",
+    "## Sponsor",
+    "",
+    `Page: ${siteUrl}/sponsor`,
+    "",
+    dedash(sponsorPageConfig.description),
+    "",
+    ...(activeTier
+      ? [
+          `- Tier: ${oneLine(activeTier.name)} ($${activeTier.price}, ${oneLine(activeTier.duration)})`,
+          ...activeTier.perks.map((perk) => `- ${oneLine(perk)}`),
+        ]
+      : []),
+    ...getEnabledSponsors().map((sponsor) =>
+      sponsor.url
+        ? `- Supporter: ${oneLine(sponsor.name)} (${sponsor.url})`
+        : `- Supporter: ${oneLine(sponsor.name)}`,
+    ),
+  );
+
+  sections.push(
+    "",
+    "## Testimonials",
+    "",
+    `Page: ${siteUrl}/testimonials`,
+    "",
+    ...getAllTestimonials().map(
+      (item) =>
+        `- "${oneLine(item.content)}" - ${oneLine(item.name)} (${oneLine(item.role)})`,
+    ),
+  );
 
   sections.push("", "## Contact", "", ...contactLines(), "");
 

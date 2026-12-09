@@ -21,6 +21,19 @@ const FooterEarth = dynamic(
   { ssr: false },
 );
 
+const QUOTE_WORDS = (() => {
+  const seen = new Map<string, number>();
+  return footerConfig.quote.split(" ").map((word, delayStep) => {
+    const count = (seen.get(word) ?? 0) + 1;
+    seen.set(word, count);
+    return {
+      id: `${word}-${count}`,
+      word,
+      delayMs: delayStep * 75,
+    };
+  });
+})();
+
 export function FooterScene({ children }: { children: ReactNode }) {
   const stackRef = useRef<HTMLDivElement>(null);
   const earthStageRef = useRef<HTMLDivElement>(null);
@@ -112,21 +125,18 @@ export function FooterScene({ children }: { children: ReactNode }) {
         <figure className="max-w-sm text-center">
           <blockquote className="text-balance font-serif text-2xl italic leading-snug text-foreground">
             <p>
-              <span className="sr-only">{footerConfig.quote}</span>
-              <span aria-hidden="true">
-                {footerConfig.quote.split(" ").map((word, index) => (
-                  <Fragment key={`${word}-${index}`}>
-                    {index > 0 && " "}
-                    <span
-                      data-reveal=""
-                      className={`${styles.word} inline-block`}
-                      style={{ "--word-delay": `${index * 75}ms` } as CSSProperties}
-                    >
-                      {word}
-                    </span>
-                  </Fragment>
-                ))}
-              </span>
+              {QUOTE_WORDS.map((item) => (
+                <Fragment key={item.id}>
+                  {item.delayMs > 0 && " "}
+                  <span
+                    data-reveal=""
+                    className={`${styles.word} inline-block`}
+                    style={{ "--word-delay": `${item.delayMs}ms` } as CSSProperties}
+                  >
+                    {item.word}
+                  </span>
+                </Fragment>
+              ))}
             </p>
           </blockquote>
           <figcaption

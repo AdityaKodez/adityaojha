@@ -75,6 +75,7 @@ export async function fetchRegistryHealth(): Promise<RegistryHealth | null> {
   try {
     const response = await fetch(SHADCN_REGISTRY_INDEX, {
       next: { revalidate: REGISTRY_INDEX_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!response.ok) return null;

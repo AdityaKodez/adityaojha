@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main data-not-found="" className={styles.page}>
+    <main id="main-content" data-not-found="" className={styles.page}>
       <NotFoundLoader />
     </main>
   );

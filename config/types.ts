@@ -230,6 +230,8 @@ export interface Project {
   npmPackage?: string;
 
   year: number;
+  /** ISO date (YYYY-MM-DD) of the latest meaningful release or case-study update. */
+  updatedAt?: string;
   status: ProjectStatus;
   category: string;
 
@@ -268,10 +270,17 @@ export interface PricingAnchor {
   note: string;
 }
 
+export interface ContactPricingRange {
+  minPrice: number;
+  maxPrice: number;
+  currency: string;
+}
+
 export interface ContactConfig {
   title: string;
   description: string;
   pricing: PricingAnchor[];
+  pricingRange?: ContactPricingRange;
   channels: SocialLink[];
 }
 

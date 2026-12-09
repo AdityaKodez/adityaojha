@@ -68,13 +68,11 @@ export const metadata: Metadata = {
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
     siteName: siteConfig.meta.shortTitle,
-    images: [siteConfig.meta.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.meta.title,
     description: siteConfig.meta.description,
-    images: [siteConfig.meta.ogImage.url],
     creator: siteConfig.meta.twitterCreator,
   },
   icons: {
@@ -117,6 +115,7 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${siteConfig.meta.url}/#person`,
       name: siteConfig.personal.fullName,
+      alternateName: ["AdityaKodez", "@akoder", "@AdiKodez"],
       url: siteConfig.meta.url,
       jobTitle: "Product Engineer and SaaS Builder",
       description: heroConfig.description,
@@ -130,6 +129,31 @@ const jsonLd = {
         "PostgreSQL",
         "AWS",
       ],
+      makesOffer: {
+        "@type": "Offer",
+        name: "SaaS MVP Development",
+        description:
+          siteConfig.services.items[0] ??
+          "Founder-led SaaS MVP builds with auth, onboarding, payments, dashboards, and admin tools.",
+        url: siteConfig.meta.url,
+        ...(siteConfig.contact.pricingRange
+          ? {
+              priceCurrency: siteConfig.contact.pricingRange.currency,
+              priceSpecification: {
+                "@type": "PriceSpecification",
+                minPrice: siteConfig.contact.pricingRange.minPrice,
+                maxPrice: siteConfig.contact.pricingRange.maxPrice,
+                priceCurrency: siteConfig.contact.pricingRange.currency,
+              },
+            }
+          : {}),
+        itemOffered: {
+          "@type": "Service",
+          name: "Founder-Led SaaS MVP Development",
+          serviceType: "SaaS MVP Development",
+          description: siteConfig.services.items.join(" "),
+        },
+      },
       sameAs: [
         ...socialsConfig.flatMap((profile) =>
           profile.enabled !== false && profile.action === "external" && profile.href
@@ -139,7 +163,7 @@ const jsonLd = {
         "https://linkedin.com/in/adityakodez",
         portfolioProfileUrl,
       ],
-      image: `${siteConfig.meta.url}/profile.png`,
+      image: `${siteConfig.meta.url}${siteConfig.personal.avatar.src}`,
     },
   ],
 };
@@ -161,9 +185,17 @@ export default function RootLayout({
     >
       <head>
         <link rel="me" href={portfolioProfileUrl} />
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs.txt"
+          href="/llms.txt"
+        />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       </head>
       <body

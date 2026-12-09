@@ -29,8 +29,11 @@ export function Hero() {
   const [beforeHighlight, afterHighlight] = heroConfig.description.split(
     heroConfig.descriptionHighlight,
   );
+  const isHeadlineAfterPunctuation = Boolean(
+    heroConfig.headlineAfter && /^[.,!?;:]/.test(heroConfig.headlineAfter),
+  );
   const headlineAfter = heroConfig.headlineAfter
-    ? /^[.,!?;:]/.test(heroConfig.headlineAfter)
+    ? isHeadlineAfterPunctuation
       ? heroConfig.headlineAfter
       : ` ${heroConfig.headlineAfter}`
     : "";
@@ -159,7 +162,7 @@ export function Hero() {
           </div>
 
           <h1
-            className={`${styles.headline} no-js-visible text-lg sm:text-sm md:text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
+            className={`${styles.headline} no-js-visible text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
           >
             <span className="whitespace-nowrap">
               {heroConfig.headlineBefore}{" "}
@@ -173,8 +176,9 @@ export function Hero() {
             </span>{" "}
             <span className="whitespace-nowrap">
               in {heroConfig.highlightedPhrases[1]}
+              {isHeadlineAfterPunctuation ? headlineAfter : null}
             </span>
-            {headlineAfter}
+            {!isHeadlineAfterPunctuation ? headlineAfter : null}
           </h1>
 
           <p

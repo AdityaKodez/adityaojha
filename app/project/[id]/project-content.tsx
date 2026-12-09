@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { PaperFrame } from "@/components/shared/paper-frame";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import { projectsSectionConfig } from "@/config/projects";
+import { socialsConfig } from "@/config/socials";
+import { sponsorSupportLinks } from "@/config/sponsors";
 import type { Project } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -13,6 +15,7 @@ import {
   CodeDoodle,
   handwriting,
 } from "@/components/shared/doodles";
+import { ArrowUpRight } from "@/components/shared/site-icons";
 import { m, useReducedMotion, type Variants } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,6 +32,21 @@ const containerVariants: Variants = {
 const itemVariants = revealVariants({ y: 10 });
 
 const pillClass = "group h-9 gap-1.5 rounded-full px-4 text-[13px]";
+const quietLinkClass =
+  "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+
+const MVP_X_DM_URL =
+  sponsorSupportLinks.find(
+    (link) => link.id === "talk-on-x" && link.enabled !== false,
+  )?.href ??
+  socialsConfig.find((social) => social.id === "x" && social.enabled !== false)
+    ?.href ??
+  "https://x.com/AdiKodez";
+
+const MVP_EMAIL_URL =
+  socialsConfig.find(
+    (social) => social.id === "email" && social.enabled !== false,
+  )?.href ?? "mailto:adityakodez@gmail.com";
 export function ProjectContent({
   project,
   weeklyDownloads,
@@ -75,7 +93,7 @@ export function ProjectContent({
         </m.header>
 
         <m.div variants={itemVariants} className="pt-5">
-          <div className="w-full min-w-[12rem] max-w-[min(100%,calc((100dvh-30rem)*1.6))]">
+          <div className="w-full min-w-[12rem] max-w-[min(100%,calc((100dvh-33rem)*1.6))]">
             <PaperFrame className="aspect-[16/10] w-full">
               <Image
                 src={project.image}
@@ -160,6 +178,42 @@ export function ProjectContent({
             </Button>
           )}
         </m.div>
+
+        <m.footer
+          variants={itemVariants}
+          className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed pt-3.5 text-xs text-muted-foreground"
+        >
+          <span>{projectsSectionConfig.mvpInquiryPrompt}</span>
+          <a
+            href={MVP_X_DM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              trackEvent("mvp_inquiry_clicked", {
+                source: project.id,
+                channel: "x",
+              });
+            }}
+            className={quietLinkClass}
+          >
+            {projectsSectionConfig.mvpInquiryActionLabel}
+            <ArrowUpRight aria-hidden className="ml-0.5 inline size-3" />
+            <span className="sr-only">, opens in a new tab</span>
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={MVP_EMAIL_URL}
+            onClick={() => {
+              trackEvent("mvp_inquiry_clicked", {
+                source: project.id,
+                channel: "email",
+              });
+            }}
+            className={quietLinkClass}
+          >
+            {projectsSectionConfig.mvpInquiryEmailLabel}
+          </a>
+        </m.footer>
       </article>
     </m.main>
   );

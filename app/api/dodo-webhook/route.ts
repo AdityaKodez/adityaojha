@@ -4,14 +4,34 @@
    2xx only after a successful (or duplicate) commit so Dodo retries on
    transient failures. */
 
-import { orbitSeatProductId } from "@/config/sponsors";
+import { orbitSeatProductId, sponsorTiers } from "@/config/sponsors";
+import { captureServerEvent, isValidDistinctId } from "@/lib/analytics-server";
 import { commitSponsor } from "@/lib/sponsor-store";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { Webhook } from "standardwebhooks";
 
 export const dynamic = "force-dynamic";
 
 const WEBHOOK_KEY = process.env.DODO_WEBHOOK_KEY;
+
+const ZERO_DECIMAL_CURRENCIES = new Set([
+  "BIF",
+  "CLP",
+  "DJF",
+  "GNF",
+  "JPY",
+  "KMF",
+  "KRW",
+  "MGA",
+  "PYG",
+  "RWF",
+  "UGX",
+  "VND",
+  "VUV",
+  "XAF",
+  "XOF",
+  "XPF",
+]);
 
 interface PaymentPayload {
   type?: string;
@@ -19,8 +39,11 @@ interface PaymentPayload {
     payment_id?: string;
     status?: string;
     created_at?: string;
+    total_amount?: number;
+    currency?: string;
     customer?: { name?: string };
     product_cart?: Array<{ product_id?: string }>;
+    metadata?: Record<string, unknown>;
   };
 }
 
@@ -87,6 +110,46 @@ export async function POST(request: Request) {
 
   if (!result) {
     return new Response("Could not record the sponsor.", { status: 500 });
+  }
+
+  if (result === "committed") {
+    const fallbackPrice =
+      sponsorTiers.find((tier) => tier.enabled !== false)?.price ??
+      sponsorTiers[0]?.price ??
+      5;
+    const currency =
+      typeof data.currency === "string" && data.currency.trim()
+        ? data.currency.trim().toUpperCase()
+        : "USD";
+    const amount =
+      typeof data.total_amount === "number" &&
+      Number.isFinite(data.total_amount) &&
+      data.total_amount >= 0
+        ? ZERO_DECIMAL_CURRENCIES.has(currency)
+          ? data.total_amount
+          : data.total_amount / 100
+        : fallbackPrice;
+    const rawDistinctId =
+      typeof data.metadata?.posthog_distinct_id === "string"
+        ? data.metadata.posthog_distinct_id.trim()
+        : undefined;
+    const distinctId = isValidDistinctId(rawDistinctId)
+      ? rawDistinctId
+      : `sponsor:${paymentId}`;
+    const trackPayment = () =>
+      captureServerEvent("sponsor_payment_completed", distinctId, {
+        payment_id: paymentId,
+        product_id: orbitSeatProductId,
+        amount,
+        currency,
+        result,
+      });
+
+    try {
+      after(trackPayment);
+    } catch {
+      void trackPayment();
+    }
   }
 
   // "duplicate" is a retried webhook for an already-recorded payment, which

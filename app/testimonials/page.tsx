@@ -11,21 +11,21 @@ const PAGE_URL = `${siteConfig.meta.url}/testimonials`;
 const PAGE_DESCRIPTION = openGraphConfig.routes.testimonials.description;
 
 export const metadata: Metadata = {
-  title: "testimonials",
+  title: "Testimonials",
   description: PAGE_DESCRIPTION,
   alternates: {
     canonical: PAGE_URL,
   },
   openGraph: {
     type: "website",
-    title: "testimonials — aditya ojha",
+    title: "Testimonials | Aditya Ojha",
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
     siteName: siteConfig.meta.shortTitle,
   },
   twitter: {
     card: "summary_large_image",
-    title: "testimonials — aditya ojha",
+    title: "Testimonials | Aditya Ojha",
     description: PAGE_DESCRIPTION,
   },
 };
@@ -62,7 +62,7 @@ function buildJsonLd(testimonials: ReturnType<typeof getAllTestimonials>) {
         "@type": "CollectionPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: "Testimonials — Aditya Ojha",
+        name: "Testimonials | Aditya Ojha",
         description: PAGE_DESCRIPTION,
         isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
         about: { "@id": `${siteConfig.meta.url}/#person` },
@@ -95,8 +95,8 @@ export default function TestimonialsPage() {
   return (
     <>
       <main
-        id="testimonials"
-        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip border-x bg-background pt-14"
+        id="main-content"
+        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-14"
       >
         <script
           type="application/ld+json"
@@ -110,13 +110,11 @@ export default function TestimonialsPage() {
 
         <section className="pt-4">
           <p className="px-6 pb-4 text-xs">Testimonials</p>
-          <h1 className="section-heading border-t-0">what people said.</h1>
-
-
+          <h1 className="section-heading border-t-0">What people said.</h1>
         </section>
 
         <section className="border-t border-dashed">
-          <h2 className="sr-only">all testimonials</h2>
+          <h2 className="sr-only">All testimonials</h2>
           <TestimonialsGrid testimonials={testimonials} />
         </section>
 
