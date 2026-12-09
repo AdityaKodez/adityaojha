@@ -171,6 +171,26 @@ export type EventMap = {
     surface: "hero" | "tier" | "footer";
     cta: "checkout" | "claim";
   };
+  mvp_inquiry_clicked: {
+    source: string;
+    channel?: "x" | "email";
+  };
+  sponsor_claim_submitted: {
+    has_logo: boolean;
+    has_url: boolean;
+    lookup_method: "payment_id" | "email";
+  };
+  sponsor_claim_succeeded: {
+    has_logo: boolean;
+    has_url: boolean;
+  };
+  sponsor_payment_completed: {
+    payment_id: string;
+    product_id: string;
+    amount: number;
+    currency: string;
+    result: "committed" | "duplicate";
+  };
 };
 
 /**

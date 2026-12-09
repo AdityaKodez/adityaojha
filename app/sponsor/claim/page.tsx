@@ -8,9 +8,23 @@ import { Suspense } from "react";
 import { ClaimForm } from "./claim-form";
 
 export const metadata: Metadata = {
-  title: "claim your seat",
+  title: "Claim Your Seat",
   description:
     "You paid for a supporter spot. Add your display name, link, and logo.",
+  openGraph: {
+    type: "website",
+    title: "Claim Your Seat | Aditya Ojha",
+    description:
+      "You paid for a supporter spot. Add your display name, link, and logo.",
+    url: `${siteConfig.meta.url}/sponsor/claim`,
+    siteName: siteConfig.meta.shortTitle,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Claim Your Seat | Aditya Ojha",
+    description:
+      "You paid for a supporter spot. Add your display name, link, and logo.",
+  },
   robots: { index: false },
 };
 
@@ -22,7 +36,7 @@ const COLUMN = "mx-auto w-full max-w-[30.5rem]";
 export default function SponsorClaimPage() {
   return (
     <main
-      id="sponsor-claim"
+      id="main-content"
       data-project-page=""
       className="relative flex min-h-dvh flex-col justify-center overflow-x-clip bg-background px-5 pt-16 pb-24 md:pb-12"
     >
@@ -31,10 +45,40 @@ export default function SponsorClaimPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "WebPage",
-            url: PAGE_URL,
-            name: "Claim your seat",
-            isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
+            "@graph": [
+              {
+                "@type": "BreadcrumbList",
+                "@id": `${PAGE_URL}#breadcrumb`,
+                itemListElement: [
+                  {
+                    "@type": "ListItem",
+                    position: 1,
+                    name: "Home",
+                    item: siteConfig.meta.url,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: "Sponsor",
+                    item: `${siteConfig.meta.url}/sponsor`,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 3,
+                    name: "Claim Your Seat",
+                    item: PAGE_URL,
+                  },
+                ],
+              },
+              {
+                "@type": "WebPage",
+                "@id": `${PAGE_URL}#webpage`,
+                url: PAGE_URL,
+                name: "Claim Your Seat | Aditya Ojha",
+                isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
+                breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
+              },
+            ],
           }).replace(/</g, "\\u003c"),
         }}
       />

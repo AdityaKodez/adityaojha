@@ -159,7 +159,7 @@ export function Hero() {
           </div>
 
           <h1
-            className={`${styles.headline} no-js-visible text-lg sm:text-sm md:text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
+            className={`${styles.headline} no-js-visible text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
           >
             <span className="whitespace-nowrap">
               {heroConfig.headlineBefore}{" "}
@@ -173,8 +173,8 @@ export function Hero() {
             </span>{" "}
             <span className="whitespace-nowrap">
               in {heroConfig.highlightedPhrases[1]}
+              {headlineAfter}
             </span>
-            {headlineAfter}
           </h1>
 
           <p

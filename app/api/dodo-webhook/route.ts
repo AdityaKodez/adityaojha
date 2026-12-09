@@ -4,9 +4,10 @@
    2xx only after a successful (or duplicate) commit so Dodo retries on
    transient failures. */
 
-import { orbitSeatProductId } from "@/config/sponsors";
+import { orbitSeatProductId, sponsorTiers } from "@/config/sponsors";
+import { captureServerEvent } from "@/lib/analytics-server";
 import { commitSponsor } from "@/lib/sponsor-store";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { Webhook } from "standardwebhooks";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +88,27 @@ export async function POST(request: Request) {
 
   if (!result) {
     return new Response("Could not record the sponsor.", { status: 500 });
+  }
+
+  if (result === "committed") {
+    const seatPrice =
+      sponsorTiers.find((tier) => tier.enabled !== false)?.price ??
+      sponsorTiers[0]?.price ??
+      5;
+    const trackPayment = () =>
+      captureServerEvent("sponsor_payment_completed", `sponsor:${paymentId}`, {
+        payment_id: paymentId,
+        product_id: orbitSeatProductId,
+        amount: seatPrice,
+        currency: "USD",
+        result,
+      });
+
+    try {
+      after(trackPayment);
+    } catch {
+      void trackPayment();
+    }
   }
 
   // "duplicate" is a retried webhook for an already-recorded payment, which

@@ -3,6 +3,7 @@
 import { siteUrl } from "@/config/site-client";
 import { socialsConfig } from "@/config/socials";
 import { sponsorTiers } from "@/config/sponsors";
+import { trackEvent } from "@/lib/analytics";
 import { revealOnMount } from "@/lib/motion";
 import {
   ArrowRight,
@@ -306,6 +307,18 @@ export function ClaimForm() {
     // The visible field holds only the host and path; the API needs a full URL.
     const host = draft.link.trim().replace(/^\/+/, "");
     data.set("url", host ? `https://${host}` : "");
+    const hasLogo = Boolean(logoName);
+    const hasUrl = Boolean(host);
+    const lookupMethod = String(data.get("paymentId") ?? "").trim()
+      ? "payment_id"
+      : "email";
+
+    trackEvent("sponsor_claim_submitted", {
+      has_logo: hasLogo,
+      has_url: hasUrl,
+      lookup_method: lookupMethod,
+    });
+
     setStatus("submitting");
     setError(null);
 
@@ -326,6 +339,10 @@ export function ClaimForm() {
         setStatus("idle");
         return;
       }
+      trackEvent("sponsor_claim_succeeded", {
+        has_logo: hasLogo,
+        has_url: hasUrl,
+      });
       // Keep what was sent so the success view can show it back. The saved
       // form data is deliberately limited to the receipt details it displays.
       setClaimed({

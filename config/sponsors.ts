@@ -21,12 +21,12 @@ export const sponsorTiers: SponsorTier[] = [
     id: "seat",
     name: "Supporter spot",
     price: 5,
-    duration: "one-time, permanent",
+    duration: "One-time, permanent",
     description:
-      "Five dollars, once. Your name or logo joins the supporters and stays there.",
+      "Five dollars, once. Your name and logo stay permanently across 4 core surfaces: /, /components, /testimonials, and /sponsor.",
     perks: [
-      "Your name and logo in the supporter list",
-      "Link to your site, repo, or profile",
+      "Your name and logo rendered permanently across 4 core surfaces (/, /components, /testimonials, and /sponsor)",
+      "Direct link to your site, repo, or profile with referral attribution",
       "Permanent, never rotated out",
     ],
     order: 1,
@@ -61,7 +61,7 @@ export const sponsorPageConfig: SponsorPageConfig = {
   title: "Sponsor the work.",
   tagline: "A little support goes a long way.",
   description:
-    "Everything on this site is built and paid for out of pocket: the components, the case studies, the small experiments. Your support keeps it independent and ad free. Five dollars, once, and your name stays with the supporters.",
+    "Everything on this site is built and paid for out of pocket: the components, the case studies, the small experiments. Your support keeps it independent and ad free. Five dollars, once, and your name and logo stay permanently across 4 core surfaces: home, components, testimonials, and this sponsor page.",
   mascotCaption: "Your host",
   whyHeading: "What a seat does",
   why: [
@@ -96,7 +96,7 @@ export const sponsorPageConfig: SponsorPageConfig = {
     {
       label: "Join the supporters",
       description:
-        "One deploy later, your name joins the supporters on the home page, permanently.",
+        "One deploy later, your name and logo join the supporters permanently across /, /components, /testimonials, and /sponsor.",
     },
   ],
   ctaHeading: "Ready when you are.",

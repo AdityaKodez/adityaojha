@@ -53,7 +53,7 @@ export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 export const siteConfig: PortfolioConfig = {
   meta: {
     url: siteUrl,
-    title: "Aditya Ojha — Building SaaS in Public",
+    title: "Aditya Ojha | Building SaaS in Public",
     titleTemplate: "%s | Aditya Ojha",
     shortTitle: "Aditya Ojha",
     description:
@@ -80,7 +80,7 @@ export const siteConfig: PortfolioConfig = {
     category: "technology",
     locale: "en_US",
     ogImage: {
-      url: "/opengraph-image?v=3",
+      url: "/opengraph-image",
       width: 1200,
       height: 630,
       alt: "Aditya Ojha in white serif type over blue dithered clouds, with a blue A mark in the top-right corner",
@@ -90,7 +90,7 @@ export const siteConfig: PortfolioConfig = {
     appleIcon: "/apple-touch-icon.png",
     googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
     manifest: {
-      name: "Aditya Ojha — Building SaaS in Public",
+      name: "Aditya Ojha | Building SaaS in Public",
       short_name: "Aditya",
       description: "Aditya builds SaaS products and shares the process in public.",
       start_url: "/",
@@ -267,21 +267,21 @@ export const siteConfig: PortfolioConfig = {
       {
         id: "5",
         url: "https://x.com/digiii/status/2015009789546262984",
-        title: "Nothing matters, head for the mountains  ",
+        title: "Nothing matters, head for the mountains",
         domain: "x.com",
         icon: X,
       },
       {
         id: "6",
         url: "https://x.com/dwarkesh_sp/status/2022357801276690455",
-        title: "Dario's Interview ",
+        title: "Dario's Interview",
         domain: "x.com",
         icon: X,
       },
       {
         id: "7",
         url: "https://youtu.be/aStHTTPxlis?si=VoWpllxMa1Ihphro",
-        title: "How Elon Work",
+        title: "How Elon Works",
         domain: "youtube.com",
         icon: FaYoutube,
       },
@@ -340,7 +340,7 @@ export const siteConfig: PortfolioConfig = {
       {
         id: "certificate-6",
         url: "https://www.sololearn.com/certificates/CC-I0LF0CGS",
-        title: "Javascript Intermediate",
+        title: "JavaScript Intermediate",
         domain: "sololearn.com",
         date: "2024",
         icon: SoloLearnIcon,

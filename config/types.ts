@@ -230,6 +230,8 @@ export interface Project {
   npmPackage?: string;
 
   year: number;
+  /** ISO date (YYYY-MM-DD) of the latest meaningful release or case-study update. */
+  updatedAt?: string;
   status: ProjectStatus;
   category: string;
 

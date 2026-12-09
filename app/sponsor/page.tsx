@@ -9,21 +9,21 @@ const PAGE_URL = `${siteConfig.meta.url}/sponsor`;
 const PAGE_DESCRIPTION = openGraphConfig.routes.sponsor.description;
 
 export const metadata: Metadata = {
-  title: "sponsor",
+  title: "Sponsor",
   description: PAGE_DESCRIPTION,
   alternates: {
     canonical: PAGE_URL,
   },
   openGraph: {
     type: "website",
-    title: "sponsor — aditya ojha",
+    title: "Sponsor | Aditya Ojha",
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
     siteName: siteConfig.meta.shortTitle,
   },
   twitter: {
     card: "summary_large_image",
-    title: "sponsor — aditya ojha",
+    title: "Sponsor | Aditya Ojha",
     description: PAGE_DESCRIPTION,
   },
 };
@@ -60,7 +60,7 @@ function buildJsonLd() {
         "@type": "WebPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: "Sponsor — Aditya Ojha",
+        name: "Sponsor | Aditya Ojha",
         description: PAGE_DESCRIPTION,
         isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
         about: { "@id": `${siteConfig.meta.url}/#person` },
@@ -74,8 +74,8 @@ export default function SponsorRoute() {
   return (
     <>
       <main
-        id="sponsor"
-        className="relative flex min-h-dvh flex-col overflow-x-clip border-x bg-background pt-14"
+        id="main-content"
+        className="relative flex min-h-dvh flex-col overflow-x-clip bg-background pt-14"
       >
         <script
           type="application/ld+json"
