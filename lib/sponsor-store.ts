@@ -575,19 +575,19 @@ export async function commitLogo(
   const uploadId = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
   const filename = `${paymentId}-${uploadId}.${ext}`;
   const repoPath = `${LOGO_DIR}/${filename}`;
-  const written = await putFile(
-    repoPath,
-    bytes.toString("base64"),
-    undefined,
-    `Add sponsor logo for ${paymentId}`,
-  );
+  const contentBase64 = bytes.toString("base64");
+  const outcome = await putFileWithRetry(repoPath, () => ({
+    action: "write",
+    contentBase64,
+    message: `Add sponsor logo for ${paymentId}`,
+  }));
 
-  if (!written.ok) return null;
+  if (outcome.status !== "committed") return null;
 
   return {
     publicPath: `/sponsors/${filename}`,
     repoPath,
-    sha: written.sha,
+    sha: outcome.sha,
   };
 }
 
