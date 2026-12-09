@@ -31,6 +31,103 @@ const SPAM_WORD_RE =
   /(casino|crypto\s*(pump|signal|invest)|viagra|escort|backlink|seo\s*services|buy\s*followers|telegram\s*channel|onlyfans|discount\s*code|whatsapp\s*group)/i;
 const URL_RE = /https?:\/\/\S+/gi;
 const CHAR_RUN_RE = /(.)\1{6,}/;
+const CONSECUTIVE_WORD_REPEAT_RE = /\b([a-z]{2,})(?:\W+\1){4,}\b/i;
+
+const STOP_WORDS = new Set([
+  "about",
+  "after",
+  "all",
+  "also",
+  "and",
+  "any",
+  "are",
+  "because",
+  "been",
+  "before",
+  "being",
+  "between",
+  "both",
+  "but",
+  "can",
+  "could",
+  "did",
+  "does",
+  "each",
+  "few",
+  "for",
+  "from",
+  "get",
+  "had",
+  "has",
+  "have",
+  "her",
+  "here",
+  "him",
+  "his",
+  "how",
+  "into",
+  "its",
+  "just",
+  "like",
+  "make",
+  "may",
+  "more",
+  "most",
+  "much",
+  "must",
+  "not",
+  "now",
+  "off",
+  "one",
+  "only",
+  "other",
+  "our",
+  "out",
+  "over",
+  "own",
+  "same",
+  "see",
+  "she",
+  "should",
+  "some",
+  "such",
+  "than",
+  "that",
+  "the",
+  "their",
+  "them",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "through",
+  "too",
+  "two",
+  "under",
+  "until",
+  "use",
+  "used",
+  "using",
+  "very",
+  "was",
+  "way",
+  "were",
+  "what",
+  "when",
+  "where",
+  "which",
+  "while",
+  "who",
+  "why",
+  "will",
+  "with",
+  "without",
+  "would",
+  "you",
+  "your",
+]);
 
 const JEV_ENDPOINT = "https://api.typesafe.ai/v1/systemone";
 const JEV_MODEL = "jev-latest";
@@ -74,9 +171,14 @@ function heuristicCheck(input: {
     return { action: "reject", reason: "spam", summary: "Heuristic: character runs" };
   }
 
+  if (CONSECUTIVE_WORD_REPEAT_RE.test(idea)) {
+    return { action: "reject", reason: "spam", summary: "Heuristic: word repetition" };
+  }
+
   const words = idea.toLowerCase().match(/[a-z]{3,}/g) ?? [];
   const counts = new Map<string, number>();
   for (const word of words) {
+    if (STOP_WORDS.has(word)) continue;
     counts.set(word, (counts.get(word) ?? 0) + 1);
   }
   for (const count of counts.values()) {

@@ -44,8 +44,20 @@ function allowRequest(ip: string): boolean {
   return false;
 }
 
+// Webhooks are authenticated via signature verification and can legitimately
+// arrive in retry bursts, so they bypass the per-IP API rate limiter.
+const RATE_LIMIT_EXEMPT_PATHS = new Set(["/api/dodo-webhook"]);
+
 export function proxy(request: NextRequest) {
-  if (!request.nextUrl.pathname.startsWith("/api/")) {
+  const { pathname } = request.nextUrl;
+  const normalizedPath =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  if (
+    !normalizedPath.startsWith("/api/") ||
+    RATE_LIMIT_EXEMPT_PATHS.has(normalizedPath)
+  ) {
     return NextResponse.next();
   }
 
