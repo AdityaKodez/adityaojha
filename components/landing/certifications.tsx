@@ -3,11 +3,18 @@ import {
   type ExpandableCardItem,
 } from "@/components/landing/expandable-grid";
 import { siteConfig } from "@/config/site";
+import type { Certification } from "@/config/types";
+import SoloLearnIcon from "@/public/sololearn-icon";
+import BrandNextjs from "@/public/stacks/nextjs";
 
 const DEFAULT_VISIBLE_ITEMS = 4;
 
-function certificationIconKey(domain: string): ExpandableCardItem["iconKey"] {
-  return domain === "sololearn.com" ? "sololearn" : "nextjs";
+function resolveCertificationIconKey(
+  icon: Certification["icon"],
+): ExpandableCardItem["iconKey"] {
+  if (icon === SoloLearnIcon) return "sololearn";
+  if (icon === BrandNextjs) return "nextjs";
+  return "nextjs";
 }
 
 export function Certifications() {
@@ -21,7 +28,7 @@ export function Certifications() {
     title: item.title,
     domain: item.domain,
     date: item.date,
-    iconKey: certificationIconKey(item.domain),
+    iconKey: resolveCertificationIconKey(item.icon),
   }));
 
   const initialCards = cards.slice(0, DEFAULT_VISIBLE_ITEMS);

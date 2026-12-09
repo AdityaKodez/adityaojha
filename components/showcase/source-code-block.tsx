@@ -341,7 +341,7 @@ export function SourceCodeBlock({
   const [activeIndex, setActiveIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { status, copy } = useCopy();
+  const { status, copy, copyAsync } = useCopy();
   const regionId = useId();
   const { loadedMap, loading, loadError, prefetch, ensureSources } =
     useRegistrySources(componentId, containerRef);
@@ -377,9 +377,14 @@ export function SourceCodeBlock({
       void copy(activeRaw);
       return;
     }
-    void ensureSources().then((map) => {
-      const text = map?.get(active.path);
-      if (text !== undefined) void copy(text);
+    const targetPath = active.path;
+    void copyAsync(async () => {
+      const map = await ensureSources();
+      const text = map?.get(targetPath);
+      if (text === undefined) {
+        throw new Error("Source file unavailable");
+      }
+      return text;
     });
   };
 

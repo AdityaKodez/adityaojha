@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/shared/site-icons";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
+import { sponsorTiers } from "@/config/sponsors";
 import type { ComponentIcon } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
+
+const SEAT_PRICE_LABEL = `$${sponsorTiers.find((tier) => tier.enabled !== false)?.price ?? sponsorTiers[0]?.price ?? 5}`;
 
 export type RelatedComponentItem = {
   id: string;
@@ -37,7 +40,7 @@ export function ComponentSponsorStrip({
                 Using @akoder in production?
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Grab a $5 permanent supporter seat and keep these components free and maintained.
+                Grab a {SEAT_PRICE_LABEL} permanent supporter seat and keep these components free and maintained.
               </p>
             </div>
             <Link
@@ -51,7 +54,7 @@ export function ComponentSponsorStrip({
               }
               className="micro-transition inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-foreground px-3.5 text-xs font-medium text-background hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:self-center"
             >
-              Grab a $5 seat
+              Grab a {SEAT_PRICE_LABEL} seat
               <ArrowRight aria-hidden="true" className="size-3.5" />
             </Link>
           </div>

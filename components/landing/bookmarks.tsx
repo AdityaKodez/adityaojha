@@ -2,13 +2,20 @@ import {
   ExpandableGrid,
   type ExpandableCardItem,
 } from "@/components/landing/expandable-grid";
+import { BookmarkCheckIcon } from "@/components/shared/site-icons";
 import { siteConfig } from "@/config/site";
+import type { Bookmark } from "@/config/types";
+import X from "@/public/x-icon";
+import { FaYoutube } from "react-icons/fa";
 
 const DEFAULT_VISIBLE_ITEMS = 4;
 
-function bookmarkIconKey(domain: string): ExpandableCardItem["iconKey"] {
-  if (domain === "x.com") return "x";
-  if (domain === "youtube.com") return "youtube";
+function resolveBookmarkIconKey(
+  icon: Bookmark["icon"],
+): ExpandableCardItem["iconKey"] {
+  if (icon === X) return "x";
+  if (icon === FaYoutube) return "youtube";
+  if (icon === BookmarkCheckIcon) return "bookmark";
   return "bookmark";
 }
 
@@ -23,7 +30,7 @@ export function Bookmarks() {
     title: item.title,
     domain: item.domain,
     tracked: true,
-    iconKey: bookmarkIconKey(item.domain),
+    iconKey: resolveBookmarkIconKey(item.icon),
   }));
 
   const initialCards = cards.slice(0, DEFAULT_VISIBLE_ITEMS);
