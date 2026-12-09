@@ -17,8 +17,8 @@ import { PreviewBox } from "./preview-box";
 export type ComponentPlaygroundProps = {
   componentId: string;
   ariaLabel: string;
-  /** Pre-rendered syntax-highlighted HTML for the Code tab. */
-  codeHtml: string;
+  /** Optional pre-rendered syntax-highlighted HTML for the Code tab. */
+  codeHtml?: string;
   /** Raw demo source for clipboard copy. */
   rawCode: string;
 };

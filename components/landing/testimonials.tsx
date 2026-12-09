@@ -9,6 +9,7 @@ import {
 import type { Testimonial } from "@/config/types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import styles from "./testimonials.module.css";
 import {
   useEffect,
   useRef,
@@ -55,30 +56,23 @@ function handlePointerLeave(event: ReactPointerEvent<HTMLDivElement>) {
 
 function TestimonialSlide({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <figure
-      className={cn(
-        "group relative flex w-85 shrink-0 flex-col border-x border-border px-4 py-3.5 transition-colors hover:bg-muted/10 md:w-87.5",
-        testimonial.href && "cursor-pointer",
-      )}
-    >
-      <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-50 transition-opacity group-hover:opacity-100" />
+    <figure className={cn(styles.slide, testimonial.href && styles.slideLink)}>
+      <div className={`blueprint-bg ${styles.hatch}`} />
 
-      <div className="relative z-10 flex flex-1 flex-col">
+      <div className={styles.inner}>
         {testimonial.href ? (
           <a
             href={testimonial.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute inset-0 z-20"
+            className={styles.overlayLink}
             aria-label={`Open original post from ${testimonial.name}`}
           />
         ) : null}
-        <blockquote className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-          {testimonial.content}
-        </blockquote>
+        <blockquote className={styles.quote}>{testimonial.content}</blockquote>
 
-        <figcaption className="mt-auto flex items-center gap-3 pt-3">
-          <span className="group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten">
+        <figcaption className={styles.caption}>
+          <span className={styles.avatar}>
             {testimonial.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -88,22 +82,16 @@ function TestimonialSlide({ testimonial }: { testimonial: Testimonial }) {
                 height={32}
                 loading="lazy"
                 decoding="async"
-                className="aspect-square size-full rounded-full object-cover"
+                className={styles.avatarImg}
               />
             ) : (
-              <span className="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground">
-                {testimonial.avatar}
-              </span>
+              <span className={styles.avatarFallback}>{testimonial.avatar}</span>
             )}
           </span>
 
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-medium tracking-tight">
-              {testimonial.name}
-            </span>
-            <span className="truncate font-mono text-[10px] tracking-wider text-muted-foreground/60">
-              {testimonial.role}
-            </span>
+          <div className={styles.meta}>
+            <span className={styles.name}>{testimonial.name}</span>
+            <span className={styles.role}>{testimonial.role}</span>
           </div>
         </figcaption>
       </div>

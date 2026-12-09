@@ -1,0 +1,58 @@
+.pre {
+  margin: 0;
+  background-color: transparent;
+  font: inherit;
+}
+
+.code {
+  display: block;
+  color: var(--foreground);
+  font: inherit;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.keyword {
+  color: var(--chart-1);
+}
+
+.string {
+  color: var(--chart-2);
+}
+
+.comment {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.number {
+  color: var(--chart-3);
+}
+
+.tag {
+  color: var(--chart-2);
+}
+
+.component {
+  color: var(--primary);
+}
+
+.attr {
+  color: var(--chart-4);
+}
+
+.fn {
+  color: var(--chart-5);
+}
+
+.punct {
+  color: var(--muted-foreground);
+}
+
+.flag {
+  color: var(--chart-4);
+}
+
+.property {
+  color: var(--primary);
+}

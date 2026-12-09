@@ -1,6 +1,14 @@
-import type { Contribution } from "./github";
+import type { Contribution, NewRepository } from "./github";
 
 const DAY_MS = 86_400_000;
+
+export type CompactActivityCalendar = {
+  start: string;
+  end: string;
+  minWeeks: number;
+  counts: (number | null)[];
+  repos?: Record<number, NewRepository[]>;
+};
 
 /**
  * Build complete Sunday-first weeks from the returned dates, not the client clock.
@@ -68,6 +76,78 @@ export function buildActivityCalendar(data: Contribution[], minWeeks = 0) {
 export type ActivityCalendar = NonNullable<
   ReturnType<typeof buildActivityCalendar>
 >;
+
+export function encodeCompactCalendar(
+  calendar: ActivityCalendar,
+  minWeeks = 0,
+): CompactActivityCalendar {
+  const counts: (number | null)[] = [];
+  let repos: Record<number, NewRepository[]> | undefined;
+  for (let i = calendar.firstIndex; i <= calendar.lastIndex; i++) {
+    const day = calendar.days[i];
+    const offset = i - calendar.firstIndex;
+    counts.push(day.count);
+    if (day.newRepositories?.length) {
+      if (!repos) repos = {};
+      repos[offset] = day.newRepositories;
+    }
+  }
+  return {
+    start: calendar.start,
+    end: calendar.end,
+    minWeeks: Math.max(minWeeks, calendar.weekCount),
+    counts,
+    ...(repos ? { repos } : {}),
+  };
+}
+
+export function decodeCompactCalendar(
+  compact: CompactActivityCalendar,
+): ActivityCalendar {
+  const first = Date.parse(`${compact.start}T00:00:00Z`);
+  const last = Date.parse(`${compact.end}T00:00:00Z`);
+  const firstIndex = new Date(first).getUTCDay();
+  const lastIndex = firstIndex + Math.round((last - first) / DAY_MS);
+  const weekCount = Math.max(Math.ceil((lastIndex + 1) / 7), compact.minWeeks);
+  const gridStart = first - firstIndex * DAY_MS;
+
+  const days = Array.from({ length: weekCount * 7 }, (_, index) => {
+    const date = new Date(gridStart + index * DAY_MS)
+      .toISOString()
+      .slice(0, 10);
+    const inRange = index >= firstIndex && index <= lastIndex;
+    const offset = index - firstIndex;
+    return {
+      date,
+      count: inRange ? (compact.counts[offset] ?? null) : null,
+      newRepositories: inRange ? compact.repos?.[offset] : undefined,
+      inRange,
+      upcoming: index > lastIndex,
+    };
+  });
+
+  const months: { date: string; column: number }[] = [];
+  for (let index = firstIndex; index < days.length; index++) {
+    const date = days[index].date;
+    if (index === firstIndex || date.endsWith("-01")) {
+      const column = Math.floor(index / 7);
+      if (months.length && column - months[months.length - 1].column < 3) {
+        months.pop();
+      }
+      months.push({ date, column });
+    }
+  }
+
+  return {
+    start: compact.start,
+    end: compact.end,
+    firstIndex,
+    lastIndex,
+    weekCount,
+    days,
+    months,
+  };
+}
 
 export function activityColor(count: number) {
   return `var(--heatmap-level-${Math.min(count, 4)})`;

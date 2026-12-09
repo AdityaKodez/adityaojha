@@ -147,8 +147,7 @@ export function CopyPageMenu({
                 </motion.span>
               </AnimatePresence>
             </span>
-            <span aria-hidden="true" className="relative inline-grid overflow-hidden">
-              <span className="invisible [grid-area:1/1]">{LABELS.error}</span>
+            <span aria-hidden="true" className="relative inline-grid min-w-[4.25rem] overflow-hidden">
               <AnimatePresence initial={false}>
                 <motion.span
                   key={status}

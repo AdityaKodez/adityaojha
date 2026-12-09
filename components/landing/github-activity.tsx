@@ -21,9 +21,12 @@ import {
 } from "@/config/github";
 import {
   activityColor,
+  decodeCompactCalendar,
   type ActivityCalendar,
+  type CompactActivityCalendar,
 } from "@/lib/github/github-activity";
 import { cn } from "@/lib/utils";
+import styles from "./github-activity.module.css";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -50,9 +53,6 @@ type TooltipTarget = {
   pinned: boolean;
 };
 
-const colMotion =
-  "group-data-[phase=armed]/cal:opacity-0 group-data-[phase=shown]/cal:animate-[github-col-in_280ms_cubic-bezier(0.34,1.45,0.64,1)_backwards] motion-reduce:animate-none motion-reduce:opacity-100";
-
 const tooltipGlide =
   "transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 const tooltipFade =
@@ -63,10 +63,10 @@ function colDelay(column: number) {
 }
 
 function countTextClass(count: number) {
-  const tone = count <= 2 ? "text-foreground" : "text-background";
-  if (count >= 100) return cn(tone, "text-[5px] tracking-[-0.08em]");
-  if (count >= 10) return cn(tone, "text-[6px] tracking-[-0.06em]");
-  return cn(tone, "text-[7.5px]");
+  const tone = count <= 2 ? styles.fg : styles.bg;
+  if (count >= 100) return `${tone} ${styles.n3}`;
+  if (count >= 10) return `${tone} ${styles.n2}`;
+  return `${tone} ${styles.n1}`;
 }
 
 function buildDayLabel(day: ActivityCalendar["days"][number]) {
@@ -122,7 +122,7 @@ const CalendarGrid = memo(function CalendarGrid({
       role="grid"
       aria-label={copy.calendarLabel}
       aria-describedby={hintId}
-      className="group/cal flex py-1"
+      className={styles.grid}
       onPointerOver={onPointerOver}
       onFocus={onFocus}
       onBlur={onBlur}
@@ -133,7 +133,7 @@ const CalendarGrid = memo(function CalendarGrid({
         <div
           key={column}
           role="row"
-          className={cn("flex flex-col", colMotion)}
+          className={styles.col}
           style={{ animationDelay: colDelay(column) }}
         >
           {copy.weekdays.map((_, row) => {
@@ -141,62 +141,52 @@ const CalendarGrid = memo(function CalendarGrid({
             const day = calendar.days[index];
             const label = dayLabels[index];
             const stickerName = stickerByIndex.get(index);
+            if (day.inRange) {
+              const level =
+                day.count === null ? "m" : String(Math.min(day.count, 4));
+              return (
+                <button
+                  key={day.date}
+                  role="gridcell"
+                  type="button"
+                  tabIndex={index === selectedIndex ? 0 : -1}
+                  aria-label={label.ariaLabel}
+                  data-index={index}
+                  className={styles.btn}
+                >
+                  {stickerName ? (
+                    <span aria-hidden="true" className={styles.stickerWrap}>
+                      <SiteSticker
+                        name={stickerName}
+                        size={12}
+                        loading="lazy"
+                        className={styles.sticker}
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      data-l={level}
+                      className={
+                        day.count !== null && day.count > 0
+                          ? countTextClass(day.count)
+                          : undefined
+                      }
+                    >
+                      {day.count !== null && day.count > 0 ? day.count : null}
+                    </span>
+                  )}
+                </button>
+              );
+            }
             return (
               <div
                 key={day.date}
                 role="gridcell"
-                className="relative flex size-[13px] shrink-0 items-center justify-center"
+                aria-hidden="true"
+                className={styles.cell}
               >
-                {day.upcoming && (
-                  <span
-                    aria-hidden="true"
-                    className="size-3 rounded-full ring-1 ring-inset ring-border"
-                  />
-                )}
-                {day.inRange && (
-                  <button
-                    type="button"
-                    tabIndex={index === selectedIndex ? 0 : -1}
-                    aria-label={label.ariaLabel}
-                    data-index={index}
-                    data-date={day.date}
-                    data-count={day.count ?? "missing"}
-                    className="group relative flex size-full cursor-pointer items-center justify-center rounded-full outline-none hover:z-10 focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    {stickerName ? (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none flex size-3 shrink-0 items-center justify-center"
-                      >
-                        <SiteSticker
-                          name={stickerName}
-                          size={12}
-                          loading="lazy"
-                          className="block size-full motion-safe:transition-transform motion-safe:duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-125"
-                        />
-                      </span>
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "pointer-events-none inline-flex size-3 select-none items-center justify-center rounded-full font-mono font-semibold leading-none tabular-nums group-hover:ring-1 group-hover:ring-foreground/60",
-                          day.count === null && "ring-1 ring-inset ring-border",
-                          day.count !== null &&
-                            day.count > 0 &&
-                            countTextClass(day.count),
-                        )}
-                        style={{
-                          backgroundColor:
-                            day.count === null
-                              ? undefined
-                              : activityColor(day.count),
-                        }}
-                      >
-                        {day.count !== null && day.count > 0 ? day.count : null}
-                      </span>
-                    )}
-                  </button>
-                )}
+                {day.upcoming && <span className={styles.up} />}
               </div>
             );
           })}
@@ -206,7 +196,19 @@ const CalendarGrid = memo(function CalendarGrid({
   );
 });
 
-export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
+export function GitHubActivity({
+  compact,
+  calendar: calendarProp,
+}: {
+  compact?: CompactActivityCalendar;
+  calendar?: ActivityCalendar;
+}) {
+  const calendar = useMemo(() => {
+    if (calendarProp) return calendarProp;
+    if (compact) return decodeCompactCalendar(compact);
+    throw new Error("GitHubActivity requires either compact or calendar prop");
+  }, [compact, calendarProp]);
+
   const [selectedIndex, setSelectedIndex] = useState(calendar.lastIndex);
   const [tooltip, setTooltip] = useState<TooltipTarget | null>(null);
   const [tooltipOpen, setTooltipOpen] = useState(false);
@@ -370,7 +372,6 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
         `button[data-index="${index}"]`,
       );
       if (focus) button?.focus({ preventScroll: true });
-      // Scroll only the calendar, without shifting the surrounding page.
       const viewport = scroller.current;
       if (button && viewport) {
         const cell = button.getBoundingClientRect();
@@ -441,7 +442,6 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
     (event: React.MouseEvent<HTMLDivElement>) => {
       const hit = readButton(event.target);
       if (!hit) return;
-      // Keep details available on touch, where hover is absent.
       event.preventDefault();
       selectDay(hit.index);
       showTooltipForButton(hit.button, hit.index, true);
@@ -505,18 +505,6 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
       className="relative"
       onPointerLeave={onGridPointerLeave}
     >
-      <style>{`
-        @keyframes github-col-in {
-          from {
-            opacity: 0;
-            transform: scale(0.84);
-          }
-          to {
-            opacity: 1;
-            transform: none;
-          }
-        }
-      `}</style>
       <p id={hintId} className="sr-only">
         {copy.keyboardHint}
       </p>

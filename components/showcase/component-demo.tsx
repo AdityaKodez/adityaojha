@@ -25,7 +25,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
       (m) => m.PressButtonDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
-  "usage-card": demoChunk(() =>
+  "usage-card": clientDemoChunk(() =>
     import("@/app/components/[id]/demos/usage-card-demo").then(
       (m) => m.UsageCardDemo as ComponentType<Record<string, unknown>>,
     ),
@@ -70,7 +70,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
       (m) => m.ModelPickerDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
-  "dotted-world-map": demoChunk(() =>
+  "dotted-world-map": clientDemoChunk(() =>
     import("@/app/components/[id]/demos/dotted-world-map-demo").then(
       (m) => m.DottedWorldMapDemo as ComponentType<Record<string, unknown>>,
     ),
@@ -80,7 +80,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
       (m) => m.CopyCommandBlockDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
-  "github-map": demoChunk(() =>
+  "github-map": clientDemoChunk(() =>
     import("@/app/components/[id]/demos/github-map-demo").then(
       (m) => m.GitHubMapDemo as ComponentType<Record<string, unknown>>,
     ),
@@ -167,6 +167,12 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
  */
 function demoChunk(load: () => Promise<ComponentType<Record<string, unknown>>>) {
   return dynamic(load, { loading: DemoFallback });
+}
+
+function clientDemoChunk(
+  load: () => Promise<ComponentType<Record<string, unknown>>>,
+) {
+  return dynamic(load, { loading: DemoFallback, ssr: false });
 }
 
 /**
