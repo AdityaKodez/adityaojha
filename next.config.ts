@@ -51,7 +51,6 @@ const nextConfig: NextConfig = {
     optimizePackageImports: [
       "lucide-react",
       "react-icons",
-      "date-fns",
       "motion",
       "radix-ui",
       "@base-ui/react",

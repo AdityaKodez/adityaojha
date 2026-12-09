@@ -35,6 +35,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Run tests
+        run: npm test
+
       - name: Verify registry build
         run: node scripts/build-registry.mjs --check
 
