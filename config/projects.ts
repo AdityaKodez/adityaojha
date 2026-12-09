@@ -4,6 +4,9 @@ export const projectsSectionConfig = {
   title: "Work",
   liveButtonLabel: "Live site",
   sourceButtonLabel: "Source code",
+  mvpInquiryPrompt: "Building a SaaS MVP?",
+  mvpInquiryActionLabel: "Scope a build",
+  mvpInquiryEmailLabel: "Email",
 };
 
 export const projectsConfig: Project[] = [

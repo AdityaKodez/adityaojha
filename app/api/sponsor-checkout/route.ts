@@ -3,6 +3,7 @@
    never touches the Dodo SDK and no checkout script enters the bundle. */
 
 import { orbitSeatProductId } from "@/config/sponsors";
+import { extractPostHogDistinctId } from "@/lib/analytics-server";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,9 @@ export async function GET(request: Request) {
 
   try {
     const returnUrl = new URL("/sponsor/claim", request.url).toString();
+    const posthogDistinctId = extractPostHogDistinctId(
+      request.headers.get("cookie"),
+    );
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
@@ -37,7 +41,12 @@ export async function GET(request: Request) {
       body: JSON.stringify({
         product_cart: [{ product_id: orbitSeatProductId, quantity: 1 }],
         return_url: returnUrl,
-        metadata: { source: "orbit-seat" },
+        metadata: {
+          source: "orbit-seat",
+          ...(posthogDistinctId
+            ? { posthog_distinct_id: posthogDistinctId }
+            : {}),
+        },
       }),
     }).finally(() => clearTimeout(timeout));
 

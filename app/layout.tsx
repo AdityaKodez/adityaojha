@@ -133,15 +133,20 @@ const jsonLd = {
         "@type": "Offer",
         name: "SaaS MVP Development",
         description:
+          siteConfig.services.items[0] ??
           "Founder-led SaaS MVP builds with auth, onboarding, payments, dashboards, and admin tools.",
         url: siteConfig.meta.url,
-        priceCurrency: "USD",
-        priceSpecification: {
-          "@type": "PriceSpecification",
-          minPrice: 700,
-          maxPrice: 5000,
-          priceCurrency: "USD",
-        },
+        ...(siteConfig.contact.pricingRange
+          ? {
+              priceCurrency: siteConfig.contact.pricingRange.currency,
+              priceSpecification: {
+                "@type": "PriceSpecification",
+                minPrice: siteConfig.contact.pricingRange.minPrice,
+                maxPrice: siteConfig.contact.pricingRange.maxPrice,
+                priceCurrency: siteConfig.contact.pricingRange.currency,
+              },
+            }
+          : {}),
         itemOffered: {
           "@type": "Service",
           name: "Founder-Led SaaS MVP Development",

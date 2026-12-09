@@ -227,6 +227,11 @@ export const siteConfig: PortfolioConfig = {
         note: "Complex workflows, billing, roles, and admin tooling push projects higher.",
       },
     ],
+    pricingRange: {
+      minPrice: 700,
+      maxPrice: 5000,
+      currency: "USD",
+    },
     channels: socialsConfig.filter((item) =>
       ["email", "x", "discord"].includes(item.id),
     ),

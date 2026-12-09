@@ -270,10 +270,17 @@ export interface PricingAnchor {
   note: string;
 }
 
+export interface ContactPricingRange {
+  minPrice: number;
+  maxPrice: number;
+  currency: string;
+}
+
 export interface ContactConfig {
   title: string;
   description: string;
   pricing: PricingAnchor[];
+  pricingRange?: ContactPricingRange;
   channels: SocialLink[];
 }
 

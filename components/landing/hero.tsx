@@ -29,8 +29,11 @@ export function Hero() {
   const [beforeHighlight, afterHighlight] = heroConfig.description.split(
     heroConfig.descriptionHighlight,
   );
+  const isHeadlineAfterPunctuation = Boolean(
+    heroConfig.headlineAfter && /^[.,!?;:]/.test(heroConfig.headlineAfter),
+  );
   const headlineAfter = heroConfig.headlineAfter
-    ? /^[.,!?;:]/.test(heroConfig.headlineAfter)
+    ? isHeadlineAfterPunctuation
       ? heroConfig.headlineAfter
       : ` ${heroConfig.headlineAfter}`
     : "";
@@ -173,8 +176,9 @@ export function Hero() {
             </span>{" "}
             <span className="whitespace-nowrap">
               in {heroConfig.highlightedPhrases[1]}
-              {headlineAfter}
+              {isHeadlineAfterPunctuation ? headlineAfter : null}
             </span>
+            {!isHeadlineAfterPunctuation ? headlineAfter : null}
           </h1>
 
           <p

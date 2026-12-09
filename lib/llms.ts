@@ -27,7 +27,7 @@ import {
   sponsorPageConfig,
   sponsorTiers,
 } from "@/config/sponsors";
-import { getEnabledTestimonials } from "@/config/testimonials";
+import { getAllTestimonials } from "@/config/testimonials";
 
 /** House rule: no em dashes anywhere in generated copy. */
 function dedash(input: string): string {
@@ -109,19 +109,17 @@ function registryPreamble(): string[] {
   ];
 }
 
-/**
- * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
- * a blockquote summary, then `##` sections of `- [name](url): description`.
- */
 function sponsorSummaryLines(): string[] {
   const tier =
     sponsorTiers.find((item) => item.enabled !== false) ?? sponsorTiers[0];
-  const price = tier?.price ?? 5;
   const sponsors = getEnabledSponsors();
   const supporterNames = sponsors.map((s) => oneLine(s.name)).join(", ");
+  const pitch = tier
+    ? `$${tier.price} (${oneLine(tier.duration)}). ${oneLine(tier.description)}`
+    : oneLine(sponsorPageConfig.description);
 
   return [
-    `- [Sponsor](${siteUrl}/sponsor): $${price} one-time permanent supporter seat rendered across 4 core surfaces (/, /components, /testimonials, /sponsor).`,
+    `- [Sponsor](${siteUrl}/sponsor): ${pitch}`,
     ...(supporterNames
       ? [`- Current supporters (${sponsors.length}): ${supporterNames}`]
       : []),
@@ -129,12 +127,16 @@ function sponsorSummaryLines(): string[] {
 }
 
 function testimonialSummaryLines(): string[] {
-  const testimonials = getEnabledTestimonials();
+  const testimonials = getAllTestimonials();
   return [
-    `- [Testimonials](${siteUrl}/testimonials): ${testimonials.length} quotes from designers, developers, and founders.`,
+    `- [Testimonials](${siteUrl}/testimonials): ${testimonials.length} quotes from builders, designers, developers, and community members.`,
   ];
 }
 
+/**
+ * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
+ * a blockquote summary, then `##` sections of `- [name](url): description`.
+ */
 export function buildLlmsTxt(): string {
   const { meta, personal, about, services, contact } = siteConfig;
 
@@ -346,7 +348,7 @@ export async function buildLlmsFullTxt(): Promise<string> {
     "",
     `Page: ${siteUrl}/testimonials`,
     "",
-    ...getEnabledTestimonials().map(
+    ...getAllTestimonials().map(
       (item) =>
         `- "${oneLine(item.content)}" - ${oneLine(item.name)} (${oneLine(item.role)})`,
     ),

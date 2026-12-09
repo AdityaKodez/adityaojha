@@ -189,7 +189,7 @@ export type EventMap = {
     product_id: string;
     amount: number;
     currency: string;
-    result: "committed" | "duplicate";
+    result: "committed";
   };
 };
 

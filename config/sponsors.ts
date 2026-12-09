@@ -23,9 +23,9 @@ export const sponsorTiers: SponsorTier[] = [
     price: 5,
     duration: "One-time, permanent",
     description:
-      "Five dollars, once. Your name and logo stay permanently across 4 core surfaces: /, /components, /testimonials, and /sponsor.",
+      "Five dollars, once. Your name and logo (or generated avatar) stay permanently across 4 core surfaces: /, /components, /testimonials, and /sponsor.",
     perks: [
-      "Your name and logo rendered permanently across 4 core surfaces (/, /components, /testimonials, and /sponsor)",
+      "Your name and optional logo (or generated avatar) rendered permanently across 4 core surfaces (/, /components, /testimonials, and /sponsor)",
       "Direct link to your site, repo, or profile with referral attribution",
       "Permanent, never rotated out",
     ],

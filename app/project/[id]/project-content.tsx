@@ -36,13 +36,17 @@ const quietLinkClass =
   "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 const MVP_X_DM_URL =
-  sponsorSupportLinks.find((link) => link.id === "talk-on-x")?.href ??
-  socialsConfig.find((social) => social.id === "x")?.href ??
+  sponsorSupportLinks.find(
+    (link) => link.id === "talk-on-x" && link.enabled !== false,
+  )?.href ??
+  socialsConfig.find((social) => social.id === "x" && social.enabled !== false)
+    ?.href ??
   "https://x.com/AdiKodez";
 
 const MVP_EMAIL_URL =
-  socialsConfig.find((social) => social.id === "email")?.href ??
-  "mailto:adityakodez@gmail.com";
+  socialsConfig.find(
+    (social) => social.id === "email" && social.enabled !== false,
+  )?.href ?? "mailto:adityakodez@gmail.com";
 export function ProjectContent({
   project,
   weeklyDownloads,
@@ -179,7 +183,7 @@ export function ProjectContent({
           variants={itemVariants}
           className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed pt-3.5 text-xs text-muted-foreground"
         >
-          <span>Building a SaaS MVP?</span>
+          <span>{projectsSectionConfig.mvpInquiryPrompt}</span>
           <a
             href={MVP_X_DM_URL}
             target="_blank"
@@ -192,7 +196,7 @@ export function ProjectContent({
             }}
             className={quietLinkClass}
           >
-            Scope a build
+            {projectsSectionConfig.mvpInquiryActionLabel}
             <ArrowUpRight aria-hidden className="ml-0.5 inline size-3" />
             <span className="sr-only">, opens in a new tab</span>
           </a>
@@ -207,7 +211,7 @@ export function ProjectContent({
             }}
             className={quietLinkClass}
           >
-            Email
+            {projectsSectionConfig.mvpInquiryEmailLabel}
           </a>
         </m.footer>
       </article>
