@@ -22,6 +22,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".workbuddy-ai/**",
+    // Vendored third-party bundles and committed skill scripts.
+    "public/diwali/vendor/**",
+    "dithered-isometric-scenes/**",
     // Scratch artifacts from local registry install tests and debug dumps.
     ".tmp-registry-consumer-*/**",
     ".lint*.out",
