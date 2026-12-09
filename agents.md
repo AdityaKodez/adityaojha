@@ -27,8 +27,11 @@ reasonable default, note the assumption, and keep moving.
 ## 2. What this is
 
 A portfolio for Aditya Ojha (akoder.xyz) with a component showcase
-at `/components` that doubles as a public shadcn registry. No backend, no
-database, no auth, no payments. All content is typed configuration.
+at `/components` that doubles as a public shadcn registry. There is no runtime
+database or user auth; site content lives in typed configuration, while Next.js
+API route handlers power Dodo Payments sponsor checkout/webhook/claim flows
+(committing supporter records via the GitHub Contents API), Discord presence,
+Talvess visitor stats, and moderated component suggestions.
 
 - Production: https://akoder.xyz
 - Repository: github.com/AdityaKodez/adityaojha
@@ -48,8 +51,7 @@ database, no auth, no payments. All content is typed configuration.
 | Icons | Scribbles (`scribbles-icons` 1.0.1), fill weight (Search uses bold), for site controls via `components/shared/site-icons.tsx`; `lucide-react` remains in shared UI, published registry components, and demos. Custom sticker icons, illustrations, brand icons from `react-icons`, and local brand assets stay unchanged; do not use a global Scribbles provider |
 | Fonts | DM Sans (body), Geist Mono, and Instrument Serif; OG TTFs in `lib/fonts/` |
 | Theming | `next-themes`, class-based dark mode |
-| Dates | `date-fns` 4 with `date-fns-tz` |
-| Markdown | `react-markdown` on the client surface, `next-mdx-remote` with Shiki on the server surface |
+| Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
 | Tooling | ESLint 9 via `eslint-config-next`, shadcn CLI 4 |
 | Analytics | Vercel Analytics and Speed Insights, both wired into the root layout |
 
@@ -59,6 +61,7 @@ database, no auth, no payments. All content is typed configuration.
 | --- | --- |
 | `npm run dev` | Dev server on http://localhost:3000 |
 | `npm run lint` | ESLint across the repo |
+| `npm test` | Automated unit and smoke tests via `node:test` |
 | `npm run registry:build` | Runs `scripts/build-registry.mjs`, writes `public/r/*.json` |
 | `npm run build` | Runs `prebuild` (registry build) then the production build |
 | `npm run start` | Serves the production build |
@@ -79,6 +82,7 @@ There is no typecheck script; run `npx tsc --noEmit` directly.
 | `lib/` | `utils.ts` (the `cn` helper), `github/` (GitHub data and activity), `registry/` (registry health and source), `discord-status.ts`, `markdown/` (shared Markdown rendering and highlighting), `react-query.ts`, `fonts/` |
 | `public/` | Static assets; `public/r/` holds generated registry JSON |
 | `scripts/` | `build-registry.mjs` |
+| `tests/` | Automated unit and smoke tests (`node:test`) |
 | `plans/` | Private planning docs, gitignored |
 
 ## 6. Data layer: the database
@@ -530,7 +534,7 @@ Two surfaces render Markdown and they must stay in sync.
 
 | Surface | Renderer | File |
 | --- | --- | --- |
-| Component docs at `/components/[id]` | `MarkdownAsync` from `next-mdx-remote`, server-rendered | `app/components/[id]/page.tsx` |
+| Component docs at `/components/[id]` | `MarkdownAsync` from `react-markdown`, server-rendered | `app/components/[id]/page.tsx` |
 | Project case studies | `MarkdownAsync` from `react-markdown`, server-rendered | `app/project/[id]/page.tsx` |
 
 - Both pass the shared override map from `lib/markdown/markdown-components.tsx`.
