@@ -34,7 +34,7 @@ export function ComponentsCatalog({ components }: ComponentsCatalogProps) {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
 
   const tokens = useMemo(
-    () => query.trim().toLowerCase().split(/s+/).filter(Boolean),
+    () => query.trim().toLowerCase().split(/\s+/).filter(Boolean),
     [query],
   );
 

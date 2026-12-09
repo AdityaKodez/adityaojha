@@ -108,7 +108,7 @@ export default function ComponentsPage() {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(buildJsonLd(components)).replace(
               /</g,
-              "\u003c",
+              "\\u003c",
             ),
           }}
         />
