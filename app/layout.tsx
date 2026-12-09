@@ -201,9 +201,6 @@ export default function RootLayout({
       <body
         className={`${geistMono.variable} antialiased`}
       >
-        <a href="#main-content" className="skip-to-content">
-          Skip to content
-        </a>
         <noscript>
           <style>{`.no-js-visible { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }`}</style>
         </noscript>
