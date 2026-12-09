@@ -31,7 +31,7 @@ const SPAM_WORD_RE =
   /(casino|crypto\s*(pump|signal|invest)|viagra|escort|backlink|seo\s*services|buy\s*followers|telegram\s*channel|onlyfans|discount\s*code|whatsapp\s*group)/i;
 const URL_RE = /https?:\/\/\S+/gi;
 const CHAR_RUN_RE = /(.)\1{6,}/;
-const CONSECUTIVE_WORD_REPEAT_RE = /\b([a-z]{2,})(?:\s+\1){4,}\b/i;
+const CONSECUTIVE_WORD_REPEAT_RE = /\b([a-z]{2,})(?:\W+\1){4,}\b/i;
 
 const STOP_WORDS = new Set([
   "about",

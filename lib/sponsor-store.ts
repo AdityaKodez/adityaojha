@@ -30,59 +30,194 @@ export type DetectedImageType =
   | "image/webp"
   | "image/gif";
 
-/** Inspects file magic bytes to identify supported raster image formats. */
+function readUint32BE(bytes: Uint8Array, offset: number): number {
+  return (
+    ((bytes[offset] << 24) |
+      (bytes[offset + 1] << 16) |
+      (bytes[offset + 2] << 8) |
+      bytes[offset + 3]) >>>
+    0
+  );
+}
+
+function readUint32LE(bytes: Uint8Array, offset: number): number {
+  return (
+    (bytes[offset] |
+      (bytes[offset + 1] << 8) |
+      (bytes[offset + 2] << 16) |
+      (bytes[offset + 3] << 24)) >>>
+    0
+  );
+}
+
+function isValidPng(bytes: Uint8Array): boolean {
+  if (
+    bytes.length < 45 ||
+    bytes[0] !== 0x89 ||
+    bytes[1] !== 0x50 ||
+    bytes[2] !== 0x4e ||
+    bytes[3] !== 0x47 ||
+    bytes[4] !== 0x0d ||
+    bytes[5] !== 0x0a ||
+    bytes[6] !== 0x1a ||
+    bytes[7] !== 0x0a
+  ) {
+    return false;
+  }
+
+  // First chunk must be 13-byte IHDR with non-zero dimensions.
+  if (
+    readUint32BE(bytes, 8) !== 13 ||
+    bytes[12] !== 0x49 ||
+    bytes[13] !== 0x48 ||
+    bytes[14] !== 0x44 ||
+    bytes[15] !== 0x52
+  ) {
+    return false;
+  }
+  const width = readUint32BE(bytes, 16);
+  const height = readUint32BE(bytes, 20);
+  if (width === 0 || height === 0) return false;
+
+  let offset = 8;
+  let sawIdat = false;
+  while (offset + 12 <= bytes.length) {
+    const length = readUint32BE(bytes, offset);
+    const nextOffset = offset + 12 + length;
+    if (nextOffset > bytes.length) return false;
+
+    const t0 = bytes[offset + 4];
+    const t1 = bytes[offset + 5];
+    const t2 = bytes[offset + 6];
+    const t3 = bytes[offset + 7];
+
+    if (t0 === 0x49 && t1 === 0x44 && t2 === 0x41 && t3 === 0x54) {
+      sawIdat = true;
+    } else if (t0 === 0x49 && t1 === 0x45 && t2 === 0x4e && t3 === 0x44) {
+      return length === 0 && sawIdat;
+    }
+
+    offset = nextOffset;
+  }
+
+  return false;
+}
+
+function isValidJpeg(bytes: Uint8Array): boolean {
+  if (bytes.length < 16 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+    return false;
+  }
+
+  let offset = 2;
+  let hasSof = false;
+
+  while (offset + 1 < bytes.length) {
+    if (bytes[offset] !== 0xff) return false;
+    while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+    if (offset >= bytes.length) return false;
+
+    const marker = bytes[offset];
+    offset += 1;
+
+    if (marker === 0x00) return false;
+    if (marker === 0xd9) return false;
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
+
+    if (offset + 2 > bytes.length) return false;
+    const segmentLength = (bytes[offset] << 8) | bytes[offset + 1];
+    if (segmentLength < 2 || offset + segmentLength > bytes.length) return false;
+
+    const isSof =
+      marker >= 0xc0 &&
+      marker <= 0xcf &&
+      marker !== 0xc4 &&
+      marker !== 0xc8 &&
+      marker !== 0xcc;
+    if (isSof) {
+      if (segmentLength < 7) return false;
+      const height = (bytes[offset + 3] << 8) | bytes[offset + 4];
+      const width = (bytes[offset + 5] << 8) | bytes[offset + 6];
+      if (width === 0 || height === 0) return false;
+      hasSof = true;
+    }
+
+    offset += segmentLength;
+
+    if (marker === 0xda) {
+      if (!hasSof) return false;
+      // Entropy-coded scan follows; locate EOI (FF D9) skipping stuffed FF 00.
+      for (let i = offset; i + 1 < bytes.length; i += 1) {
+        if (bytes[i] === 0xff) {
+          if (bytes[i + 1] === 0x00) {
+            i += 1;
+            continue;
+          }
+          if (bytes[i + 1] === 0xd9) return true;
+        }
+      }
+      return false;
+    }
+  }
+
+  return false;
+}
+
+function isValidWebp(bytes: Uint8Array): boolean {
+  if (
+    bytes.length < 20 ||
+    bytes[0] !== 0x52 ||
+    bytes[1] !== 0x49 ||
+    bytes[2] !== 0x46 ||
+    bytes[3] !== 0x46 ||
+    bytes[8] !== 0x57 ||
+    bytes[9] !== 0x45 ||
+    bytes[10] !== 0x42 ||
+    bytes[11] !== 0x50
+  ) {
+    return false;
+  }
+
+  const riffSize = readUint32LE(bytes, 4);
+  if (riffSize < 12 || 8 + riffSize > bytes.length) return false;
+
+  // First chunk must be VP8 , VP8L, or VP8X and fit inside the RIFF payload.
+  const isVp8Prefix =
+    bytes[12] === 0x56 && bytes[13] === 0x50 && bytes[14] === 0x38;
+  const fourth = bytes[15];
+  if (!isVp8Prefix || (fourth !== 0x20 && fourth !== 0x4c && fourth !== 0x58)) {
+    return false;
+  }
+
+  const chunkSize = readUint32LE(bytes, 16);
+  return chunkSize > 0 && 20 + chunkSize <= 8 + riffSize;
+}
+
+function isValidGif(bytes: Uint8Array): boolean {
+  if (
+    bytes.length < 14 ||
+    bytes[0] !== 0x47 ||
+    bytes[1] !== 0x49 ||
+    bytes[2] !== 0x46 ||
+    bytes[3] !== 0x38 ||
+    (bytes[4] !== 0x37 && bytes[4] !== 0x39) ||
+    bytes[5] !== 0x61
+  ) {
+    return false;
+  }
+
+  const width = bytes[6] | (bytes[7] << 8);
+  const height = bytes[8] | (bytes[9] << 8);
+  return width > 0 && height > 0 && bytes[bytes.length - 1] === 0x3b;
+}
+
+/** Validates image magic bytes and container structure without native parsers. */
 export function detectImageContentType(
   bytes: Uint8Array,
 ): DetectedImageType | null {
-  if (
-    bytes.length >= 8 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47 &&
-    bytes[4] === 0x0d &&
-    bytes[5] === 0x0a &&
-    bytes[6] === 0x1a &&
-    bytes[7] === 0x0a
-  ) {
-    return "image/png";
-  }
-
-  if (
-    bytes.length >= 3 &&
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff
-  ) {
-    return "image/jpeg";
-  }
-
-  if (
-    bytes.length >= 12 &&
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46 &&
-    bytes[8] === 0x57 &&
-    bytes[9] === 0x45 &&
-    bytes[10] === 0x42 &&
-    bytes[11] === 0x50
-  ) {
-    return "image/webp";
-  }
-
-  if (
-    bytes.length >= 6 &&
-    bytes[0] === 0x47 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x38 &&
-    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
-    bytes[5] === 0x61
-  ) {
-    return "image/gif";
-  }
-
+  if (isValidPng(bytes)) return "image/png";
+  if (isValidJpeg(bytes)) return "image/jpeg";
+  if (isValidWebp(bytes)) return "image/webp";
+  if (isValidGif(bytes)) return "image/gif";
   return null;
 }
 
@@ -133,8 +268,14 @@ async function readRemoteFile(
       content?: string;
     };
 
+    // Never treat a 200 response lacking string content/sha as a 404/empty file,
+    // otherwise a malformed or oversized response could erase existing records.
+    if (typeof body.content !== "string" || typeof body.sha !== "string") {
+      return null;
+    }
+
     return {
-      contentBase64: typeof body.content === "string" ? body.content : null,
+      contentBase64: body.content,
       sha: body.sha,
     };
   } catch {
