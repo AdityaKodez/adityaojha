@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /**
  * A heat source on the map. Declared here rather than in `config/` so the

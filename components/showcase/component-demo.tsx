@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   "code-block": demoChunk(() =>
     import("@/app/components/[id]/demos/code-block-demo").then(
-      (m) => m.CodeBlockDemo,
+      (m) => m.CodeBlockDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
   "press-button": demoChunk(() =>
@@ -93,7 +93,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   ),
   carousel: demoChunk(() =>
     import("@/app/components/[id]/demos/carousel-demo").then(
-      (m) => m.CarouselDemo,
+      (m) => m.CarouselDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
   "infinite-slider": demoChunk(() =>
@@ -103,7 +103,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   ),
   "mode-toggler": demoChunk(() =>
     import("@/app/components/[id]/demos/mode-toggler-demo").then(
-      (m) => m.ModeTogglerDemo,
+      (m) => m.ModeTogglerDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
   "progressive-blur": demoChunk(() =>
@@ -124,7 +124,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   ),
   "section-rail": demoChunk(() =>
     import("@/app/components/[id]/demos/section-rail-demo").then(
-      (m) => m.SectionRailDemo,
+      (m) => m.SectionRailDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
   "progress-bars": demoChunk(() =>
@@ -139,7 +139,7 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   ),
   "command-palette": demoChunk(() =>
     import("@/app/components/[id]/demos/command-palette-demo").then(
-      (m) => m.CommandPaletteDemo,
+      (m) => m.CommandPaletteDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
   "workflow-status": demoChunk(() =>
