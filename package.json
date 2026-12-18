@@ -10,7 +10,8 @@
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
     "prebuild": "node scripts/build-registry.mjs",
     "projects:icons": "node --experimental-strip-types scripts/sync-project-icons.mjs",
-    "registry:build": "node scripts/build-registry.mjs"
+    "registry:build": "node scripts/build-registry.mjs",
+    "deploy": "opennextjs-cloudflare build && node scripts/prepare-worker.mjs && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
@@ -26,7 +27,7 @@
     "lucide-react": "^0.563.0",
     "matter-js": "^0.20.0",
     "motion": "^12.29.2",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "next-themes": "^0.4.6",
     "posthog-js": "^1.424.1",
     "radix-ui": "^1.4.3",
@@ -49,6 +50,7 @@
     "vaul": "^1.1.2"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.1",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/matter-js": "^0.20.2",
@@ -56,10 +58,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
+    "eslint-config-next": "16.5.3",
     "parse5": "7.3.0",
     "sharp": "0.35.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.176.0"
   }
 }

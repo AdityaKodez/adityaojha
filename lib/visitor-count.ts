@@ -7,7 +7,7 @@ import { visitorCountConfig } from "@/config/visitor-count";
 const TALVESS_STATS_KEY = process.env.TALVESS_STATS_KEY;
 const TALVESS_ORIGIN = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
 
-export async function getVisitorCount(): Promise<number> {
+export async function getVisitorCount(staticCount = false): Promise<number> {
   const { baseline, talvessBaseline } = visitorCountConfig;
   if (!TALVESS_STATS_KEY) return baseline;
 
@@ -19,7 +19,7 @@ export async function getVisitorCount(): Promise<number> {
     const response = await fetch(
       `${origin}/api/v1/stats/visitors?period=lifetime`,
       {
-        next: { revalidate: 900 },
+        next: { revalidate: staticCount ? false : 900 },
         headers: {
           Authorization: `Bearer ${TALVESS_STATS_KEY}`,
           Accept: "application/json",

@@ -326,7 +326,8 @@ export default async function ComponentDetailPage({
           related={relatedComponents}
         />
       </main>
-      <Footer />
+      {/* Source files are only available at build time on Workers. */}
+      <Footer staticCount />
     </>
   );
 }

@@ -7,11 +7,11 @@ const FooterScene = dynamic(() =>
   import("@/components/landing/footer-scene").then((mod) => mod.FooterScene),
 );
 
-export function Footer() {
+export function Footer({ staticCount = false }: { staticCount?: boolean }) {
   return (
     <FooterScene>
       <Suspense fallback={<VisitorCounterSkeleton />}>
-        <VisitorCounter />
+        <VisitorCounter staticCount={staticCount} />
       </Suspense>
     </FooterScene>
   );

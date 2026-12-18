@@ -3,8 +3,8 @@ import { VisitorCounterOdometer } from "@/components/landing/visitor-counter-odo
 
 /* Server-fetched so the count ships in the HTML behind a Suspense boundary
    instead of arriving late from a client-side request. */
-export async function VisitorCounter() {
-  const visitors = await getVisitorCount();
+export async function VisitorCounter({ staticCount = false }: { staticCount?: boolean }) {
+  const visitors = await getVisitorCount(staticCount);
   if (visitors === null) return null;
   return <VisitorCounterOdometer visitors={visitors} />;
 }

@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "akoder-portfolio",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "akoder.xyz/*", "zone_name": "akoder.xyz" },
+    { "pattern": "www.akoder.xyz/*", "zone_name": "akoder.xyz" }
+  ],
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "akoder-portfolio" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "dc28ae53a60844a882ccde47ab0b787e" }],
+  "images": { "binding": "IMAGES" }
+}

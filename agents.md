@@ -36,7 +36,7 @@ visitor stats directly.
 
 - Production: https://akoder.xyz
 - Repository: github.com/AdityaKodez/adityaojha
-- Deploy: Vercel, from the main branch
+- Deploy: Cloudflare Workers via OpenNext, with Vercel retained for rollback
 
 ## 3. Stack
 
@@ -54,7 +54,7 @@ visitor stats directly.
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
 | Tooling | ESLint 9 via `eslint-config-next`, shadcn CLI 4 |
-| Analytics | Vercel Analytics and Speed Insights, both wired into the root layout |
+| Analytics | Vercel Analytics only on Vercel, Talvess on both hosts |
 
 ## 4. Commands
 
@@ -65,6 +65,7 @@ visitor stats directly.
 | `npm test` | Automated unit and smoke tests via `node:test` |
 | `npm run registry:build` | Runs `scripts/build-registry.mjs`, writes `public/r/*.json` |
 | `npm run build` | Runs `prebuild` (registry build) then the production build |
+| `npm run deploy` | Build with OpenNext, strip local env files and deploy to Cloudflare Workers. Use Node 22.19+ and production GitHub and Talvess credentials for prerendering. Keep the six runtime secrets in Workers. |
 | `npm run start` | Serves the production build |
 
 There is no typecheck script; run `npx tsc --noEmit` directly.
@@ -565,7 +566,7 @@ setup.
    `docs` string.
 2. `scripts/build-registry.mjs` reads the catalog, inlines each file's source,
    and writes `public/r/registry.json` plus one `public/r/<name>.json` per
-   item. It runs on `prebuild`, so Vercel always ships fresh JSON.
+   item. It runs on `prebuild`, so both hosts ship fresh JSON.
 3. The install form shown to users is always the namespace form,
    `npx shadcn add @akoder/<name>`. `getAddCommands()` returns it per package
    manager, and the `docs` string of every item in `registry.json` carries it

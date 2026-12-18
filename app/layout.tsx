@@ -223,7 +223,7 @@ export default function RootLayout({
             </PostHogProvider>
           </TooltipProvider>
         </ThemeProvider>
-        <Analytics />
+        {process.env.VERCEL && <Analytics />}
         <Script
           strategy="lazyOnload"
           src="https://talvess.vercel.app/script.js"

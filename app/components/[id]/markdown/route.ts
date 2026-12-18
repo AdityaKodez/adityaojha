@@ -1,8 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { findComponent } from "@/config/components";
+import { findComponent, getEnabledComponents } from "@/config/components";
 import { formatComponentPageMarkdown } from "@/lib/markdown/component-page-markdown";
+
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return getEnabledComponents().map(({ id }) => ({ id }));
+}
 
 export async function GET(
   _request: Request,
