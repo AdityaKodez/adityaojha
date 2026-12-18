@@ -184,6 +184,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script
+          defer
+          src="https://collect.tracwell.app/script.js"
+          data-project-key="tw_live_3c128cfd52214512ac89ad7ad74003fa"
+          data-collection-mode="private"
+          data-respect-do-not-track="false"
+        />
         <link rel="me" href={portfolioProfileUrl} />
         <link
           rel="alternate"

@@ -8,6 +8,7 @@ import type {
 } from "@/config/types";
 
 const DAY_MS = 86_400_000;
+const projectId = "eb45380c-1776-4446-8518-ac56faa9b2d3";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -36,8 +37,102 @@ function readSummary(value: unknown): InsightSummary | null {
   };
 }
 
+async function tracwellReport(key: string, from: string, to: string) {
+  const response = await fetch("https://tracwell.app/mcp", {
+    method: "POST",
+    redirect: "error",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json, text/event-stream",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "analytics_overview", arguments: { projectId, from, to } },
+    }),
+    cache: "force-cache",
+    next: { revalidate: 900 },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) {
+    console.error("Tracwell request failed:", response.status);
+    return null;
+  }
+
+  const body = await response.text();
+  const json = response.headers.get("content-type")?.includes("text/event-stream")
+    ? body
+        .split(/\r?\n/)
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice(5))
+        .join("\n")
+    : body;
+  const message = JSON.parse(json);
+  const report = message?.result?.structuredContent;
+  if (
+    message?.error ||
+    message?.result?.isError ||
+    report?.projectId !== projectId ||
+    report.range?.from !== from ||
+    report.range?.to !== to ||
+    report.range?.timezone !== "UTC" ||
+    !Array.isArray(report.trend)
+  ) {
+    console.error("Tracwell returned an invalid overview");
+    return null;
+  }
+
+  const summary = (period: "value" | "previous") => {
+    const metrics = report.metrics;
+    const duration = metrics?.averageSessionDuration?.[period];
+    return {
+      visitors: metrics?.visitors?.[period],
+      sessions: metrics?.sessions?.[period],
+      pageviews: metrics?.views?.[period],
+      averageEngagedSeconds:
+        typeof duration === "number" && duration >= 0
+          ? Math.round(duration)
+          : duration,
+    };
+  };
+  return {
+    summary: summary("value"),
+    previous: { summary: summary("previous") },
+    series: report.trend.map((point: unknown) =>
+      isRecord(point)
+        ? { date: point.date, visitors: point.visitors, pageviews: point.views }
+        : null,
+    ),
+  };
+}
+
+async function talvessReport(key: string, from: string, to: string) {
+  const origin = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
+  const url = new URL("/api/v1/stats/traffic", origin);
+  url.search = new URLSearchParams({
+    startDate: from,
+    endDate: to,
+    interval: "daily",
+    section: "summary",
+  }).toString();
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+    cache: "force-cache",
+    next: { revalidate: 900 },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) {
+    console.error("Insights request failed:", response.status);
+    return null;
+  }
+  const payload: unknown = await response.json();
+  return isRecord(payload) ? payload.data : null;
+}
+
 export async function getInsights(): Promise<InsightReport | null> {
-  const key = process.env.TALVESS_STATS_KEY;
+  const key = process.env.TRACWELL_API_KEY || process.env.TALVESS_STATS_KEY;
   if (!key) return null;
 
   const today = new Date().toISOString().slice(0, 10);
@@ -49,29 +144,11 @@ export async function getInsights(): Promise<InsightReport | null> {
   );
 
   try {
-    const origin = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
-    const url = new URL("/api/v1/stats/traffic", origin);
-    url.search = new URLSearchParams({
-      startDate: dates[0],
-      endDate: today,
-      interval: "daily",
-      section: "summary",
-    }).toString();
-
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-      cache: "force-cache",
-      next: { revalidate: 900 },
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) {
-      console.error("Insights request failed:", response.status);
-      return null;
-    }
-
-    const payload: unknown = await response.json();
-    const data = isRecord(payload) ? payload.data : null;
+    const fetchReport = process.env.TRACWELL_API_KEY
+      ? tracwellReport
+      : talvessReport;
+    const data = await fetchReport(key, dates[0], today);
+    if (!data) return null;
     const series = isRecord(data) ? data.series : null;
     const summary = isRecord(data) ? readSummary(data.summary) : null;
     const previous =
@@ -117,9 +194,7 @@ export async function getInsights(): Promise<InsightReport | null> {
     console.error(
       "Insights request failed:",
       error instanceof Error ? error.name : "Unknown error",
-      cause
-        ? `(${cause}) at ${process.env.TALVESS_ORIGIN ?? "https://talvess.app"}`
-        : "",
+      cause ?? "",
     );
     return null;
   }

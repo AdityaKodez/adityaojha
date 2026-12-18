@@ -31,7 +31,7 @@ at `/components` that doubles as a public shadcn registry. There is no runtime
 database or user auth; site content lives in typed configuration, while Next.js
 API route handlers power Dodo Payments sponsor checkout/webhook/claim flows
 (committing supporter records via the GitHub Contents API), Discord presence,
-and moderated component suggestions, and server components fetch Talvess
+and moderated component suggestions, and server components fetch Tracwell and Talvess
 visitor stats directly.
 
 - Production: https://akoder.xyz
@@ -54,7 +54,7 @@ visitor stats directly.
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
 | Tooling | ESLint 9 via `eslint-config-next`, shadcn CLI 4 |
-| Analytics | Vercel Analytics only on Vercel, Talvess on both hosts |
+| Analytics | Tracwell in private mode on akoder.xyz, Talvess for the footer, Vercel Analytics only on Vercel |
 
 ## 4. Commands
 
@@ -233,7 +233,9 @@ Use the `success` token for increases and `destructive` for decreases. The
 section has no attribution or date range row.
 Hover, touch, and keyboard selection reveal a local line highlight, point,
 vertical guide, date pill, and both daily counts. `lib/insights.ts` fetches
-Talvess server-side with `TALVESS_STATS_KEY`, caches reports for 15 minutes,
+Tracwell's MCP overview server-side with `TRACWELL_API_KEY` (read analytics only).
+Avg. time uses average session duration. Without that key, Insights continues
+using Talvess with `TALVESS_STATS_KEY`. It caches reports for 15 minutes
 and validates visitor and view counts for all 7 daily points plus the current
 and previous summaries.
 Missing credentials or failed reports show
@@ -728,6 +730,7 @@ Rules:
 | `GITHUB_TOKEN` | `lib/github/github.ts`, `app/page.tsx` | The GitHub section is skipped entirely, by design, not a bug |
 | `DISCORD_USER_ID` | `app/api/discord-status/route.ts` | Falls back to a hardcoded user id |
 | `TALVESS_STATS_KEY` | `lib/visitor-count.ts` | The footer shows the saved historical total without live growth |
+| `TRACWELL_API_KEY` | `lib/insights.ts` | Uses Talvess for Insights until configured at build time and in Workers |
 | `TALVESS_ORIGIN` | `lib/visitor-count.ts` | Defaults to `https://talvess.app` |
 | `DODO_PAYMENTS_API_KEY` | `app/api/sponsor-checkout/route.ts`, `app/api/sponsor-claim/route.ts` | The claim-a-seat CTA degrades and the claim route refuses to verify payments |
 | `DODO_WEBHOOK_KEY` | `app/api/dodo-webhook/route.ts` | The webhook rejects everything with a 500, so Dodo retries |
