@@ -162,7 +162,7 @@ export const siteConfig: PortfolioConfig = {
     bookmarks: true,
     bookshelf: true,
     certifications: true,
-    insights: true,
+    insights: false,
     sponsors: true,
     experience: false,
     services: false,
