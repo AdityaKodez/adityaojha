@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
 
 import robots from "@/app/robots";
@@ -7,6 +9,24 @@ import { getEnabledComponents } from "@/config/components";
 import { projectsConfig } from "@/config/projects";
 import { siteUrl } from "@/config/registry";
 import { buildLlmsFullTxt, buildLlmsTxt, llmsRoutes } from "@/lib/llms";
+
+const ROOT = process.cwd();
+const SOURCE_DIRS = ["app", "components"];
+const CRAWLABLE_API_HREF =
+  /href\s*=\s*(?:\{\s*)?(?:["'`]\/api\/|CHECKOUT_HREF|SPONSOR_CHECKOUT_PATH)/g;
+
+function collectSourceFiles(dir: string, files: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const fullPath = path.join(dir, entry);
+    const stats = statSync(fullPath);
+    if (stats.isDirectory()) {
+      collectSourceFiles(fullPath, files);
+      continue;
+    }
+    if (/\.(tsx|ts|jsx|js)$/.test(entry)) files.push(fullPath);
+  }
+  return files;
+}
 
 describe("SEO routes and llms.txt generators", () => {
   it("sitemap() returns non-empty, unique, valid HTTPS URLs covering core routes, components, and projects", () => {
@@ -26,6 +46,16 @@ describe("SEO routes and llms.txt generators", () => {
     assert.ok(urls.includes(`${siteUrl}/components`));
     assert.ok(urls.includes(`${siteUrl}/testimonials`));
     assert.ok(urls.includes(`${siteUrl}/sponsor`));
+    assert.equal(
+      urls.some((url) => url.includes("/api/")),
+      false,
+      "sitemap must not list /api/ routes",
+    );
+    assert.equal(
+      urls.includes(`${siteUrl}/sponsor/claim`),
+      false,
+      "sitemap must not list the noindex claim page",
+    );
 
     for (const component of getEnabledComponents()) {
       assert.ok(
@@ -57,6 +87,24 @@ describe("SEO routes and llms.txt generators", () => {
         ? [wildcardRule.disallow]
         : [];
     assert.ok(disallowed.includes("/api/"));
+  });
+
+  it("does not expose crawlable anchors to robots-disallowed /api/ routes", () => {
+    const offenders: string[] = [];
+    for (const dir of SOURCE_DIRS) {
+      for (const file of collectSourceFiles(path.join(ROOT, dir))) {
+        const source = readFileSync(file, "utf8");
+        if (CRAWLABLE_API_HREF.test(source)) {
+          offenders.push(path.relative(ROOT, file));
+        }
+        CRAWLABLE_API_HREF.lastIndex = 0;
+      }
+    }
+    assert.deepEqual(
+      offenders,
+      [],
+      `crawlable /api/ anchors found in: ${offenders.join(", ")}`,
+    );
   });
 
   it("buildLlmsTxt() and buildLlmsFullTxt() emit non-empty markdown with expected routes and no em dashes", async () => {

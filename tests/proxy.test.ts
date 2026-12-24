@@ -49,4 +49,25 @@ describe("proxy rate limiting", () => {
     // Non-API paths bypass the rate limiter even for an exhausted IP.
     assert.equal(proxy(makeRequest("/components", exhaustedIp)).status, 200);
   });
+
+  it("sets X-Robots-Tag: noindex, nofollow on /api/* responses", () => {
+    const allowed = proxy(makeRequest("/api/discord-status", "198.51.100.40"));
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers.get("X-Robots-Tag"), "noindex, nofollow");
+
+    const webhook = proxy(makeRequest("/api/dodo-webhook", "198.51.100.41"));
+    assert.equal(webhook.status, 200);
+    assert.equal(webhook.headers.get("X-Robots-Tag"), "noindex, nofollow");
+
+    const limitedIp = "198.51.100.42";
+    for (let i = 0; i < 30; i += 1) {
+      proxy(makeRequest("/api/component-suggestion", limitedIp));
+    }
+    const blocked = proxy(makeRequest("/api/component-suggestion", limitedIp));
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get("X-Robots-Tag"), "noindex, nofollow");
+
+    const page = proxy(makeRequest("/components", "198.51.100.43"));
+    assert.equal(page.headers.get("X-Robots-Tag"), null);
+  });
 });

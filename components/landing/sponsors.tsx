@@ -25,6 +25,7 @@ import {
 import { FaXTwitter } from "react-icons/fa6";
 import { SiBuymeacoffee } from "react-icons/si";
 import { Signature } from "./signature";
+import { SponsorCheckoutForm } from "./sponsor-checkout-form";
 
 const Avvvatars = dynamic(() => import("avvvatars-react"), { ssr: false });
 
@@ -105,6 +106,7 @@ type TileFrameProps = {
   label: string;
   note?: string;
   href?: string;
+  checkout?: boolean;
   external?: boolean;
   visualClassName: string;
   tooltip: TooltipHandlers;
@@ -117,6 +119,7 @@ function TileFrame({
   label,
   note,
   href,
+  checkout,
   external,
   visualClassName,
   tooltip,
@@ -170,7 +173,17 @@ function TileFrame({
 
   return (
     <li className="shrink-0">
-      {href ? (
+      {checkout ? (
+        <SponsorCheckoutForm
+          aria-label={label}
+          aria-describedby={describedBy}
+          className={hitTileClass}
+          onClick={onClick}
+          {...sharedEvents}
+        >
+          {inner}
+        </SponsorCheckoutForm>
+      ) : href ? (
         <a
           href={href}
           target={external ? "_blank" : undefined}
@@ -264,7 +277,7 @@ function SponsorList({
         id="sponsor-checkout"
         label={supportLabel}
         note={`${SEAT_PRICE_LABEL} · ${supportNote}`}
-        href="/api/sponsor-checkout"
+        checkout
         visualClassName={cn(
           visualBadgeClass,
           "bg-background text-muted-foreground ring-1 ring-inset ring-border transition-colors group-hover:bg-secondary group-hover:text-secondary-foreground group-focus-visible:bg-secondary group-focus-visible:text-secondary-foreground",
