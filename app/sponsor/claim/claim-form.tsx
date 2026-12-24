@@ -4,6 +4,7 @@ import { siteUrl } from "@/config/site-client";
 import { socialsConfig } from "@/config/socials";
 import { sponsorTiers } from "@/config/sponsors";
 import { trackEvent } from "@/lib/analytics";
+import { SPONSOR_CHECKOUT_PATH } from "@/lib/sponsor-checkout";
 import { revealOnMount } from "@/lib/motion";
 import {
   ArrowRight,
@@ -40,7 +41,7 @@ const X_HANDLE = socialsConfig.find((social) => social.id === "x");
 const X_URL = X_HANDLE?.href ?? "https://x.com/AdiKodez";
 const MAX_LOGO_BYTES = 512 * 1024;
 const ACCEPTED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
-const CHECKOUT_HREF = "/api/sponsor-checkout";
+const CHECKOUT_HREF = SPONSOR_CHECKOUT_PATH;
 const SEAT_PRICE =
   sponsorTiers.find((tier) => tier.enabled !== false)?.price ??
   sponsorTiers[0]?.price ??
@@ -667,20 +668,21 @@ export function ClaimForm() {
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         {`If you already paid, wait a minute and try again. If you have not, take a $${SEAT_PRICE} seat and you will return here.`}
                       </p>
-                      <a
-                        href={CHECKOUT_HREF}
+                      <button
+                        type="button"
                         aria-busy={checkingOut}
+                        disabled={checkingOut}
                         className={`${primaryClass} mt-3 ${
                           checkingOut ? "cursor-wait opacity-60" : ""
                         }`}
-                        onClick={(event) => {
-                          event.preventDefault();
+                        onClick={() => {
                           if (checkingOut) return;
                           setCheckingOut(true);
                           saveDraft({ paymentId });
                           // Full-page navigation: the route 302s to Dodo's
                           // hosted checkout, which a client router would try
-                          // to render instead of following.
+                          // to render instead of following. A nested form
+                          // cannot live inside the claim form.
                           window.location.assign(
                             new URL(CHECKOUT_HREF, window.location.origin),
                           );
@@ -697,7 +699,7 @@ export function ClaimForm() {
                             <ArrowUpRight aria-hidden className="size-4" />
                           </>
                         )}
-                      </a>
+                      </button>
                     </div>
                   )}
                 </div>

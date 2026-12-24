@@ -1,5 +1,6 @@
 /* Creates a Dodo checkout session for the $5 orbit seat and redirects the
-   visitor to the hosted checkout. Used as a plain link target so the client
+   visitor to the hosted checkout. The UI starts this with a button and a
+   full-page navigation, not a crawlable anchor or GET form, so the client
    never touches the Dodo SDK and no checkout script enters the bundle. */
 
 import { orbitSeatProductId } from "@/config/sponsors";

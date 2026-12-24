@@ -1,15 +1,16 @@
 "use client";
 
+import { SponsorCheckoutButton } from "@/components/landing/sponsor-checkout-form";
 import { ArrowRight } from "@/components/shared/site-icons";
 import { trackEvent } from "@/lib/analytics";
 import Link from "next/link";
 
 /**
- * Plain anchors to the checkout route on purpose: it 302s to Dodo's hosted
- * checkout, which a client-side router would try to render instead of
- * following.
+ * Checkout uses a button, not a crawlable anchor, Next.js Link, or GET form:
+ * the route 302s to Dodo's hosted checkout, which a client-side router would
+ * try to render instead of following. robots.txt also disallows /api/, and
+ * CSP form-action would block a form redirect to Dodo.
  */
-const CHECKOUT_HREF = "/api/sponsor-checkout";
 const CLAIM_HREF = "/sponsor/claim";
 
 const pillClass =
@@ -28,14 +29,13 @@ function trackCta(cta: "checkout" | "claim") {
 export function SponsorCta({ seatPrice }: { seatPrice: number }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <a
-        href={CHECKOUT_HREF}
+      <SponsorCheckoutButton
         className={primaryClass}
         onClick={() => trackCta("checkout")}
       >
         Take a seat, ${seatPrice}
         <ArrowRight aria-hidden className="size-4" />
-      </a>
+      </SponsorCheckoutButton>
       <Link
         href={CLAIM_HREF}
         className={secondaryClass}

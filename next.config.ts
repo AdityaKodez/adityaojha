@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { API_ROBOTS_TAG } from "./lib/api-robots";
 
 // <!-- next-upgrade: security; path="." -->
 const isDev = process.env.NODE_ENV === "development";
@@ -69,6 +70,15 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: API_ROBOTS_TAG,
+          },
+        ],
       },
       {
         source: "/icons/:path*",

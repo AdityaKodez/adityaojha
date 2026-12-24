@@ -1,3 +1,4 @@
+import { API_ROBOTS_TAG } from "@/lib/api-robots";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Lightweight, best-effort token-bucket rate limiting for API routes.
@@ -48,17 +49,23 @@ function allowRequest(ip: string): boolean {
 // arrive in retry bursts, so they bypass the per-IP API rate limiter.
 const RATE_LIMIT_EXEMPT_PATHS = new Set(["/api/dodo-webhook"]);
 
+function withApiRobotsTag(response: NextResponse) {
+  response.headers.set("X-Robots-Tag", API_ROBOTS_TAG);
+  return response;
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const normalizedPath =
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname;
-  if (
-    !normalizedPath.startsWith("/api/") ||
-    RATE_LIMIT_EXEMPT_PATHS.has(normalizedPath)
-  ) {
+  if (!normalizedPath.startsWith("/api/")) {
     return NextResponse.next();
+  }
+
+  if (RATE_LIMIT_EXEMPT_PATHS.has(normalizedPath)) {
+    return withApiRobotsTag(NextResponse.next());
   }
 
   const ip =
@@ -67,13 +74,15 @@ export function proxy(request: NextRequest) {
     "unknown";
 
   if (!allowRequest(ip)) {
-    return NextResponse.json(
-      { error: "Too many requests. Please slow down." },
-      { status: 429, headers: { "Retry-After": "60" } },
+    return withApiRobotsTag(
+      NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": "60" } },
+      ),
     );
   }
 
-  return NextResponse.next();
+  return withApiRobotsTag(NextResponse.next());
 }
 
 export const config = {

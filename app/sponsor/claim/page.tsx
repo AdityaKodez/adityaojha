@@ -7,6 +7,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ClaimForm } from "./claim-form";
 
+const PAGE_URL = `${siteConfig.meta.url}/sponsor/claim`;
+
 export const metadata: Metadata = {
   title: "Claim Your Seat",
   description:
@@ -25,10 +27,11 @@ export const metadata: Metadata = {
     description:
       "You paid for a supporter spot. Add your display name, link, and logo.",
   },
-  robots: { index: false },
+  alternates: {
+    canonical: PAGE_URL,
+  },
+  robots: { index: false, follow: true },
 };
-
-const PAGE_URL = `${siteConfig.meta.url}/sponsor/claim`;
 
 /** Keep in sync with COLUMN in claim-form.tsx. */
 const COLUMN = "mx-auto w-full max-w-[30.5rem]";

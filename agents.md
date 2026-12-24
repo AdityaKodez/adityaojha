@@ -74,7 +74,7 @@ There is no typecheck script; run `npx tsc --noEmit` directly.
 
 | Path | Contents |
 | --- | --- |
-| `app/` | Routes: `page.tsx` (home), `components/` and `components/[id]/` (showcase; the detail route adds `preview-box.tsx` and `playground.tsx`), `project/[id]/` (case studies), `testimonials/` (all quotes, 2 col grid), `api/` (discord-status, sponsor-checkout, sponsor-claim, dodo-webhook, component-suggestion); plus `layout.tsx`, `error.tsx`, `globals.css`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx`, `not-found.tsx`. `bookmarks/` and `certifications/` are home sections only, not routes. |
+| `app/` | Routes: `page.tsx` (home), `components/` and `components/[id]/` (showcase; the detail route adds `preview-box.tsx` and `playground.tsx`), `project/[id]/` (case studies), `testimonials/` (all quotes, 2 col grid), `api/` (discord-status, sponsor-checkout, sponsor-claim, dodo-webhook, component-suggestion); plus `layout.tsx`, `error.tsx`, `globals.css`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx`, `not-found.tsx`. `bookmarks/` and `certifications/` are home sections only, not routes. `robots.ts` disallows `/api/`. Keep API routes out of crawlable anchors and the sitemap. |
 | `components/` | Subdivided into `landing/` (one file per home section, hero, about, skills, etc.), `showcase/` (catalog, preview, props panel), `shared/` (header, footer, theme provider, logo), `ui/`, `motion-primitives/`, `skeletons/` |
 | `components/ui/` | Vendored shadcn and Radix primitives; source of most registry items |
 | `components/motion-primitives/` | Motion-heavy building blocks |
@@ -181,8 +181,13 @@ The home page is a loop, not a hand-written layout.
   Supporter names appear in tooltips on hover and keyboard focus. Logo hover
   motion uses the banner's 0.35s spring with 0.3 bounce and respects reduced
   motion. The invitation's hover uses secondary colors, never primary.
-  The invitation links directly to `/api/sponsor-checkout` with a plain anchor
-  so visitors continue to Dodo's hosted checkout.
+  The invitation starts checkout with a button that navigates to
+  `/api/sponsor-checkout` so visitors continue to Dodo's hosted checkout.
+  Do not use a crawlable `<a href="/api/...">` or a GET form: `robots.txt`
+  disallows `/api/`, Google Search Console reports those URLs as indexed
+  though blocked, and CSP `form-action 'self'` blocks the cross-origin
+  checkout redirect after a form submit. `/api/*` responses also send
+  `X-Robots-Tag: noindex, nofollow`.
   A second row under the supporters holds the support links from
   `sponsorSupportLinks` in `config/sponsors.ts`: Buy me a coffee and Talk on X.
   Each tile has a small corner badge and shows its label in a tooltip on hover
