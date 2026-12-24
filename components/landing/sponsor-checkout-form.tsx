@@ -2,40 +2,45 @@
 
 import { SPONSOR_CHECKOUT_PATH } from "@/lib/sponsor-checkout";
 import { cn } from "@/lib/utils";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 
 export { SPONSOR_CHECKOUT_PATH };
 
-type SponsorCheckoutFormProps = {
+type SponsorCheckoutButtonProps = {
   children: ReactNode;
   className?: string;
-  formClassName?: string;
 } & Omit<ComponentProps<"button">, "type" | "children" | "className">;
 
+export function startSponsorCheckout() {
+  window.location.assign(SPONSOR_CHECKOUT_PATH);
+}
+
 /**
- * Checkout trigger that never emits a crawlable API anchor.
- * A GET form keeps the 302 flow working without JavaScript, and Google
- * does not treat form actions as followable links.
+ * Checkout trigger that never emits a crawlable API anchor or a GET form.
+ * Full-page navigation is required so the route can 302 to Dodo. A form
+ * would also be blocked by CSP `form-action 'self'` on that cross-origin
+ * redirect in Chromium and WebKit.
  */
-export function SponsorCheckoutForm({
+export function SponsorCheckoutButton({
   children,
   className,
-  formClassName,
+  onClick,
   ...buttonProps
-}: SponsorCheckoutFormProps) {
+}: SponsorCheckoutButtonProps) {
+  function handleClick(event: MouseEvent<HTMLButtonElement>) {
+    onClick?.(event);
+    if (event.defaultPrevented) return;
+    startSponsorCheckout();
+  }
+
   return (
-    <form
-      action={SPONSOR_CHECKOUT_PATH}
-      method="get"
-      className={formClassName ?? "contents"}
+    <button
+      type="button"
+      className={cn("cursor-pointer border-0 bg-transparent p-0", className)}
+      {...buttonProps}
+      onClick={handleClick}
     >
-      <button
-        type="submit"
-        className={cn("cursor-pointer border-0 bg-transparent p-0", className)}
-        {...buttonProps}
-      >
-        {children}
-      </button>
-    </form>
+      {children}
+    </button>
   );
 }

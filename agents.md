@@ -181,11 +181,13 @@ The home page is a loop, not a hand-written layout.
   Supporter names appear in tooltips on hover and keyboard focus. Logo hover
   motion uses the banner's 0.35s spring with 0.3 bounce and respects reduced
   motion. The invitation's hover uses secondary colors, never primary.
-  The invitation starts checkout with a GET form to `/api/sponsor-checkout`
-  so visitors continue to Dodo's hosted checkout. Do not use a crawlable
-  `<a href="/api/...">`: `robots.txt` disallows `/api/`, and Google Search
-  Console reports those URLs as indexed though blocked. `/api/*` responses
-  also send `X-Robots-Tag: noindex, nofollow`.
+  The invitation starts checkout with a button that navigates to
+  `/api/sponsor-checkout` so visitors continue to Dodo's hosted checkout.
+  Do not use a crawlable `<a href="/api/...">` or a GET form: `robots.txt`
+  disallows `/api/`, Google Search Console reports those URLs as indexed
+  though blocked, and CSP `form-action 'self'` blocks the cross-origin
+  checkout redirect after a form submit. `/api/*` responses also send
+  `X-Robots-Tag: noindex, nofollow`.
   A second row under the supporters holds the support links from
   `sponsorSupportLinks` in `config/sponsors.ts`: Buy me a coffee and Talk on X.
   Each tile has a small corner badge and shows its label in a tooltip on hover

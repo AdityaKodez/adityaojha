@@ -25,7 +25,7 @@ import {
 import { FaXTwitter } from "react-icons/fa6";
 import { SiBuymeacoffee } from "react-icons/si";
 import { Signature } from "./signature";
-import { SponsorCheckoutForm } from "./sponsor-checkout-form";
+import { SponsorCheckoutButton } from "./sponsor-checkout-form";
 
 const Avvvatars = dynamic(() => import("avvvatars-react"), { ssr: false });
 
@@ -174,7 +174,7 @@ function TileFrame({
   return (
     <li className="shrink-0">
       {checkout ? (
-        <SponsorCheckoutForm
+        <SponsorCheckoutButton
           aria-label={label}
           aria-describedby={describedBy}
           className={hitTileClass}
@@ -182,7 +182,7 @@ function TileFrame({
           {...sharedEvents}
         >
           {inner}
-        </SponsorCheckoutForm>
+        </SponsorCheckoutButton>
       ) : href ? (
         <a
           href={href}
