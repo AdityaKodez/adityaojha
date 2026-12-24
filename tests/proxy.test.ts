@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { NextRequest } from "next/server";
 
+import { API_ROBOTS_TAG } from "@/lib/api-robots";
 import { proxy } from "@/proxy";
 
 function makeRequest(pathname: string, ip: string): NextRequest {
@@ -53,11 +54,11 @@ describe("proxy rate limiting", () => {
   it("sets X-Robots-Tag: noindex, nofollow on /api/* responses", () => {
     const allowed = proxy(makeRequest("/api/discord-status", "198.51.100.40"));
     assert.equal(allowed.status, 200);
-    assert.equal(allowed.headers.get("X-Robots-Tag"), "noindex, nofollow");
+    assert.equal(allowed.headers.get("X-Robots-Tag"), API_ROBOTS_TAG);
 
     const webhook = proxy(makeRequest("/api/dodo-webhook", "198.51.100.41"));
     assert.equal(webhook.status, 200);
-    assert.equal(webhook.headers.get("X-Robots-Tag"), "noindex, nofollow");
+    assert.equal(webhook.headers.get("X-Robots-Tag"), API_ROBOTS_TAG);
 
     const limitedIp = "198.51.100.42";
     for (let i = 0; i < 30; i += 1) {
@@ -65,7 +66,7 @@ describe("proxy rate limiting", () => {
     }
     const blocked = proxy(makeRequest("/api/component-suggestion", limitedIp));
     assert.equal(blocked.status, 429);
-    assert.equal(blocked.headers.get("X-Robots-Tag"), "noindex, nofollow");
+    assert.equal(blocked.headers.get("X-Robots-Tag"), API_ROBOTS_TAG);
 
     const page = proxy(makeRequest("/components", "198.51.100.43"));
     assert.equal(page.headers.get("X-Robots-Tag"), null);

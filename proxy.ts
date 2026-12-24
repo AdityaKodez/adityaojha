@@ -1,3 +1,4 @@
+import { API_ROBOTS_TAG } from "@/lib/api-robots";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Lightweight, best-effort token-bucket rate limiting for API routes.
@@ -48,10 +49,8 @@ function allowRequest(ip: string): boolean {
 // arrive in retry bursts, so they bypass the per-IP API rate limiter.
 const RATE_LIMIT_EXEMPT_PATHS = new Set(["/api/dodo-webhook"]);
 
-const API_ROBOTS_HEADER = "noindex, nofollow";
-
 function withApiRobotsTag(response: NextResponse) {
-  response.headers.set("X-Robots-Tag", API_ROBOTS_HEADER);
+  response.headers.set("X-Robots-Tag", API_ROBOTS_TAG);
   return response;
 }
 
