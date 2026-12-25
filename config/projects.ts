@@ -21,7 +21,7 @@ export const projectsConfig: Project[] = [
     image: "/winkfold.png",
     imageAlt: "Winkfold homepage",
     imageTone: "light",
-    liveUrl: "https://winkfold.akoder.xyz",
+    liveUrl: "https://winkfold.dev",
     githubUrl: "https://github.com/AdityaKodez/winkfold",
     npmPackage: "@winkfold/avatars",
     tags: ["React", "SVG", "Animation", "Web Components"],
