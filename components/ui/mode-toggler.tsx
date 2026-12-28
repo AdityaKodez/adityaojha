@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 
-interface ModeTogglerProps {
+export interface ModeTogglerProps {
   /** Extra classes applied to the button wrapper. */
   className?: string;
   /** Play an audio clip when the theme switches. Pass a public URL. */
@@ -27,9 +27,7 @@ export function ModeToggler({
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (audioSrc) {
-      audioRef.current = new Audio(audioSrc);
-    }
+    audioRef.current = audioSrc ? new Audio(audioSrc) : null;
   }, [audioSrc]);
 
   const toggle = useCallback(() => {

@@ -5,15 +5,14 @@ import {
   defaultModelProviders,
   ModelPicker,
   type ModelPickerProps,
-} from "../../../../components/ui/model-picker";
+} from "@/components/ui/model-picker";
 
 /**
- * The panel drives the selected model, the popover side and align, and the
- * close-on-select behavior; the provider list and the selection state stay
- * owned by the demo.
+ * The panel drives the trigger size, popover side and alignment, and the
+ * close-on-select behavior; the provider list and selected model stay owned
+ * by the demo.
  */
 export function ModelPickerDemo({
-  defaultValue = "grok-4.6",
   side = "bottom",
   align = "center",
   closeOnSelect = false,
@@ -27,7 +26,6 @@ export function ModelPickerDemo({
         providers={defaultModelProviders}
         value={modelId}
         onValueChange={(id) => setModelId(id)}
-        defaultValue={defaultValue}
         side={side}
         align={align}
         closeOnSelect={closeOnSelect}

@@ -4,7 +4,7 @@ import { Command as CommandPrimitive } from "cmdk";
 import { ArrowLeft, ArrowUp, ChevronRight, CornerDownLeft, Search, X, ArrowDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { Kbd } from "./kbd";
+import { Kbd } from "@/components/ui/kbd";
 import React, {
   useCallback,
   useEffect,

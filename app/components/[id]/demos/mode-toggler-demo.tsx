@@ -1,13 +1,24 @@
-﻿"use client";
+"use client";
 
-import { ModeToggler } from "@/components/ui/mode-toggler";
+import {
+  ModeToggler,
+  type ModeTogglerProps,
+} from "@/components/ui/mode-toggler";
 
-export function ModeTogglerDemo() {
+export function ModeTogglerDemo({
+  audioSrc,
+  audioDelay = 200,
+  className,
+}: Partial<ModeTogglerProps> = {}) {
   return (
     <div className="flex flex-col items-center justify-center gap-6">
-      <ModeToggler />
-      <span className="text-xs text-muted-foreground font-mono">
-        click to toggle
+      <ModeToggler
+        audioSrc={audioSrc}
+        audioDelay={audioDelay}
+        className={className}
+      />
+      <span className="font-mono text-xs text-muted-foreground">
+        {audioSrc ? "Click to toggle with sound" : "Click to toggle"}
       </span>
     </div>
   );
