@@ -4,8 +4,8 @@
   --not-found-drawing-paper: var(--not-found-paper);
   --not-found-ink: var(--foreground);
   --not-found-line: var(--foreground);
-  --not-found-scarf: color-mix(in oklch, var(--success) 52%, var(--foreground));
-  --not-found-route: var(--success);
+  --not-found-scarf: color-mix(in oklch, var(--muted-foreground) 62%, var(--foreground));
+  --not-found-route: var(--muted-foreground);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -18,8 +18,8 @@
   --not-found-drawing-paper: color-mix(in oklch, var(--foreground) 84%, var(--background));
   --not-found-ink: var(--background);
   --not-found-line: color-mix(in oklch, var(--foreground) 72%, var(--background));
-  --not-found-scarf: color-mix(in oklch, var(--success) 55%, var(--background));
-  --not-found-route: color-mix(in oklch, var(--success) 75%, var(--background));
+  --not-found-scarf: color-mix(in oklch, var(--muted-foreground) 55%, var(--background));
+  --not-found-route: color-mix(in oklch, var(--muted-foreground) 75%, var(--background));
 }
 
 .doodle {

@@ -2,9 +2,8 @@ export const openGraphConfig = {
   // Resolved colors for the image renderer, which has no CSS cascade.
   colors: {
     background: "rgb(0, 0, 0)",
-    foreground: "rgb(242, 246, 252)",
+    foreground: "rgb(255, 255, 255)",
   },
-  artwork: "/images/og/clouds.png",
   routes: {
     components: {
       title: "Components",
@@ -20,6 +19,11 @@ export const openGraphConfig = {
       title: "Sponsor",
       description:
         "Support independent work with $5, paid once. Your name, link, and logo stay in the supporter list for good.",
+    },
+    books: {
+      title: "Books",
+      description:
+        "Ten books Aditya keeps coming back to, from habits and power to philosophy and money.",
     },
   },
 };

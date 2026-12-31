@@ -129,7 +129,7 @@ export const sponsorSupportLinks: SponsorSupportLink[] = [
 
 export const sponsorsConfig: Sponsor[] = [
   // Hand-edited sponsors. `logo` is an optional square image src; paid
-  // sponsors that have not claimed yet fall back to an Avvvatars shape.
+  // sponsors that have not claimed yet fall back to an initial.
   {
     id: "talvess",
     name: "Talvess",

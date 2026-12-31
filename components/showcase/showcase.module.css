@@ -1,0 +1,241 @@
+/*
+ * Live component cards on /components.
+ *
+ * Aditya's brief for the redesign: a soft tray, a stage inside it, the title
+ * underneath, and no borders, rings or shadows on any of it. Tests guard the
+ * absence of border, outline (outside :focus-visible) and box-shadow here.
+ */
+
+.tray {
+  background-color: var(--muted);
+  border-radius: 28px;
+  padding: 16px;
+}
+
+.stage {
+  position: relative;
+  background-color: var(--background);
+  border-radius: 18px;
+  height: 340px;
+  overflow: hidden;
+  /* Vertical swipes that start on a card scroll the page. */
+  touch-action: pan-y;
+}
+
+@media (max-width: 639.98px) {
+  .stage {
+    height: 300px;
+  }
+}
+
+/* The scrollable canvas inside the stage: quiet, no chrome. */
+.stageScroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.stageScroll::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Natural-size measurement box. It holds the demo at the stage width so
+ * demos that fill their container render wide, then the inner scale wrapper
+ * shrinks the whole result when it is taller (or wider) than the stage.
+ */
+.measure {
+  display: flex;
+  min-height: 100%;
+  padding: 20px;
+}
+
+.scaled {
+  min-width: 0;
+  /* Demos are built for a full-width stage and center their own content. */
+  width: 100%;
+  flex-shrink: 0;
+  margin-block: auto;
+}
+
+.demo {
+  display: flex;
+  justify-content: center;
+  transform-origin: top center;
+}
+
+.stage {
+  isolation: isolate;
+}
+.tray {
+  min-width: 0;
+}
+
+/* Round open button over the stage's top right, 44px hit area. */
+.openHit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  z-index: 2;
+}
+
+.openButton {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--muted);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.openHit:hover .openButton,
+.openHit:focus-visible .openButton {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+.openHit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openButton {
+    transition: none;
+  }
+}
+
+/* Quiet press-to-play overlay for demos that listen to the whole page. */
+.playOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  z-index: 1;
+}
+
+.playButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9999px;
+  background-color: var(--foreground);
+  color: var(--background);
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.playButton:hover {
+  opacity: 0.85;
+}
+
+.playButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playButton {
+    transition: none;
+  }
+}
+
+/* Bottom row: name link, New pill, copy install. */
+.cardFooter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px 2px;
+}
+
+.titleLink {
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.titleLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.newPill {
+  border-radius: 9999px;
+  background-color: var(--foreground);
+  color: var(--background);
+  padding: 2px 8px;
+  font-family: var(--font-geist-mono, monospace);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.copyHit {
+  margin-left: auto;
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.copyHit:hover {
+  color: var(--foreground);
+}
+
+.copyHit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyHit {
+    transition: none;
+  }
+}
+
+.unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}

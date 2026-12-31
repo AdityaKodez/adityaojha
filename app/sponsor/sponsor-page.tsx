@@ -1,104 +1,23 @@
-import { SponsorsSection } from "@/components/landing/sponsors";
-import {
-  Armchair,
-  ArrowUpRight,
-  Coffee,
-  FlaskConical,
-  HandHeart,
-  Heart,
-  PartyPopper,
-  PenLine,
-  Receipt,
-  Sparkles,
-  type SiteIconProps,
-} from "@/components/shared/site-icons";
-import { socialsConfig } from "@/config/socials";
 import { sponsorPageConfig, sponsorTiers } from "@/config/sponsors";
-import { cn } from "@/lib/utils";
-import type { ComponentType } from "react";
-import { SponsorCta } from "./sponsor-cta";
+import { SponsorCta, SupportLinks } from "./sponsor-cta";
 
-const enabledTiers = sponsorTiers.filter((tier) => tier.enabled !== false);
-const seatPrice = enabledTiers[0]?.price ?? 5;
-
-const X_URL =
-  socialsConfig.find((social) => social.id === "x")?.href ??
-  "https://x.com/AdiKodez";
-
-const quietLinkClass =
-  "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
-
-type Scribble = ComponentType<SiteIconProps>;
-
-const WHY_ICONS: Scribble[] = [Heart, Receipt, FlaskConical];
-const STEP_ICONS: Scribble[] = [Armchair, PenLine, PartyPopper];
-
-/** Decorative hand-drawn cluster beside the hero copy. */
-function HeroScribbles() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none relative hidden size-40 shrink-0 text-foreground sm:block"
-    >
-      <HandHeart size={96} className="absolute left-6 top-8 -rotate-6" />
-      <Coffee
-        size={40}
-        className="absolute right-0 top-0 rotate-12 text-muted-foreground"
-      />
-      <Sparkles
-        size={28}
-        className="absolute left-0 top-2 -rotate-12 text-muted-foreground"
-      />
-      <Heart
-        size={22}
-        className="absolute bottom-2 right-4 rotate-6 text-primary"
-      />
-    </div>
-  );
-}
-
-function NumberedList({
+function SponsorList({
   heading,
   items,
-  icons,
-  className,
 }: {
   heading: string;
   items: { label: string; description: string }[];
-  icons: Scribble[];
-  className?: string;
 }) {
   return (
-    <section className={cn("border-t border-dashed pt-6", className)}>
-      <h2 className="section-heading">{heading}</h2>
-      <ol className="flex flex-col gap-5 px-6 py-6">
-        {items.map((item, index) => {
-          const Icon = icons[index % icons.length];
-          return (
-            <li key={item.label} className="flex items-start gap-4">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center text-foreground",
-                  index % 2 === 0 ? "-rotate-6" : "rotate-6",
-                )}
-              >
-                <Icon size={30} />
-              </span>
-              <div className="min-w-0 pt-0.5">
-                <p className="flex items-baseline gap-2 text-sm font-medium tracking-tight">
-                  <span className="font-mono text-[11px] font-normal tabular-nums text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  {item.label}
-                </p>
-                <p className="mt-1 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            </li>
-          );
-        })}
+    <section>
+      <h2 className="mb-5 text-xl font-medium">{heading}</h2>
+      <ol className="list-decimal space-y-5 pl-6 marker:text-muted-foreground">
+        {items.map(({ label, description }) => (
+          <li key={label} className="pl-2">
+            <p className="font-normal">{label}</p>
+            <p className="text-muted-foreground">{description}</p>
+          </li>
+        ))}
       </ol>
     </section>
   );
@@ -107,49 +26,25 @@ function NumberedList({
 export function SponsorPage() {
   const { title, tagline, description, whyHeading, why, stepsHeading, steps } =
     sponsorPageConfig;
+  const seatPrice =
+    sponsorTiers.find((tier) => tier.enabled !== false)?.price ?? 5;
 
   return (
-    <>
-      <section className="pt-4">
-        <p className="px-6 pb-4 text-xs">Sponsor</p>
-        <h1 className="section-heading">{title}</h1>
-        <div className="flex items-center gap-8 px-6 py-8">
-          <div className="flex min-w-0 flex-1 flex-col gap-5">
-            <div>
-              <p className="text-balance text-base font-medium tracking-tight">
-                {tagline}
-              </p>
-              <p className="mt-2 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">
-                {description}
-              </p>
-            </div>
-            <SponsorCta seatPrice={seatPrice} />
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              One payment, no subscription. Questions?{" "}
-              <a
-                href={X_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={quietLinkClass}
-              >
-                DM me on X
-                <ArrowUpRight aria-hidden className="ml-0.5 inline size-3" />
-                <span className="sr-only">, opens in a new tab</span>
-              </a>
-            </p>
-          </div>
-          <HeroScribbles />
+    <article className="max-w-prose space-y-12 text-lg">
+      <header className="space-y-5">
+        <h1 className="text-2xl font-medium tracking-tight">{title}</h1>
+        <div>
+          <p className="font-normal">{tagline}</p>
+          <p className="mt-2 text-muted-foreground">{description}</p>
         </div>
-      </section>
-
-      <SponsorsSection />
-      <NumberedList heading={whyHeading} items={why} icons={WHY_ICONS} />
-      <NumberedList
-        heading={stepsHeading}
-        items={steps}
-        icons={STEP_ICONS}
-        className="border-b"
-      />
-    </>
+        <SponsorCta seatPrice={seatPrice} />
+        <p className="text-base text-muted-foreground">
+          One payment, no subscription.
+        </p>
+      </header>
+      <SponsorList heading={whyHeading} items={why} />
+      <SponsorList heading={stepsHeading} items={steps} />
+      <SupportLinks />
+    </article>
   );
 }

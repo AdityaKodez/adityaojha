@@ -1,28 +1,12 @@
 import {
   bannerClientConfig,
-  footerClientConfig,
   personalClientConfig,
   siteUrl,
-  trazoColophonConfig as trazoColophon,
 } from "@/config/site-client";
 import type {
-  AboutGreetings,
   AboutItem,
-  FooterConfig,
   PortfolioConfig,
-  TrazoColophonConfig,
 } from "@/config/types";
-import SoloLearnIcon from "@/public/sololearn-icon";
-import BrandNextjs from "@/public/stacks/nextjs";
-import X from "@/public/x-icon";
-import { BookmarkCheckIcon } from "@/components/shared/site-icons";
-import { FaYoutube } from "react-icons/fa";
-
-export const aboutGreetings: AboutGreetings = {
-  morning: "Good morning !",
-  afternoon: "Good afternoon !",
-  evening: "Good evening !",
-};
 
 export const aboutItems: AboutItem[] = [
   {
@@ -44,10 +28,6 @@ export const aboutItems: AboutItem[] = [
     body: "and becoming a sharper product engineer with every release.",
   },
 ];
-
-export const footerConfig: FooterConfig = footerClientConfig;
-
-export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 
 export const siteConfig: PortfolioConfig = {
   meta: {
@@ -79,7 +59,7 @@ export const siteConfig: PortfolioConfig = {
       url: "/opengraph-image",
       width: 1200,
       height: 630,
-      alt: "Aditya Ojha in white serif type over blue dithered clouds, with a blue A mark in the top-right corner",
+      alt: "Aditya Ojha and the white ao logo on black",
     },
     twitterCreator: "@AdiKodez",
     icon: "/favicon.svg",
@@ -127,6 +107,11 @@ export const siteConfig: PortfolioConfig = {
         priority: 0.6,
       },
       {
+        url: `${siteUrl}/books`,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      },
+      {
         url: `${siteUrl}/sponsor`,
         changeFrequency: "monthly",
         priority: 0.6,
@@ -134,154 +119,9 @@ export const siteConfig: PortfolioConfig = {
     ],
   },
   personal: personalClientConfig,
-  sectionOrder: [
-    "projects",
-    "socials",
-    "components",
-    "skills",
-    "about",
-    "sponsors",
-    "insights",
-    "github",
-    "testimonials",
-    "bookshelf",
-    "bookmarks",
-    "certifications",
-  ],
-  sectionFlags: {
-    socials: true,
-    skills: true,
-    components: true,
-    about: true,
-    testimonials: true,
-    projects: true,
-    bookmarks: true,
-    bookshelf: true,
-    certifications: true,
-    insights: false,
-    sponsors: true,
-    experience: false,
-    github: true,
-  },
   banner: bannerClientConfig,
   about: {
     title: "Hello there !",
     body: aboutItems.map(({ lead, body }) => `${lead} ${body}`).join(" "),
-  },
-  bookmarks: {
-    title: "Bookmarks",
-
-    items: [
-      {
-        id: "1",
-        url: "https://x.com/thedankoe/status/2014022520513634718",
-        title: "The future of work when work is meaningless",
-        domain: "x.com",
-        icon: X,
-      },
-      {
-        id: "2",
-        url: "https://youtu.be/xwbI8VOsDTo?si=bSU7AkTOZJt-esFd",
-        title: "Power Of Words | Mohammed Qathani",
-        domain: "youtube.com",
-        icon: FaYoutube,
-      },
-      {
-        id: "3",
-        url: "https://x.com/thedankoe/status/2010751592346030461",
-        title: "How To Fix Your Life In 1 Day",
-
-        domain: "x.com",
-        icon: X,
-      },
-      {
-        id: "4",
-        url: "https://www.youtube.com/watch?v=fq0txiTIiFM&list=PPSV",
-        title: "All of Computer Science in 10 Real Projects",
-        domain: "youtube.com",
-        icon: FaYoutube,
-      },
-      {
-        id: "5",
-        url: "https://x.com/digiii/status/2015009789546262984",
-        title: "Nothing matters, head for the mountains",
-        domain: "x.com",
-        icon: X,
-      },
-      {
-        id: "6",
-        url: "https://x.com/dwarkesh_sp/status/2022357801276690455",
-        title: "Dario's Interview",
-        domain: "x.com",
-        icon: X,
-      },
-      {
-        id: "7",
-        url: "https://youtu.be/aStHTTPxlis?si=VoWpllxMa1Ihphro",
-        title: "How Elon Works",
-        domain: "youtube.com",
-        icon: FaYoutube,
-      },
-      {
-        id: "8",
-        url: "https://arxiv.org/abs/1706.03762",
-        title: "Attention Is All You Need",
-        domain: "arxiv.org",
-        icon: BookmarkCheckIcon,
-      },
-    ],
-  },
-  certifications: {
-    title: "Certificates",
-    items: [
-      {
-        id: "certificate-1",
-        url: "https://nextjs.org/learn/certificate?course=react-foundations&user=45793&certId=react-foundations-45793-1771918035299",
-        title: "React Foundations",
-        domain: "nextjs.org",
-        date: "2025",
-        icon: BrandNextjs,
-      },
-      {
-        id: "certificate-2",
-        url: "https://www.sololearn.com/certificates/CC-N1JK4PWH",
-        title: "Web Development",
-        domain: "sololearn.com",
-        date: "2024",
-        icon: SoloLearnIcon,
-      },
-      {
-        id: "certificate-3",
-        url: "https://nextjs.org/learn/certificate?course=dashboard-app&user=45793&certId=dashboard-app-45793-1771919744029",
-        title: "App Router",
-        domain: "nextjs.org",
-        date: "2025",
-        icon: BrandNextjs,
-      },
-      {
-        id: "certificate-4",
-        url: "https://www.sololearn.com/certificates/CC-FSTNML8K",
-        title: "Introduction to CSS",
-        domain: "sololearn.com",
-        date: "2024",
-        icon: SoloLearnIcon,
-      },
-      {
-        id: "certificate-5",
-        url: "https://www.sololearn.com/certificates/CC-ATHOEG0Y",
-        title: "Introduction to C#",
-        domain: "sololearn.com",
-        date: "2024",
-        icon: SoloLearnIcon,
-      },
-      {
-        id: "certificate-6",
-        url: "https://www.sololearn.com/certificates/CC-I0LF0CGS",
-        title: "JavaScript Intermediate",
-        domain: "sololearn.com",
-        date: "2024",
-        icon: SoloLearnIcon,
-      },
-    ],
   },
 };

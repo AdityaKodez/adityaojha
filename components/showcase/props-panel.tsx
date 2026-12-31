@@ -321,7 +321,7 @@ export function PropsPanel({
   return (
     <section
       aria-label="Props"
-      className="mx-3 mb-4 rounded-2xl bg-muted/20 p-4 sm:mx-6 sm:p-5"
+      className="mb-4 rounded-[28px] bg-muted p-5"
     >
       {/* One container, one level. The tint is the whole separation: no
           border, and no second box nested inside to hold the controls. The

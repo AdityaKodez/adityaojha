@@ -1,17 +1,13 @@
-"use client";
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 import type { Testimonial } from "@/config/types";
-import { reveal, revealDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
 
 /**
- * Two-column quote grid for /testimonials.
- *
- * Row borders continue through the gutters to form a continuous grid, with
- * a blueprint hatch that resolves on hover. Quotes are real figure/blockquote
- * markup so each note is addressable on its own.
+ * Plain two-column quote flow for /testimonials: no card boxes, borders or
+ * hatching. Each note is a figure with the quote text, a small round grey
+ * picture, and the name with its role. Quotes that link back to their
+ * original post keep that link. One column on small screens.
  */
 export function TestimonialsGrid({
   testimonials,
@@ -19,66 +15,39 @@ export function TestimonialsGrid({
   testimonials: Testimonial[];
 }) {
   return (
-    <div className="relative flex flex-col gap-[15px]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[15px] -translate-x-1/2 border-x border-border sm:block"
-      />
-      {Array.from({ length: Math.ceil(testimonials.length / 2) }, (_, rowIndex) => (
-        <div
-          key={testimonials[rowIndex * 2].id}
-          className="contents sm:grid sm:grid-cols-2 sm:gap-[15px] sm:border-y sm:border-border"
+    <div className="columns-1 gap-[26px] sm:columns-2">
+      {testimonials.map((testimonial) => (
+        <figure
+          key={testimonial.id}
+          className="group relative m-0 break-inside-avoid pb-[38px]"
         >
-          {testimonials.slice(rowIndex * 2, rowIndex * 2 + 2).map((testimonial, columnIndex) => (
-            <motion.figure
-              key={testimonial.id}
-              {...reveal({
-                y: 8,
-                delay: revealDelay(rowIndex * 2 + columnIndex, 0.04),
-              })}
+          {testimonial.href ? (
+            <a
+              href={testimonial.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute inset-0 rounded-sm"
+              aria-label={`Open original post from ${testimonial.name}`}
+            />
+          ) : null}
+          <blockquote className="m-0 leading-snug">{testimonial.content}</blockquote>
+          <figcaption className="mt-3.5 flex items-center gap-2.5 text-base">
+            <Avatar
               className={cn(
-                "group relative flex flex-col border-y border-border p-5 transition-colors hover:bg-muted/10 sm:border-0",
-                testimonial.href && "cursor-pointer",
+                "size-[34px] grayscale transition-[filter] duration-200",
+                "group-hover:grayscale-0 group-focus-within:grayscale-0 motion-reduce:transition-none",
+                "after:hidden",
               )}
             >
-              <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-50 transition-opacity group-hover:opacity-100" />
-
-              <div className="relative z-10 flex flex-1 flex-col">
-                {testimonial.href ? (
-                  <a
-                    href={testimonial.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute inset-0 z-20"
-                    aria-label={`Open original post from ${testimonial.name}`}
-                  />
-                ) : null}
-                <blockquote className="text-sm leading-snug text-muted-foreground">
-                  {testimonial.content}
-                </blockquote>
-
-                <figcaption className="mt-auto pt-5 flex items-center gap-4">
-                  <Avatar className="size-9">
-                    <AvatarImage
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                    />
-                    <AvatarFallback>{testimonial.avatar}</AvatarFallback>
-                  </Avatar>
-
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium tracking-tight">
-                      {testimonial.name}
-                    </span>
-                    <span className="truncate font-mono text-[10px] tracking-wider text-muted-foreground/60">
-                      {testimonial.role}
-                    </span>
-                  </div>
-                </figcaption>
-              </div>
-            </motion.figure>
-          ))}
-        </div>
+              <AvatarImage src={testimonial.image} alt={testimonial.name} />
+              <AvatarFallback>{testimonial.avatar}</AvatarFallback>
+            </Avatar>
+            <span className="min-w-0">
+              {testimonial.name}{" "}
+              <span className="text-muted-foreground">{testimonial.role}</span>
+            </span>
+          </figcaption>
+        </figure>
       ))}
     </div>
   );

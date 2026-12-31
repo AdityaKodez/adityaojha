@@ -1,0 +1,59 @@
+/* The project plate: a public-domain painting behind the project screenshot.
+   Both images stay grey until the card is hovered with a fine pointer or
+   keyboard-focused, then snap to colour, so no filter ever animates. Only
+   the screenshot's lift is a transition, and reduced motion disables it. */
+
+.frame {
+  position: relative;
+  aspect-ratio: 1.87;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.painting,
+.shot {
+  filter: grayscale(1);
+}
+
+.painting {
+  object-fit: cover;
+}
+
+.shot {
+  position: absolute;
+  left: 8%;
+  top: 25%;
+  width: 84%;
+  height: auto;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plate:hover .painting,
+  .plate:hover .shot,
+  .plate:focus-within .painting,
+  .plate:focus-within .shot,
+  :global(.group:hover) .painting,
+  :global(.group:hover) .shot,
+  :global(.group:focus-visible) .painting,
+  :global(.group:focus-visible) .shot {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shot {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .plate:hover .shot,
+    :global(.group:hover) .shot,
+    :global(.group:focus-visible) .shot {
+      transform: translateY(-8px);
+    }
+  }
+}

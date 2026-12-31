@@ -158,7 +158,7 @@ function useClaimDraft() {
 
 const SHARE_URL = `https://x.com/intent/post?text=${encodeURIComponent(
   `Just backed ${X_HANDLE?.handle ?? "@AdiKodez"}’s work. Small support, good company.`,
-)}&url=${encodeURIComponent(`${siteUrl}/#sponsors`)}`;
+)}&url=${encodeURIComponent(`${siteUrl}/sponsor`)}`;
 
 const NEXT_STEPS = [
   {
@@ -462,7 +462,7 @@ export function ClaimForm() {
 
               <div className="mt-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href="/#sponsors" className={primaryClass}>
+                  <Link href="/sponsor" className={primaryClass}>
                     See the supporters <ArrowRight aria-hidden className="size-4" />
                   </Link>
                   <a

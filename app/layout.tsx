@@ -1,8 +1,5 @@
-import { BottomNav } from "@/components/landing/bottom-nav";
-import { BackToTop } from "@/components/shared/back-to-top";
-import { FrameGutters } from "@/components/shared/frame-gutters";
 import { PostHogProvider } from "@/components/shared/posthog-provider";
-import { SiteHeader } from "@/components/shared/site-header";
+import { SkipLink } from "@/components/frame/site-frame";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { heroConfig } from "@/config/hero";
@@ -178,19 +175,8 @@ export default function RootLayout({
         <ThemeProvider>
           <TooltipProvider>
             <PostHogProvider>
-              <div data-site-chrome="" className="contents">
-                <SiteHeader />
-                <FrameGutters />
-              </div>
-              <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
-                <div data-site-surface="" className="relative w-full border-x bg-muted/20">
-                  {children}
-                </div>
-                <div data-site-chrome="" className="contents">
-                  <BottomNav />
-                  <BackToTop />
-                </div>
-              </div>
+              <SkipLink />
+              {children}
             </PostHogProvider>
           </TooltipProvider>
         </ThemeProvider>

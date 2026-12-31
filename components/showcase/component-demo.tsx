@@ -46,7 +46,8 @@ const DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
       (m) => m.EmojiReactionsDemo as ComponentType<Record<string, unknown>>,
     ),
   ),
-  "todo-list": demoChunk(() =>
+  // Motion sets different button attributes when the browser prefers reduced motion.
+  "todo-list": clientDemoChunk(() =>
     import("@/app/components/[id]/demos/todo-list-demo").then(
       (m) => m.TodoListDemo as ComponentType<Record<string, unknown>>,
     ),

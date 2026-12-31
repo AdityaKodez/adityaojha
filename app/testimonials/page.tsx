@@ -1,6 +1,5 @@
+import { SiteFrame } from "@/components/frame/site-frame";
 import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
-import { SponsorsSection } from "@/components/landing/sponsors";
-import { Footer } from "@/components/landing/footer";
 import { getAllTestimonials } from "@/config/testimonials";
 import { openGraphConfig } from "@/config/opengraph";
 import { siteConfig } from "@/config/site";
@@ -93,11 +92,8 @@ export default function TestimonialsPage() {
   const testimonials = getAllTestimonials();
 
   return (
-    <>
-      <main
-        id="main-content"
-        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-14"
-      >
+    <SiteFrame variant="page">
+      <div className="relative flex flex-col gap-y-4 overflow-x-clip bg-background">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -108,19 +104,11 @@ export default function TestimonialsPage() {
           }}
         />
 
-        <section className="pt-4">
-          <p className="px-6 pb-4 text-xs">Testimonials</p>
-          <h1 className="section-heading border-t-0">What people said.</h1>
-        </section>
-
-        <section className="border-t border-dashed">
-          <h2 className="sr-only">All testimonials</h2>
+        <section>
+          <h1 className="mb-8 text-xl font-medium">Kind words</h1>
           <TestimonialsGrid testimonials={testimonials} />
         </section>
-
-        <SponsorsSection />
-      </main>
-      <Footer />
-    </>
+      </div>
+    </SiteFrame>
   );
 }

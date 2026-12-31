@@ -28,7 +28,7 @@ export async function ManualInstall({
   const fileCount = source.files.length;
 
   return (
-    <section className="border-t border-dashed px-6 py-6">
+    <section className="py-6">
       <h2 className="text-base font-medium tracking-tight">
         Manual installation
       </h2>

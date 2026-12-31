@@ -136,10 +136,10 @@ export function SiteCommandPalette({
             onSelect: go("/testimonials"),
           },
           {
-            id: "go-bookshelf",
-            label: bookshelfConfig.title,
+            id: "go-books",
+            label: "Books",
             icon: <BookmarkCheckIcon className="size-4" />,
-            keywords: ["books", "reading", "library", "shelf"],
+            keywords: ["bookshelf", "books", "reading", "library", "shelf"],
             onSelect: go(bookshelfConfig.href),
           },
           {

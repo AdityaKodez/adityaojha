@@ -16,7 +16,7 @@ export async function RegistryStatus() {
   return (
     <section
       aria-label="Registry status"
-      className="border-t border-dashed px-6 pt-4 pb-2"
+      className="pt-4 pb-2"
     >
       <RegistryStatusPills health={health} />
     </section>

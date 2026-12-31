@@ -2,7 +2,8 @@ import type { Book } from "@/config/types";
 
 export const bookshelfConfig = {
   title: "Bookshelf",
-  href: "/#bookshelf",
+  pageHeading: "Books I keep coming back to",
+  href: "/books",
   defaultBookId: "48-laws-of-power",
   coverUnavailable: "Cover unavailable",
   empty: "More books will find their way here.",

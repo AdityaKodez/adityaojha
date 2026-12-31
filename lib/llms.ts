@@ -9,6 +9,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { getEnabledBooks } from "@/config/books";
 import { componentRegistry, getEnabledComponents } from "@/config/components";
 import { experienceConfig } from "@/config/experience";
 import { projectsConfig } from "@/config/projects";
@@ -133,6 +134,15 @@ function testimonialSummaryLines(): string[] {
   ];
 }
 
+function bookSummaryLines(): string[] {
+  const books = getEnabledBooks();
+  return [
+    `- [Books](${siteUrl}/books): ${books.length} books Aditya keeps coming back to, ${books
+      .map((book) => `${oneLine(book.title)} by ${oneLine(book.author)}`)
+      .join(", ")}.`,
+  ];
+}
+
 /**
  * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
  * a blockquote summary, then `##` sections of `- [name](url): description`.
@@ -168,6 +178,10 @@ export function buildLlmsTxt(): string {
     "## Testimonials",
     "",
     ...testimonialSummaryLines(),
+    "",
+    "## Books",
+    "",
+    ...bookSummaryLines(),
     "",
     "## Stack",
     "",
@@ -328,6 +342,18 @@ export async function buildLlmsFullTxt(): Promise<string> {
     ...getAllTestimonials().map(
       (item) =>
         `- "${oneLine(item.content)}" - ${oneLine(item.name)} (${oneLine(item.role)})`,
+    ),
+  );
+
+  sections.push(
+    "",
+    "## Books",
+    "",
+    `Page: ${siteUrl}/books`,
+    "",
+    ...getEnabledBooks().map(
+      (book) =>
+        `- ${oneLine(book.title)} by ${oneLine(book.author)}: ${oneLine(book.cover.alt)}`,
     ),
   );
 

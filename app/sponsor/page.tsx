@@ -1,6 +1,6 @@
+import { SiteFrame } from "@/components/frame/site-frame";
 import { siteConfig } from "@/config/site";
 import { openGraphConfig } from "@/config/opengraph";
-import { Footer } from "@/components/landing/footer";
 import { Metadata } from "next";
 import { SponsorPage } from "./sponsor-page";
 
@@ -72,11 +72,8 @@ function buildJsonLd() {
 
 export default function SponsorRoute() {
   return (
-    <>
-      <main
-        id="main-content"
-        className="relative flex min-h-dvh flex-col overflow-x-clip bg-background pt-14"
-      >
+    <SiteFrame variant="page">
+      <div className="relative flex flex-col overflow-x-clip bg-background">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -84,8 +81,7 @@ export default function SponsorRoute() {
           }}
         />
         <SponsorPage />
-      </main>
-      <Footer />
-    </>
+      </div>
+    </SiteFrame>
   );
 }

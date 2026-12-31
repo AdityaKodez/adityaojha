@@ -120,19 +120,13 @@ export function PreviewBox({
   return (
     <div
       className={cn(
-        "preview-box relative mx-6 mt-5 overflow-hidden rounded-2xl border bg-muted/20",
+        "preview-box relative mt-2 overflow-hidden rounded-[28px] bg-muted p-4 pt-1",
         className,
       )}
       role="region"
       aria-label={ariaLabel}
     >
-      {/* Top bar: subtle blueprint hatch behind the tabs */}
-      <div className="relative flex items-center justify-between px-3 py-2">
-        <div
-          aria-hidden="true"
-          className="blueprint-bg pointer-events-none absolute inset-0 opacity-40"
-        />
-
+      <div className="flex items-center justify-between py-2">
         {/* Tabs: underline style */}
         <div
           role="tablist"
@@ -185,9 +179,7 @@ export function PreviewBox({
         </div>
       </div>
 
-      {/* Stage: one surface, one edge. Inset 4px inside the frame so its
-          radius stays concentric with the frame's (16px frame, 12px stage). */}
-      <div className="preview-body relative mx-1 mb-1 overflow-hidden rounded-xl border bg-background shadow-xs">
+      <div className="preview-body relative overflow-hidden rounded-[18px] bg-background">
         <div
           id={panelId("preview")}
           role="tabpanel"

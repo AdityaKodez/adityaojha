@@ -42,8 +42,7 @@ export function RegistryStatusPills({ health }: RegistryStatusPillsProps) {
         title={TRUSTED_REGISTRY_TOOLTIP}
         className={cn(
           "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3",
-          "bg-foreground text-xs font-medium tracking-tight text-background",
-          "ring-1 ring-inset ring-foreground/10"
+          "bg-muted text-xs font-medium tracking-tight text-muted-foreground"
         )}
       >
         <ShieldCheck className="size-3.5" aria-hidden />
@@ -56,9 +55,8 @@ export function RegistryStatusPills({ health }: RegistryStatusPillsProps) {
             type="button"
             className={cn(
               "inline-flex h-8 shrink-0 items-center gap-2 rounded-full px-3",
-              "bg-card text-xs font-medium tracking-tight text-card-foreground",
-              "ring-1 ring-inset ring-border",
-              "micro-transition hover:bg-accent hover:text-accent-foreground",
+              "bg-muted text-xs font-medium tracking-tight text-muted-foreground",
+              "micro-transition hover:text-foreground",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             )}
           >

@@ -1,5 +1,5 @@
 import "@/app/prose.css";
-import { MotionProvider } from "@/components/shared/motion-provider";
+import { SiteFrame } from "@/components/frame/site-frame";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import type { Project } from "@/config/types";
@@ -11,7 +11,7 @@ import { MarkdownAsync } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ProjectContent } from "./project-content";
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 function getEnabledProjects(): Project[] {
   return projectsConfig.filter((p) => p.enabled !== false);
@@ -178,13 +178,13 @@ export default async function ProjectPage({
           __html: JSON.stringify(buildJsonLd(project)).replace(/</g, "\\u003c"),
         }}
       />
-      <MotionProvider>
+      <SiteFrame variant="page">
         <ProjectContent
           project={project}
           weeklyDownloads={weeklyDownloads}
           renderedContent={renderedContent}
         />
-      </MotionProvider>
+      </SiteFrame>
     </>
   );
 }
