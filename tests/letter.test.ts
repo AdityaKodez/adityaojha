@@ -139,9 +139,12 @@ describe("lib/github/stars", () => {
 
 describe("lib/letter", () => {
   const originalFetch = globalThis.fetch;
+  const originalStatsKey = process.env.TALVESS_STATS_KEY;
   let letter: typeof import("@/lib/letter");
 
   before(async () => {
+    // lib/visitor-count reads its key once, when it is first imported.
+    process.env.TALVESS_STATS_KEY = "test-talvess-key";
     letter = await import("@/lib/letter");
   });
 
@@ -151,6 +154,11 @@ describe("lib/letter", () => {
 
   after(() => {
     globalThis.fetch = originalFetch;
+    if (originalStatsKey === undefined) {
+      delete process.env.TALVESS_STATS_KEY;
+    } else {
+      process.env.TALVESS_STATS_KEY = originalStatsKey;
+    }
   });
 
   it("countWord spells numbers up to twelve", () => {
@@ -170,9 +178,15 @@ describe("lib/letter", () => {
       throw new Error("offline in tests");
     }) as typeof fetch;
     const data = await letter.getLetterData();
+    const { projectsConfig } = await import("@/config/projects");
+    const { getEnabledComponents } = await import("@/config/components");
     assert.equal(data.year, 2026);
-    assert.equal(data.productCount, 5);
-    assert.equal(data.componentCount, 26);
+    assert.equal(
+      data.productCount,
+      projectsConfig.filter((p) => p.enabled !== false && p.year === 2026).length,
+    );
+    assert.ok(data.productCount > 0);
+    assert.equal(data.componentCount, getEnabledComponents().length);
   });
 
   it("getLetterData never throws when every remote source is down", async () => {
@@ -186,7 +200,6 @@ describe("lib/letter", () => {
   });
 
   it("getLetterData marks every request static when staticData is true", async () => {
-    process.env.TALVESS_STATS_KEY = "test-talvess-key";
     const seen: Array<{ url: string; revalidate: unknown }> = [];
     globalThis.fetch = (async (input: unknown, init?: unknown) => {
       const url =
@@ -209,18 +222,15 @@ describe("lib/letter", () => {
       });
     }) as typeof fetch;
 
-    try {
-      await letter.getLetterData({ staticData: true });
-      assert.ok(seen.length >= 1, "expected at least the stars request");
-      for (const entry of seen) {
-        assert.equal(
-          entry.revalidate,
-          false,
-          `${entry.url} revalidated instead of staying static`,
-        );
-      }
-    } finally {
-      delete process.env.TALVESS_STATS_KEY;
+    await letter.getLetterData({ staticData: true });
+    assert.ok(seen.some((entry) => entry.url.includes("api.github.com")));
+    assert.ok(seen.some((entry) => entry.url.includes("/stats/visitors")));
+    for (const entry of seen) {
+      assert.equal(
+        entry.revalidate,
+        false,
+        `${entry.url} revalidated instead of staying static`,
+      );
     }
   });
 });

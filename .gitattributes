@@ -1,0 +1,2 @@
+# Registry JSON is compared byte for byte in tests, so keep LF on Windows too.
+public/r/*.json text eol=lf
