@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -21,21 +21,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#141414" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 
-const DmSans = DM_Sans({
+const figtree = Figtree({
   subsets: ["latin"],
+  weight: ["300", "400", "500"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -151,11 +144,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(
-        "bg-background font-sans",
-        DmSans.variable,
-        instrumentSerif.variable,
-      )}
+      className={cn("bg-background font-sans", figtree.variable)}
       suppressHydrationWarning
     >
       <head>

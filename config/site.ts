@@ -91,8 +91,8 @@ export const siteConfig: PortfolioConfig = {
       description: "Aditya builds SaaS products and shares the process in public.",
       start_url: "/",
       display: "standalone",
-      background_color: "#fafafa",
-      theme_color: "#18181b",
+      background_color: "#ffffff",
+      theme_color: "#000000",
       icons: [
         {
           src: "/favicon.ico",

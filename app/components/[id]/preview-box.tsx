@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { previewFontClassName } from "@/lib/preview-fonts";
 import { trackEvent } from "@/lib/analytics";
 import { playCopySound } from "@/lib/copy-sound";
 import {
@@ -192,7 +193,10 @@ export function PreviewBox({
           role="tabpanel"
           aria-labelledby={tabId("preview")}
           data-active={activeTab === "preview"}
-          className="preview-pane flex px-4 py-4 sm:px-6 sm:py-5"
+          className={cn(
+            "preview-pane component-preview flex px-4 py-4 sm:px-6 sm:py-5",
+            previewFontClassName,
+          )}
         >
           <div className="m-auto flex w-full justify-center">{preview}</div>
         </div>

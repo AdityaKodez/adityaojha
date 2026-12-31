@@ -1,0 +1,153 @@
+/* -------------------------------------------------------------------------
+   Component preview token scope
+
+   The redesign repaints the site in black and white, but published registry
+   components keep their original colors and fonts: people should see what
+   they will actually install. Everything `.component-preview` wraps therefore
+   restores the pre-redesign custom properties verbatim, so tokens like
+   `var(--primary)` resolve to the old blue inside the preview stage while the
+   page around it stays neutral. `@theme inline` in globals.css makes the
+   utilities read these variables at the element, which is what makes this
+   scoping work.
+
+   `--font-sans` is remapped to the DM Sans variable and `font-family` is set
+   directly, because demo markup inherits the body font rather than carrying
+   the `font-sans` utility itself. DM Sans and Instrument Serif load only on
+   the routes that render previews (lib/preview-fonts.ts).
+   ------------------------------------------------------------------------- */
+
+.component-preview {
+  color: var(--foreground);
+  --font-sans: var(--font-dm-sans);
+  font-family: var(--font-sans);
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 220ms;
+  --motion-duration-slow: 280ms;
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.52 0.15 150);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.808 0.114 19.571);
+  --chart-2: oklch(0.637 0.237 25.331);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.505 0.213 27.518);
+  --chart-5: oklch(0.444 0.177 26.899);
+  --radius: 0.45rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --verse-text-blend: multiply;
+  --heatmap-level-0: oklch(0.92 0 0);
+  --heatmap-level-1: oklch(0.882 0.057 254.128);
+  --heatmap-level-2: oklch(0.707 0.165 254.624);
+  --heatmap-level-3: oklch(0.488 0.243 264.376);
+  --heatmap-level-4: oklch(0.379 0.146 265.522);
+  --scrollbar-thumb: oklch(0.87 0 0);
+  --scrollbar-thumb-hover: oklch(0.78 0 0);
+  --logo-wax-light: oklch(0.96 0.11 95);
+  --logo-wax-gold: oklch(0.87 0.17 85);
+  --logo-wax-amber: oklch(0.77 0.18 65);
+  --logo-wax-shadow: oklch(0.59 0.17 43);
+  --logo-flame: oklch(0.7 0.2 43);
+  --logo-flame-core: oklch(0.99 0.035 100);
+  --logo-wick: oklch(0.3 0.04 48);
+  --mascot-teal: oklch(0.86 0.065 205);
+  --mascot-teal-shade: oklch(0.65 0.085 215);
+  --mascot-sun: oklch(0.91 0.105 93);
+  --mascot-sun-shade: oklch(0.76 0.15 84);
+  --mascot-peach: oklch(0.82 0.095 48);
+  --mascot-peach-shade: oklch(0.66 0.135 42);
+  --mascot-mint: oklch(0.83 0.065 166);
+  --mascot-mint-shade: oklch(0.62 0.075 172);
+  --mascot-lilac: oklch(0.73 0.12 295);
+  --mascot-lilac-shade: oklch(0.54 0.17 292);
+  --mascot-ink: oklch(0.23 0.02 265);
+  --mascot-glint: oklch(0.99 0.01 95);
+  --mascot-blush: oklch(0.72 0.13 15);
+  --mascot-claude: oklch(0.7 0.15 48);
+  --mascot-claude-shade: oklch(0.55 0.14 42);
+  --mascot-claude-snout: oklch(0.86 0.07 55);
+  --mascot-hat: oklch(0.34 0.045 55);
+  --mascot-hat-shade: oklch(0.25 0.035 55);
+  --mascot-glass: oklch(0.62 0.012 250);
+  --mascot-glass-lens: oklch(0.92 0.02 220 / 0.35);
+  --footer-earth-deep: 19 54 103;
+  --footer-earth-ocean: 35 112 190;
+  --footer-earth-light: 169 220 249;
+  --footer-earth-cloud: 246 251 255;
+  --hero-wave-stop-1: 30 39 54;
+  --hero-wave-stop-2: 19 54 103;
+  --hero-wave-stop-3: 35 112 190;
+  --hero-wave-stop-4: 142 196 232;
+  --hero-wave-stop-5: 216 118 82;
+}
+
+.dark .component-preview {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --verse-text-blend: screen;
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.707 0.165 254.624);
+  --primary-foreground: oklch(0.379 0.146 265.522);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.75 0.18 155);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.808 0.114 19.571);
+  --chart-2: oklch(0.637 0.237 25.331);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.505 0.213 27.518);
+  --chart-5: oklch(0.444 0.177 26.899);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.707 0.165 254.624);
+  --sidebar-primary-foreground: oklch(0.379 0.146 265.522);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --heatmap-level-0: oklch(0.28 0 0);
+  --heatmap-level-1: oklch(0.379 0.08 254.128);
+  --heatmap-level-2: oklch(0.488 0.14 254.624);
+  --heatmap-level-3: oklch(0.627 0.18 264.376);
+  --heatmap-level-4: oklch(0.707 0.165 254.624);
+  --scrollbar-thumb: oklch(0.34 0 0);
+  --scrollbar-thumb-hover: oklch(0.45 0 0);
+  --hero-wave-stop-1: 28 42 66;
+  --hero-wave-stop-2: 38 88 156;
+  --hero-wave-stop-3: 84 156 232;
+  --hero-wave-stop-4: 184 224 250;
+  --hero-wave-stop-5: 235 148 104;
+}

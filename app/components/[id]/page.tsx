@@ -30,6 +30,7 @@ import {
 import { findComponent, getEnabledComponents } from "@/config/components";
 import { getAddCommands, repoBlobUrl } from "@/config/registry";
 import { siteConfig } from "@/config/site";
+import { previewFontClassName } from "@/lib/preview-fonts";
 import { formatComponentPageMarkdown } from "@/lib/markdown/component-page-markdown";
 import { markdownComponents } from "@/lib/markdown/markdown-components";
 import { getRegistrySourceUrl } from "@/lib/registry/registry-source";
@@ -230,7 +231,7 @@ export default async function ComponentDetailPage({
       <HomeSectionRail items={railItems} activeId={component.id} />
       <main
         id="main-content"
-        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-14 pb-12"
+        className={`relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-14 pb-12 ${previewFontClassName}`}
       >
         {/* Breadcrumb */}
         <div className="px-6 pt-4">

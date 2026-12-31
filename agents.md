@@ -50,7 +50,7 @@ visitor stats directly.
 | Primitives | Radix UI and Base UI, vendored into `components/ui/`; Vaul for the mobile suggestion drawer |
 | Motion | Motion 12 |
 | Icons | Scribbles (`scribbles-icons` 1.0.1), fill weight (Search uses bold), for site controls via `components/shared/site-icons.tsx`; `lucide-react` remains in shared UI, published registry components, and demos. Custom sticker icons, illustrations, brand icons from `react-icons`, and local brand assets stay unchanged; do not use a global Scribbles provider |
-| Fonts | DM Sans (body), Geist Mono, and Instrument Serif; OG TTFs in `lib/fonts/` |
+| Fonts | Figtree 300/400/500 (body) via `--font-sans`, Geist Mono for code. DM Sans and Instrument Serif load only on component routes through `lib/preview-fonts.ts` for the `.component-preview` scope; OG TTFs in `lib/fonts/` |
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
 | Tooling | ESLint 9 via `eslint-config-next`, shadcn CLI 4 |
@@ -75,7 +75,7 @@ There is no typecheck script; run `npx tsc --noEmit` directly.
 | Path | Contents |
 | --- | --- |
 | `app/` | Routes: `page.tsx` (home), `components/` and `components/[id]/` (showcase; the detail route adds `preview-box.tsx` and `playground.tsx`), `project/[id]/` (case studies), `testimonials/` (all quotes, 2 col grid), `api/` (discord-status, sponsor-checkout, sponsor-claim, dodo-webhook, component-suggestion); plus `layout.tsx`, `error.tsx`, `globals.css`, `robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx`, `not-found.tsx`. `bookmarks/` and `certifications/` are home sections only, not routes. `robots.ts` disallows `/api/`. Keep API routes out of crawlable anchors and the sitemap. |
-| `components/` | Subdivided into `landing/` (one file per home section, hero, about, skills, etc.), `showcase/` (catalog, preview, props panel), `shared/` (header, footer, theme provider, logo), `ui/`, `motion-primitives/`, `skeletons/` |
+| `components/` | Subdivided into `landing/` (one file per home section, hero, about, skills, etc.), `showcase/` (catalog, preview, props panel), `shared/` (header, footer, theme provider, logo, `ao-logo.tsx` the redesign "ao" mark), `ui/`, `motion-primitives/`, `skeletons/` |
 | `components/ui/` | Vendored shadcn and Radix primitives; source of most registry items |
 | `components/motion-primitives/` | Motion-heavy building blocks |
 | `components/skeletons/` | Loading placeholders |
@@ -263,6 +263,14 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
 - Colors come from semantic tokens only, `background`, `foreground`, `card`,
   `popover`, `muted`, `muted-foreground`, `primary`, `secondary`, `accent`,
   `destructive`, `success`, `border`, `input`, `ring`, and `chart-1` through `chart-5`.
+  The site palette is black and white only: Paper `#ffffff`/`#000000` (light/dark)
+  for background, Wash `#f4f4f4`/`#141414` for muted fills, Line `#e4e4e4`/`#262626`
+  for borders, Quiet `#666666`/`#999999` for secondary text, Ink `#000000`/`#ffffff`
+  for text and primary. `destructive` and `success` keep their hues.
+  Registry previews keep the pre-redesign colors: `app/component-preview.css`
+  restores every old custom property inside `.component-preview` (and its dark
+  variant), scoped to the preview stage, and `lib/preview-fonts.ts` loads DM Sans
+  and Instrument Serif on component routes only.
   The header's dithered blue logo reuses the `--footer-earth-*` palette
   declared in `app/globals.css`.
   Never hardcode a hex value in a component.
@@ -523,14 +531,16 @@ Deliberately **excluded**, leave these as authored:
 
 ## 12. Typography
 
-- Body copy is DM Sans at 14px (`text-sm`). `text-xs` is for meta, and
-  `text-base` is the largest size in normal use.
-- Headings are `font-medium` with `tracking-tight`. `font-semibold` appears on a
-  few section headings only; nothing is heavier than 600 anywhere.
+- Body copy is Figtree at 14px (`text-sm`), weights 300/400/500 only. `text-xs`
+  is for meta, and `text-base` is the largest size in normal use.
+- Headings are `font-medium` with `tracking-tight`. Nothing is heavier than 500
+  anywhere.
 - Mono is Geist Mono, 10–12.5px, for meta labels, keyboard hints, and code.
 - Pixel accents used to use `font-pixel` (Geist Pixel Grid); they now use
-  `font-sans` (DM Sans). Serif accents use `font-serif` (Instrument Serif) and
-  appear sparingly.
+  `font-sans` (Figtree). Serif accents use `font-serif` (Instrument Serif) and
+  appear sparingly. Instrument Serif and DM Sans exist only inside the
+  `.component-preview` scope on component routes; everywhere else `font-serif`
+  resolves to the inherited sans until its call sites are removed.
 - Section headings use the `.section-heading` class rather than ad-hoc sizes.
 - Supplemental section notes use `components/shared/side-note.tsx` with Caveat
   handwriting and a decorative curved arrow. Keep their copy in
@@ -789,3 +799,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
