@@ -12,7 +12,7 @@ import BrandNextjs from "@/public/stacks/nextjs";
 import X from "@/public/x-icon";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { FaYoutube } from "react-icons/fa";
+import { FaYoutube } from "@/components/shared/brand-icons";
 import styles from "./expandable-grid.module.css";
 
 export type ExpandableCardItem = {

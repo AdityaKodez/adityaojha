@@ -12,7 +12,7 @@ import Peerlist from "@/public/peerlist";
 import Gmail from "@/public/stacks/gmail";
 import X from "@/public/x-icon";
 import { Kbd } from "@/components/ui/kbd";
-import { FaReddit } from "react-icons/fa";
+import { FaReddit } from "@/components/shared/brand-icons";
 import {
   Tooltip,
   TooltipContent,

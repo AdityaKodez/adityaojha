@@ -252,6 +252,7 @@ export function Bookshelf({
                 <m.button
                   type="button"
                   layout="position"
+                  layoutDependency={activeId}
                   transition={transition}
                   data-bookshelf-book={book.id}
                   data-open={active}

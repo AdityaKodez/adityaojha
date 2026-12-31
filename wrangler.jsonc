@@ -12,5 +12,9 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "akoder-portfolio" }],
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "dc28ae53a60844a882ccde47ab0b787e" }],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   "images": { "binding": "IMAGES" }
 }

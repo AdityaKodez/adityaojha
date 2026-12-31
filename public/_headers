@@ -1,0 +1,13 @@
+# Workers serves these files without running Next, so headers() in
+# next.config.ts never reaches them. Without this file every asset is
+# revalidated over the network on every visit.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/testimonial/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/sponsors/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

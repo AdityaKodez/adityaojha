@@ -22,8 +22,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { FaXTwitter } from "react-icons/fa6";
-import { SiBuymeacoffee } from "react-icons/si";
+import { FaXTwitter, SiBuymeacoffee } from "@/components/shared/brand-icons";
 import { Signature } from "./signature";
 import { SponsorCheckoutButton } from "./sponsor-checkout-form";
 

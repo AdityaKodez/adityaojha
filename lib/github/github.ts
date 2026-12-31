@@ -94,6 +94,8 @@ async function fetchContributionsPage(
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        // GitHub rejects requests without one, and Workers does not add it.
+        "User-Agent": "akoder.xyz",
       },
       body: JSON.stringify({
         query: QUERY,
@@ -133,7 +135,17 @@ export async function fetchGithubData(username: string): Promise<Contribution[]>
 
   const firstPage = await fetchContributionsPage(username, token);
   const weeks = firstPage?.contributionCalendar?.weeks;
-  if (!firstPage || !weeks?.length) return [];
+  if (!firstPage || !weeks?.length) {
+    // Failing a background refresh keeps the last good page, calendar included.
+    // Builds and dev have no earlier page, so they hide the section instead.
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.NEXT_PHASE !== "phase-production-build"
+    ) {
+      throw new Error("GitHub contributions are unavailable");
+    }
+    return [];
+  }
 
   const repositoriesByDate = new Map<string, Map<string, NewRepository>>();
   const cursors = new Set<string>();

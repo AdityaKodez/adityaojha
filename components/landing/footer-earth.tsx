@@ -92,10 +92,8 @@ export function FooterEarth() {
     let sphereCount = 0;
     let spPixelIdx = new Int32Array(0);
     let spBaseLon = new Float32Array(0);
-    let spSinLat17 = new Float32Array(0);
-    let spLat36 = new Float32Array(0);
-    let spLat23 = new Float32Array(0);
-    let spLat53 = new Float32Array(0);
+    // sin and cos of each wave's fixed phase, so a frame only adds the rotation.
+    let spWaves = new Float64Array(0);
     let spSinLat29 = new Float32Array(0);
     let spMapRowOff = new Int32Array(0);
     let spLight = new Float32Array(0);
@@ -110,10 +108,7 @@ export function FooterEarth() {
 
       const tmpPixelIdx = new Int32Array(maxPixels);
       const tmpBaseLon = new Float32Array(maxPixels);
-      const tmpSinLat17 = new Float32Array(maxPixels);
-      const tmpLat36 = new Float32Array(maxPixels);
-      const tmpLat23 = new Float32Array(maxPixels);
-      const tmpLat53 = new Float32Array(maxPixels);
+      const tmpWaves = new Float64Array(maxPixels * 10);
       const tmpSinLat29 = new Float32Array(maxPixels);
       const tmpMapRowOff = new Int32Array(maxPixels);
       const tmpLight = new Float32Array(maxPixels);
@@ -145,10 +140,23 @@ export function FooterEarth() {
 
           tmpPixelIdx[count] = rowPixelOff + column;
           tmpBaseLon[count] = baseLon;
-          tmpSinLat17[count] = Math.sin(latitude * 17) * 1.7;
-          tmpLat36[count] = latitude * 36;
-          tmpLat23[count] = latitude * 23;
-          tmpLat53[count] = latitude * 53;
+          const waves = count * 10;
+          const lon = Math.fround(baseLon);
+          const cloudA = lon * 14 + Math.fround(Math.sin(latitude * 17) * 1.7);
+          const cloudB = lon * 5 + Math.fround(latitude * 36);
+          const cloudC = lon * 31 - Math.fround(latitude * 23);
+          const cloudD = lon * 71 + Math.fround(latitude * 53);
+          const terrain = lon * 24;
+          tmpWaves[waves] = Math.sin(cloudA);
+          tmpWaves[waves + 1] = Math.cos(cloudA);
+          tmpWaves[waves + 2] = Math.sin(cloudB);
+          tmpWaves[waves + 3] = Math.cos(cloudB);
+          tmpWaves[waves + 4] = Math.sin(cloudC);
+          tmpWaves[waves + 5] = Math.cos(cloudC);
+          tmpWaves[waves + 6] = Math.sin(cloudD);
+          tmpWaves[waves + 7] = Math.cos(cloudD);
+          tmpWaves[waves + 8] = Math.sin(terrain);
+          tmpWaves[waves + 9] = Math.cos(terrain);
           tmpSinLat29[count] = Math.sin(latitude * 29) * 0.05;
           tmpMapRowOff[count] = mapY * map.width;
           tmpLight[count] = light;
@@ -161,10 +169,7 @@ export function FooterEarth() {
       sphereCount = count;
       spPixelIdx = tmpPixelIdx.subarray(0, count);
       spBaseLon = tmpBaseLon.subarray(0, count);
-      spSinLat17 = tmpSinLat17.subarray(0, count);
-      spLat36 = tmpLat36.subarray(0, count);
-      spLat23 = tmpLat23.subarray(0, count);
-      spLat53 = tmpLat53.subarray(0, count);
+      spWaves = tmpWaves.subarray(0, count * 10);
       spSinLat29 = tmpSinLat29.subarray(0, count);
       spMapRowOff = tmpMapRowOff.subarray(0, count);
       spLight = tmpLight.subarray(0, count);
@@ -197,19 +202,25 @@ export function FooterEarth() {
       if (width <= 1 || height <= 1 || !imageBuffer || !pixels32) return;
       pixels32.fill(0);
       const angle = 0.1 + elapsed * 0.000018;
+      const sin14 = Math.sin(angle * 14), cos14 = Math.cos(angle * 14);
+      const sin5 = Math.sin(angle * 5), cos5 = Math.cos(angle * 5);
+      const sin31 = Math.sin(angle * 31), cos31 = Math.cos(angle * 31);
+      const sin71 = Math.sin(angle * 71), cos71 = Math.cos(angle * 71);
+      const sin24 = Math.sin(angle * 24), cos24 = Math.cos(angle * 24);
 
       for (let i = 0; i < sphereCount; i++) {
         const longitude = spBaseLon[i] + angle;
         const wrapped = (longitude * INV_TWO_PI + 1.5) % 1;
         const mapX = Math.floor(wrapped * mapWidth);
         const isLand = land[(spMapRowOff[i] + mapX) * 4 + 3] > 0;
+        const w = i * 10;
         const clouds =
-          Math.sin(longitude * 14 + spSinLat17[i]) +
-          Math.sin(spLat36[i] + longitude * 5) * 0.65 +
-          Math.sin(longitude * 31 - spLat23[i]) * 0.3 +
-          Math.sin(longitude * 71 + spLat53[i]) * 0.16;
+          spWaves[w] * cos14 + spWaves[w + 1] * sin14 +
+          (spWaves[w + 2] * cos5 + spWaves[w + 3] * sin5) * 0.65 +
+          (spWaves[w + 4] * cos31 + spWaves[w + 5] * sin31) * 0.3 +
+          (spWaves[w + 6] * cos71 + spWaves[w + 7] * sin71) * 0.16;
         const light = spLight[i];
-        const terrain = Math.sin(longitude * 24) * spSinLat29[i];
+        const terrain = (spWaves[w + 8] * cos24 + spWaves[w + 9] * sin24) * spSinLat29[i];
         const cloudDetail = Math.max(0, Math.min(0.12, (clouds - 0.8) * 0.12));
         const detail = (isLand ? 0.12 + terrain : 0) + cloudDetail;
         const brightness = Math.min(0.99, light * 0.8 + detail);

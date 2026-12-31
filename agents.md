@@ -745,6 +745,16 @@ Rules:
 
 Gotchas:
 
+- Workers serves `public/` and `/_next/static/` without running Next, so
+  `headers()` in `next.config.ts` does not reach those files. Set their cache
+  headers in `public/_headers`, and keep the two lists in step for Vercel.
+- `open-next.config.ts` needs its Durable Object queue
+  (`NEXT_CACHE_DO_QUEUE` in `wrangler.jsonc`). Without it, revalidated pages
+  stay frozen at their deploy-time content and are always served stale.
+  A failed GitHub fetch throws during a refresh so the last good page stays.
+- Client components on shared routes import brand glyphs from
+  `components/shared/brand-icons.tsx`, not `react-icons`, which would ship
+  every icon other routes use from the same set.
 - GitHub contributions use a stable GraphQL request body and a 15-minute
   revalidation interval, matching Insights and the visitor count. GitHub's
   default date range covers the last year through the current time; do not

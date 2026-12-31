@@ -13,7 +13,7 @@ import {
   Moon,
   Sun,
 } from "@/components/shared/site-icons";
-import { FaGithub } from "react-icons/fa6";
+import { FaGithub } from "@/components/shared/brand-icons";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";

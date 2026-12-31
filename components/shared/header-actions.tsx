@@ -14,7 +14,7 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { navigationConfig } from "@/config/navigation";
-import { FaGithub } from "react-icons/fa6";
+import { FaGithub } from "@/components/shared/brand-icons";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import styles from "./site-header.module.css";
 

@@ -7,7 +7,6 @@ import { ComponentHighlights } from "@/components/landing/component-highlights";
 import { Footer } from "@/components/landing/footer";
 import { GitHubSection } from "@/components/landing/github-section";
 import { Hero } from "@/components/landing/hero";
-import { Insights } from "@/components/landing/insights";
 import { ProfileBanner } from "@/components/landing/profile-banner";
 import { GitSkeleton } from "@/components/skeletons/github-skeleton";
 import { Skills } from "@/components/landing/skills";
@@ -59,7 +58,7 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
   }),
 );
 
-// Disabled sections (experience, services, workflow, contact) are intentionally
+// Disabled sections (experience, services, workflow, contact, insights) are intentionally
 // omitted here so Turbopack does not include their client chunks in `/` while
 // their sectionFlags remain false. Re-add a factory here when enabling one.
 const staticSections: Partial<
@@ -93,7 +92,6 @@ const staticSections: Partial<
     />
   ),
   certifications: () => <Certifications />,
-  insights: () => <Insights />,
   sponsors: () => <SponsorsSection />,
 };
 
