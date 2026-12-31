@@ -5,7 +5,6 @@ import {
   siteUrl,
   trazoColophonConfig as trazoColophon,
 } from "@/config/site-client";
-import { socialsConfig } from "@/config/socials";
 import type {
   AboutGreetings,
   AboutItem,
@@ -59,9 +58,6 @@ export const siteConfig: PortfolioConfig = {
     description:
       "Aditya builds SaaS products end to end and shares the product decisions, technical tradeoffs, mistakes, and lessons in public.",
     keywords: [
-      "SaaS MVP Developer",
-      "MVP Development",
-      "Founder Support",
       "Next.js",
       "React",
       "TypeScript",
@@ -165,76 +161,12 @@ export const siteConfig: PortfolioConfig = {
     insights: false,
     sponsors: true,
     experience: false,
-    services: false,
-    workflow: false,
     github: true,
-    contact: false,
   },
   banner: bannerClientConfig,
   about: {
     title: "Hello there !",
     body: aboutItems.map(({ lead, body }) => `${lead} ${body}`).join(" "),
-  },
-  services: {
-    title: "What I build best",
-    items: [
-      "Founder-led SaaS MVPs with auth, onboarding, payments, dashboards, and admin tools.",
-      "Internal tools and back-office workflows that need clear roles, clean data models, and fast delivery.",
-      "Next.js products that need one strong feature shipped or a messy flow rebuilt without overengineering.",
-    ],
-  },
-  workflow: {
-    title: "How I run a project",
-    items: [
-      {
-        label: "Scope",
-        description:
-          "We agree on one core workflow, fixed deliverables, and what is explicitly out of scope.",
-        icon: "scope",
-      },
-      {
-        label: "Communication",
-        description:
-          "You get short async updates, working demos, and clear blockers instead of vague progress.",
-        icon: "communication",
-      },
-      {
-        label: "Handoff",
-        description:
-          "I ship clean code, deployment support, and next-step recommendations after the first release.",
-        icon: "handoff",
-      },
-    ],
-  },
-  contact: {
-    title: "Follow the build, not just the launch",
-    description:
-      "On X, I share product progress, technical decisions, failed ideas, and the lessons that only appear after shipping.",
-    pricing: [
-      {
-        label: "Minimum engagement",
-        value: "$700",
-        note: "A good fit for smaller scoped builds, feature sprints, or setup work.",
-      },
-      {
-        label: "Typical MVP range",
-        value: "$2.5k-$5k",
-        note: "Most founder MVP builds land here once scope, integrations, and handoff are clear.",
-      },
-      {
-        label: "How pricing works",
-        value: "Final quote depends on scope",
-        note: "Complex workflows, billing, roles, and admin tooling push projects higher.",
-      },
-    ],
-    pricingRange: {
-      minPrice: 700,
-      maxPrice: 5000,
-      currency: "USD",
-    },
-    channels: socialsConfig.filter((item) =>
-      ["email", "x", "discord"].includes(item.id),
-    ),
   },
   bookmarks: {
     title: "Bookmarks",

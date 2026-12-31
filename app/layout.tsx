@@ -129,31 +129,6 @@ const jsonLd = {
         "PostgreSQL",
         "AWS",
       ],
-      makesOffer: {
-        "@type": "Offer",
-        name: "SaaS MVP Development",
-        description:
-          siteConfig.services.items[0] ??
-          "Founder-led SaaS MVP builds with auth, onboarding, payments, dashboards, and admin tools.",
-        url: siteConfig.meta.url,
-        ...(siteConfig.contact.pricingRange
-          ? {
-              priceCurrency: siteConfig.contact.pricingRange.currency,
-              priceSpecification: {
-                "@type": "PriceSpecification",
-                minPrice: siteConfig.contact.pricingRange.minPrice,
-                maxPrice: siteConfig.contact.pricingRange.maxPrice,
-                priceCurrency: siteConfig.contact.pricingRange.currency,
-              },
-            }
-          : {}),
-        itemOffered: {
-          "@type": "Service",
-          name: "Founder-Led SaaS MVP Development",
-          serviceType: "SaaS MVP Development",
-          description: siteConfig.services.items.join(" "),
-        },
-      },
       sameAs: [
         ...socialsConfig.flatMap((profile) =>
           profile.enabled !== false && profile.action === "external" && profile.href

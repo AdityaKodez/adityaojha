@@ -98,7 +98,7 @@ component.
 | File | Holds |
 | --- | --- |
 | `config/types.ts` | Every shared type, plus the `SectionId` union |
-| `config/site.ts` | The root `siteConfig` object, meta, personal info, section order, section flags, banner, about, services, workflow, contact |
+| `config/site.ts` | The root `siteConfig` object, meta, personal info, section order, section flags, banner, about |
 | `config/hero.ts` | `heroConfig`, hero copy |
 | `config/books.ts` | Bookshelf copy and ordered books, local covers, source URLs, and spine presentation |
 | `config/skills.ts` | `skillsSectionConfig` + `skillsConfig` |
@@ -152,11 +152,12 @@ All types live in `config/types.ts`.
   (certifications only), `icon` component.
 - **`ComponentDoc`**, `id`, `title`, `description`, `icon`, `demoPath`,
   `docPath`, `order`, `enabled`.
-- **`ContactConfig`**, `title`, `description`, `pricing` (label, value, note),
-  `channels` (reuses `SocialLink`).
 - **`PortfolioConfig`**, `meta`, `personal`, `sectionOrder`, `sectionFlags`,
-  `bookmarks`, `certifications`, `banner`, `about`, `services`, `workflow`,
-  `contact`.
+  `bookmarks`, `certifications`, `banner`, `about`.
+
+Aditya does not offer services or take work through this site. Keep offers,
+pricing and "hire me" copy out of pages, structured data, keywords and
+`llms.txt`. `tests/no-service-offer.test.ts` guards this.
 
 ## 8. Sections and flags
 
@@ -172,8 +173,8 @@ The home page is a loop, not a hand-written layout.
   `GITHUB_TOKEN` is present.
 - The current order is projects, socials, components, skills, about, sponsors,
   insights, github, testimonials, bookshelf, bookmarks, certifications. Work follows the hero so
-  visitors reach projects before the six social rows. Experience, services,
-  workflow and contact exist but are flagged off. The `sponsors`
+  visitors reach projects before the six social rows. Experience
+  and insights exist but are flagged off. The `sponsors`
   section has a heading band, short intro copy, wrapping 56px logo tiles with
   one invitation, and a thank-you note with the shared signature. Logo tiles and
   the invitation use inset rings, not borders. It is not an orbit or a grid of

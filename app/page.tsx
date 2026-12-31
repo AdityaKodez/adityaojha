@@ -58,7 +58,7 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
   }),
 );
 
-// Disabled sections (experience, services, workflow, contact, insights) are intentionally
+// Disabled sections (experience, insights) are intentionally
 // omitted here so Turbopack does not include their client chunks in `/` while
 // their sectionFlags remain false. Re-add a factory here when enabling one.
 const staticSections: Partial<

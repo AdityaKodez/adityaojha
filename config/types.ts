@@ -9,15 +9,12 @@ export type SectionId =
   | "testimonials"
   | "projects"
   | "experience"
-  | "services"
-  | "workflow"
   | "github"
   | "bookmarks"
   | "bookshelf"
   | "certifications"
   | "insights"
-  | "sponsors"
-  | "contact";
+  | "sponsors";
 
 export interface SectionFlags {
   [key: string]: boolean;
@@ -249,39 +246,6 @@ export interface ExperienceItem {
   highlights?: string[];
   order: number;
   enabled?: boolean;
-}
-
-export interface ListSectionConfig {
-  title: string;
-  items: string[];
-}
-
-export type WorkflowIcon = "scope" | "communication" | "handoff";
-
-export interface WorkflowItem {
-  label: string;
-  description: string;
-  icon?: WorkflowIcon;
-}
-
-export interface PricingAnchor {
-  label: string;
-  value: string;
-  note: string;
-}
-
-export interface ContactPricingRange {
-  minPrice: number;
-  maxPrice: number;
-  currency: string;
-}
-
-export interface ContactConfig {
-  title: string;
-  description: string;
-  pricing: PricingAnchor[];
-  pricingRange?: ContactPricingRange;
-  channels: SocialLink[];
 }
 
 export type LinkCardIcon = ComponentType<
@@ -555,12 +519,6 @@ export interface PortfolioConfig {
     switchAudioSrc: string;
   };
   about: AboutConfig;
-  services: ListSectionConfig;
-  workflow: {
-    title: string;
-    items: WorkflowItem[];
-  };
-  contact: ContactConfig;
 }
 
 

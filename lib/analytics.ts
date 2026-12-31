@@ -171,10 +171,6 @@ export type EventMap = {
     surface: "hero" | "tier" | "footer";
     cta: "checkout" | "claim";
   };
-  mvp_inquiry_clicked: {
-    source: string;
-    channel?: "x" | "email";
-  };
   sponsor_claim_submitted: {
     has_logo: boolean;
     has_url: boolean;
