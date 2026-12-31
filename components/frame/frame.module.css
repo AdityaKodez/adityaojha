@@ -72,6 +72,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
   text-decoration-color: var(--muted-foreground);
+  transition: text-decoration-color 0.2s var(--motion-ease-standard);
 }
 
 .linkUnderline:hover {
@@ -164,6 +165,17 @@
   font-weight: 400;
   text-decoration: none;
   flex: none;
+  transition: translate 0.25s var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.sponsor:hover {
+    translate: 0 -2px;
+  }
+}
+
+a.sponsor:focus-visible {
+  translate: 0 -2px;
 }
 
 .sponsor img {
@@ -182,6 +194,7 @@ a.sponsor:focus-visible img {
   color: var(--muted-foreground);
   font-size: 18px;
   line-height: 1;
+  transition: color 0.2s var(--motion-ease-standard);
 }
 
 a.sponsorPlus:hover {
@@ -202,13 +215,16 @@ a.sponsorPlus:hover {
 
 .links a {
   color: var(--foreground);
-  text-decoration: none;
-}
-
-.links a:hover {
   text-decoration: underline;
+  text-decoration-color: transparent;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.2s var(--motion-ease-standard);
+}
+
+.links a:hover,
+.links a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 .visitors {
@@ -221,6 +237,27 @@ a.sponsorPlus:hover {
   padding: 32px 0 130px;
   min-width: 0;
   font-size: 14px;
+}
+
+/* The page enters with a short fade and rise whenever a route mounts. The
+   navbar sits outside this wrapper, so its sticky and fixed positioning never
+   meets a transformed ancestor. `backwards` fill leaves no transform behind. */
+@media (prefers-reduced-motion: no-preference) {
+  .page,
+  .detailsAfter {
+    animation: pageIn 0.5s var(--motion-ease-standard) backwards;
+  }
+
+  .detailsAfter {
+    animation-delay: 0.08s;
+  }
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
 }
 
 /* The full letter remains above Work on small screens. */
@@ -360,7 +397,11 @@ a.sponsorPlus:hover {
 @media (prefers-reduced-motion: reduce) {
   .facePupil,
   .brand img,
-  .sponsor img {
+  .sponsor,
+  .sponsor img,
+  .sponsorPlus,
+  .linkUnderline,
+  .links a {
     transition: none;
   }
 }

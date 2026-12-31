@@ -42,7 +42,7 @@ export function ProjectCard({
     <Link
       href={getProjectCardHref(project.id)}
       aria-label={project.title}
-      className="group block rounded outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+      className="scroll-rise group block rounded outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
     >
       <ProjectPlate project={project} priority={priority} sizes={sizes} />
       <div className="mt-3.5 flex items-baseline gap-2.5 font-normal">

@@ -204,6 +204,20 @@ body {
   .micro-press:active {
     transform: scale(0.992);
   }
+  /* Scroll-linked entrance for cards and grid items: a short fade and rise as
+     the element enters the viewport. Pure CSS, so nothing is hidden before
+     hydration and browsers without scroll timelines simply skip it. Only
+     opacity and translate change, which stay on the compositor. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-rise {
+        animation: scroll-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 30%;
+      }
+    }
+  }
+
   .blueprint-bg {
     background-image:
       repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.015) 10px, rgba(0,0,0,0.015) 11px),
@@ -375,6 +389,13 @@ code[data-theme*=" "] span,
   50% { transform: rotate(10deg); }
   60% { transform: rotate(0deg); }
   100% { transform: rotate(0deg); }
+}
+
+@keyframes scroll-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }
 
 @keyframes marquee-left {

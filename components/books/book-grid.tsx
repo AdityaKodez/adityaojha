@@ -17,7 +17,7 @@ export function BookGrid({ books }: { books: readonly Book[] }) {
   return (
     <ul className="grid list-none grid-cols-2 items-end gap-x-[22px] gap-y-[34px] p-0 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
       {books.map((book) => (
-        <li key={book.id}>
+        <li key={book.id} className="scroll-rise">
           <a
             className="group block"
             href={book.sourceUrl}

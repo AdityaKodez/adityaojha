@@ -53,7 +53,7 @@ export async function SiteFrame({
         <Letter data={data} home={home} />
         <div className={styles.content}>
           <SiteNavbar placement="column" />
-          {children}
+          <div className={styles.page}>{children}</div>
           {!home ? (
             <div className={styles.detailsAfter}>
               <div>

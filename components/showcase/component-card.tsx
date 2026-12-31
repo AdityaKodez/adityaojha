@@ -39,7 +39,7 @@ export function ComponentCard({ component }: { component: ComponentDoc }) {
   };
 
   return (
-    <article className={styles.tray}>
+    <article className={`scroll-rise ${styles.tray}`}>
       <div className={styles.stage}>
         <LiveStage id={id} title={title} />
         <Link
