@@ -1,10 +1,12 @@
 import type { SVGProps } from "react";
 
+import { spriteVersions } from "./site-icon-versions";
+
 export type SiteIconProps = SVGProps<SVGSVGElement> & {
   size?: number | string;
 };
 
-type IconSprite = "site-icons" | "sponsor-icons" | "extra-icons";
+type IconSprite = keyof typeof spriteVersions;
 
 // Scope the pre-built Scribbles sprites to site controls, never a global icon provider.
 // Registry components, demos, brand marks, and custom stickers keep their icons.
@@ -21,7 +23,7 @@ function createSiteIcon(id: string, sprite: IconSprite) {
         focusable="false"
         {...props}
       >
-        <use href={`/icons/${sprite}.svg#${id}`} />
+        <use href={`/icons/${sprite}.svg?v=${spriteVersions[sprite]}#${id}`} />
       </svg>
     );
   };
