@@ -123,6 +123,11 @@ describe("frame visual system", () => {
     assert.match(frame, /\.content\s*\{[^}]*--content-top:\s*32px;/);
     assert.match(navbar, /\.barRow\s*\{[^}]*top:\s*var\(--content-top\);/);
   });
+
+  it("keeps the letter out of its own scroll container", () => {
+    const css = readFileSync("components/frame/frame.module.css", "utf8");
+    assert.doesNotMatch(css, /\.letter\s*\{[^}]*overflow(?:-y)?:\s*(auto|scroll)/);
+  });
 });
 
 describe("frame supporters", () => {

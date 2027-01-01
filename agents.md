@@ -147,7 +147,7 @@ Deliberately **excluded**, leave these as authored:
 
 ## 12. Typography
 
-Use Figtree 300 for reading, 400 for links and 500 for headings and controls. Use Quicksand 700 through `--font-display` for Aditya's name. The letter is 20px on desktop and 19px on phones. Use Geist Mono for code, Caveat for 404 notes and the letter's handwritten note, and DM Sans and Instrument Serif inside component previews only. The letter's signature is Mrs Saint Delafield converted to SVG outlines in `components/landing/signature.tsx`, so it loads no font.
+Use Figtree 300 for reading, 400 for links and 500 for headings and controls. Use Quicksand 700 through `--font-display` for Aditya's name. The desktop letter scales its spacing and body text (14px to 20px) with viewport height. Keep it sticky above 430px of viewport height and never give it an independent scroll area. On phones the letter stays at 19px. Use Geist Mono for code, Caveat for 404 notes and the letter's handwritten note, and DM Sans and Instrument Serif inside component previews only. The letter's signature is Mrs Saint Delafield converted to SVG outlines in `components/landing/signature.tsx`, so it loads no font.
 
 ## 13. Markdown rendering
 
