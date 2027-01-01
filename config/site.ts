@@ -59,7 +59,7 @@ export const siteConfig: PortfolioConfig = {
       url: "/opengraph-image",
       width: 1200,
       height: 630,
-      alt: "A letter from Aditya Ojha with the ao logo and his signature on white",
+      alt: "The black ao logo on white",
     },
     twitterCreator: "@AdiKodez",
     icon: "/favicon.svg",
