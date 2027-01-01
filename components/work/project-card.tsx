@@ -38,9 +38,9 @@ function StarIcon() {
 
 /* One work card, in the same shape as the component cards: a Wash tray
    holding the plate as its stage, a round open arrow over the plate, then
-   the name, year, stars and description. The whole card is a single link
-   whose accessible name is only the project name, so the details below stay
-   part of the visual row without reading out loud twice. */
+   the name, year, stars and description. The title link stretches over the
+   whole card and opens the project page, and its accessible name is only the
+   project name. The arrow sits above it and opens the live site directly. */
 export function ProjectCard({
   project,
   stars,
@@ -53,26 +53,36 @@ export function ProjectCard({
   sizes: string;
 }) {
   return (
-    <Link
-      href={getProjectCardHref(project.id)}
-      aria-label={project.title}
-      className={`scroll-rise group ${styles.tray}`}
-    >
+    <div className={`scroll-rise group ${styles.tray}`}>
       <div className={styles.stage}>
         <ProjectPlate project={project} priority={priority} sizes={sizes} />
-        <span className={styles.openButton} aria-hidden="true">
-          <ArrowUpRight size={16} />
-        </span>
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${project.title} live site`}
+            className={styles.openButton}
+          >
+            <ArrowUpRight size={16} />
+          </a>
+        ) : (
+          <span className={styles.openButton} aria-hidden="true">
+            <ArrowUpRight size={16} />
+          </span>
+        )}
       </div>
       <div className={styles.footer}>
         <h2 className={styles.title}>
-          {project.title}
+          <Link href={getProjectCardHref(project.id)} className={styles.cardLink}>
+            {project.title}
+          </Link>
         </h2>
         <span className="text-[15px] font-light text-muted-foreground">
           {project.year}
         </span>
         {stars !== null && shouldShowStars(stars) ? (
-          <span className="ml-auto flex items-center gap-1.5 text-[15px] font-light text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground">
+          <span className="ml-auto flex items-center gap-1.5 text-[15px] font-light text-muted-foreground group-hover:text-foreground group-focus-within:text-foreground">
             <StarIcon />
             {formatStars(stars)}
           </span>
@@ -81,6 +91,6 @@ export function ProjectCard({
       <p className={styles.description}>
         {project.description}
       </p>
-    </Link>
+    </div>
   );
 }

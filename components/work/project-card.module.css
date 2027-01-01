@@ -2,6 +2,7 @@
    plate as a Paper-radius stage inside it, and the caption underneath. No
    borders, rings or shadows, only the keyboard focus outline. */
 .tray {
+  position: relative;
   display: block;
   min-width: 0;
   border-radius: 22px;
@@ -9,23 +10,44 @@
   padding: 10px;
 }
 
-.tray:focus-visible {
+.tray:has(.cardLink:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-.stage {
-  position: relative;
-  isolation: isolate;
+/* The title link covers the whole card, so any click opens the project page. */
+.cardLink {
+  outline: none;
 }
 
-/* Same round open arrow as the component cards. The whole card is the link,
-   so the arrow is only a visual cue. */
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* The stage paints above the card link so the arrow stays on top, but lets
+   clicks through to the link everywhere except the arrow. */
+.stage {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.stage .openButton {
+  pointer-events: auto;
+}
+
+/* Same round open arrow as the component cards. It sits above the card
+   link and opens the live site in a new tab. */
 .openButton {
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   width: 36px;
   height: 36px;
@@ -40,7 +62,8 @@
 }
 
 .tray:hover .openButton,
-.tray:focus-visible .openButton {
+.tray:has(.cardLink:focus-visible) .openButton,
+.openButton:focus-visible {
   background-color: var(--foreground);
   color: var(--background);
 }
@@ -61,7 +84,7 @@
 }
 
 .tray:hover .title,
-.tray:focus-visible .title {
+.tray:has(.cardLink:focus-visible) .title {
   text-decoration: underline;
 }
 
@@ -72,6 +95,11 @@
   font-weight: 300;
   line-height: 1.4;
   text-wrap: pretty;
+}
+
+.openButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -87,7 +115,7 @@
   fill-opacity: 0;
 }
 
-:global(.group:focus-visible) .star {
+:global(.group:focus-within) .star {
   color: var(--star-gold);
   fill-opacity: 1;
 }
@@ -114,11 +142,11 @@
     transition: fill-opacity var(--motion-duration-fast) var(--motion-ease-standard);
   }
 
-  :global(.group:focus-visible) .starShape {
+  :global(.group:focus-within) .starShape {
     animation: hop 400ms var(--motion-ease-standard);
   }
 
-  :global(.group:focus-visible) .glint {
+  :global(.group:focus-within) .glint {
     animation: sparkle 420ms var(--motion-ease-standard) var(--delay, 0ms);
   }
 
