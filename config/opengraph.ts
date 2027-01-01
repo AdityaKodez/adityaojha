@@ -1,8 +1,9 @@
 export const openGraphConfig = {
   // Resolved colors for the image renderer, which has no CSS cascade.
   colors: {
-    background: "rgb(0, 0, 0)",
-    foreground: "rgb(255, 255, 255)",
+    background: "rgb(255, 255, 255)",
+    foreground: "rgb(0, 0, 0)",
+    muted: "rgb(102, 102, 102)",
   },
   routes: {
     components: {

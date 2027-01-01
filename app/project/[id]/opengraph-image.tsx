@@ -24,5 +24,5 @@ export default async function Image({
   );
   if (!project) notFound();
 
-  return renderOgCard(project.title);
+  return renderOgCard(project.title, project.tagline);
 }
