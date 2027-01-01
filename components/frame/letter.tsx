@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 import { LetterDetails } from "./letter-details";
 import { PresenceLine } from "./presence-line";
-import { StickyLetter } from "./sticky-letter";
 import styles from "./frame.module.css";
 import links from "./letter-links.module.css";
 
@@ -105,7 +104,7 @@ export function Letter({ data, home, className }: LetterProps) {
   );
 
   return (
-    <StickyLetter className={cn(styles.letter, className)}>
+    <header className={cn(styles.letter, className)}>
       <div className={styles.me}>
         <div>
           {home ? (
@@ -123,6 +122,6 @@ export function Letter({ data, home, className }: LetterProps) {
         <Signature className={styles.signature} animate={home} />
       </div>
       <LetterDetails visitors={data.visitors} home={home} />
-    </StickyLetter>
+    </header>
   );
 }

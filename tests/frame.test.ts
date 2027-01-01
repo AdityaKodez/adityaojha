@@ -113,7 +113,15 @@ describe("frame visual system", () => {
     const css = readFileSync("components/frame/frame.module.css", "utf8");
     assert.match(css, /height:\s*clamp\(220px, 32vh, 320px\)/);
     assert.match(css, /--d:\s*min\(30vw, 36vh\)/);
-    assert.match(css, /padding:\s*32px 0 72px/);
+    assert.match(css, /padding:\s*var\(--content-top\) 0 72px/);
+  });
+
+  it("pins the desktop letter and navbar at their initial positions", () => {
+    const frame = readFileSync("components/frame/frame.module.css", "utf8");
+    const navbar = readFileSync("components/frame/site-navbar.module.css", "utf8");
+    assert.match(frame, /\.letter\s*\{[^}]*position:\s*sticky;\s*top:\s*0;/);
+    assert.match(frame, /\.content\s*\{[^}]*--content-top:\s*32px;/);
+    assert.match(navbar, /\.barRow\s*\{[^}]*top:\s*var\(--content-top\);/);
   });
 });
 
