@@ -4,7 +4,7 @@
 
 .barRow {
   position: sticky;
-  top: 20px;
+  top: var(--content-top);
   z-index: 40;
   display: flex;
   align-items: center;

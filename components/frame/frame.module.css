@@ -18,7 +18,7 @@
 
 .letter {
   position: sticky;
-  top: auto;
+  top: 0;
   /* The details follow the letter down to the bottom of the window, but no
      further than 880px, so tall screens do not open a gap above them. */
   min-height: min(100vh, 880px);
@@ -28,6 +28,18 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+@media (min-width: 821px) {
+  /* Keep long letters reachable without moving them with the project grid.
+     Leave room for focus outlines and hover previews inside the scroll area. */
+  .letter {
+    max-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
 }
 
 /* Short pages: the letter keeps its natural height, so the page and the
@@ -273,7 +285,8 @@
 }
 
 .content {
-  padding: 32px 0 72px;
+  --content-top: 32px;
+  padding: var(--content-top) 0 72px;
   min-width: 0;
   font-size: 14px;
 }
@@ -400,7 +413,7 @@
     display: none;
   }
   .content {
-    padding: 32px 0 48px;
+    padding-bottom: 48px;
   }
   .pageSwitch .detailsAfter {
     display: grid;
