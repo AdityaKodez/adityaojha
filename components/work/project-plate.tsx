@@ -3,12 +3,14 @@ import Image from "next/image";
 import { getPainting } from "@/config/paintings";
 import type { Project } from "@/config/types";
 
+import { PlateFrame } from "./plate-frame";
 import styles from "./project-plate.module.css";
 
 /* The plate is the painting with the project screenshot on top, shared by
    the home grid and the project page. The painting is decorative SVG drawn
    by scripts/paint-plates.mjs, so it skips the image optimizer. A project
-   without one gets the plain muted frame. */
+   without one gets the plain muted frame. PlateFrame keeps the frame hidden
+   until its images have loaded, then fades it in as one piece. */
 export function ProjectPlate({
   project,
   priority,
@@ -22,7 +24,7 @@ export function ProjectPlate({
 
   return (
     <div className={styles.plate}>
-      <div className={styles.frame}>
+      <PlateFrame className={styles.frame}>
         {painting ? (
           <Image
             src={painting.src}
@@ -47,7 +49,7 @@ export function ProjectPlate({
           sizes={sizes}
           className={styles.shot}
         />
-      </div>
+      </PlateFrame>
     </div>
   );
 }
