@@ -270,6 +270,15 @@
   font-size: 14px;
 }
 
+.page {
+  scroll-margin-top: 100px;
+}
+
+.page:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 5px;
+}
+
 /* The page enters with a short fade and rise whenever a route mounts. The
    navbar sits outside this wrapper, so its sticky and fixed positioning never
    meets a transformed ancestor. `backwards` fill leaves no transform behind. */

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -26,6 +27,12 @@ import styles from "./site-navbar.module.css";
 
 const SMALL_QUERY = "(max-width: 820px)";
 
+const SiteCommandPalette = dynamic(() =>
+  import("@/components/shared/site-command-palette").then(
+    (mod) => mod.SiteCommandPalette,
+  ),
+);
+
 function Eye() {
   return (
     <span data-eye-pupil="" aria-hidden="true" className={styles.eyeInner} />
@@ -36,7 +43,7 @@ function Eye() {
  * The stretch navbar. The "a" holds the tabs: open at the top, closing on
  * scroll down and opening on scroll up, on press or on keyboard focus. The
  * "o" switches the theme with a blink. On phones the bar sits at the bottom
- * and grows upwards into a menu with a sound control. Without
+ * and grows upwards into a menu with search and sound controls. Without
  * JavaScript the server-rendered open state stays, so every link works.
  */
 export function SiteNavbar({
@@ -52,6 +59,8 @@ export function SiteNavbar({
   /* Rendered open so a browser without JavaScript keeps every link. */
   const [open, setOpen] = useState(true);
   const [ready, setReady] = useState(false);
+  const [palette, setPalette] = useState<"unloaded" | "open" | "closed">("unloaded");
+  const returnFocus = useRef<HTMLElement | null>(null);
   const openRef = useRef(open);
   const manuallyClosed = useRef(false);
 
@@ -146,31 +155,65 @@ export function SiteNavbar({
     [resolvedTheme, setTheme],
   );
 
-  /* D switches the theme. */
+  const openPalette = useCallback(() => {
+    const small = window.matchMedia(SMALL_QUERY).matches;
+    returnFocus.current = small && openRef.current
+      ? barRef.current?.querySelector("[data-eye=menu]") ?? null
+      : document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (small) applyOpen(false);
+    playSound("search");
+    setPalette("open");
+  }, [applyOpen]);
+
+  const closePalette = useCallback(() => {
+    setPalette("closed");
+    returnFocus.current?.focus({ preventScroll: true });
+  }, []);
+
+  /* Keep the palette chunk off the initial page. The navbar owns its shortcut. */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      const search = (event.metaKey || event.ctrlKey) && !event.altKey &&
+        !event.shiftKey && event.key.toLowerCase() === "k";
+      if (palette === "open") {
+        if (search) {
+          event.preventDefault();
+          closePalette();
+        }
+        return;
+      }
       if (
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement ||
+        document.querySelector('[role="dialog"][data-state="open"]') ||
         (event.target as HTMLElement | null)?.isContentEditable
       ) {
+        return;
+      }
+      if (search) {
+        event.preventDefault();
+        openPalette();
         return;
       }
       if (
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
-        !event.repeat &&
         event.key.toLowerCase() ===
           bannerClientConfig.themeShortcut.toLowerCase()
       ) {
-        event.preventDefault();
-        toggleTheme("shortcut_key");
+        // Snake can register its window listener after ours. Give it the
+        // entire key event to claim D before switching the site theme.
+        requestAnimationFrame(() => {
+          if (!event.defaultPrevented) toggleTheme("shortcut_key");
+        });
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleTheme]);
+  }, [closePalette, openPalette, palette, toggleTheme]);
 
   /* Focus inside the bar keeps it open; choosing an item closes the menu. */
   const onFocusCapture = () => {
@@ -189,70 +232,89 @@ export function SiteNavbar({
   const sorted = navigationItems.slice().sort((a, b) => a.order - b.order);
 
   return (
-    <div
-      ref={barRef}
-      className={cn(
-        styles.navbar,
-        placement === "page" && styles.standalone,
-        open && styles.open,
-      )}
-      data-ready={ready ? "" : undefined}
-      onFocusCapture={onFocusCapture}
-    >
-      <div className={styles.a}>
+    <>
+      <div
+        ref={barRef}
+        className={cn(
+          styles.navbar,
+          placement === "page" && styles.standalone,
+          open && styles.open,
+        )}
+        data-ready={ready ? "" : undefined}
+        onFocusCapture={onFocusCapture}
+      >
+        <div className={styles.a}>
+          <button
+            type="button"
+            data-eye="menu"
+            className={styles.eye}
+            aria-label={navigationConfig.menu}
+            aria-expanded={open}
+            onClick={toggleMenu}
+          >
+            <Eye />
+          </button>
+          <div className={styles.fold} inert={!open}>
+            <div className={styles.foldInner}>
+              <nav aria-label={navigationConfig.label} className="contents">
+                {sorted.map((item) => {
+                  const active = isNavigationItemActive(item, pathname);
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={styles.link}
+                      onClick={onNavigate}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.search}
+                    aria-label={navigationConfig.search}
+                    aria-haspopup="dialog"
+                    aria-keyshortcuts="Control+k Meta+k"
+                    title={navigationConfig.searchTooltip}
+                    onClick={openPalette}
+                  >
+                    {navigationConfig.search}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.sound}
+                    aria-label="Sound effects"
+                    aria-pressed={soundsEnabled}
+                    title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
+                    onClick={() => setSoundsEnabled(!soundsEnabled)}
+                  >
+                    <SoundIcon size={21} />
+                  </button>
+                </div>
+              </nav>
+            </div>
+          </div>
+        </div>
         <button
           type="button"
-          data-eye="menu"
-          className={styles.eye}
-          aria-label={navigationConfig.menu}
-          aria-expanded={open}
-          onClick={toggleMenu}
+          data-eye="theme"
+          className={styles.o}
+          aria-label={bannerClientConfig.themeToggleLabel}
+          title={bannerClientConfig.themeTooltip}
+          onClick={() => toggleTheme("button")}
         >
           <Eye />
         </button>
-        <div className={styles.fold} inert={!open}>
-          <div className={styles.foldInner}>
-            <nav aria-label={navigationConfig.label} className="contents">
-              {sorted.map((item) => {
-                const active = isNavigationItemActive(item, pathname);
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={styles.link}
-                    onClick={onNavigate}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.sound}
-                  aria-label="Sound effects"
-                  aria-pressed={soundsEnabled}
-                  title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
-                  onClick={() => setSoundsEnabled(!soundsEnabled)}
-                >
-                  <SoundIcon size={21} />
-                </button>
-              </div>
-            </nav>
-          </div>
-        </div>
       </div>
-      <button
-        type="button"
-        data-eye="theme"
-        className={styles.o}
-        aria-label={bannerClientConfig.themeToggleLabel}
-        title={bannerClientConfig.themeTooltip}
-        onClick={() => toggleTheme("button")}
-      >
-        <Eye />
-      </button>
-    </div>
+      {palette !== "unloaded" && (
+        <SiteCommandPalette
+          open={palette === "open"}
+          onOpenChange={(next) => (next ? openPalette() : closePalette())}
+        />
+      )}
+    </>
   );
 }

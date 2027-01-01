@@ -111,6 +111,8 @@
 }
 
 .a .eye:focus-visible,
+.link:focus-visible,
+.search:focus-visible,
 .sound:focus-visible,
 .o:focus-visible {
   outline: 2px solid var(--background);
@@ -203,6 +205,16 @@
   transition: opacity 0.2s var(--motion-ease-standard);
 }
 
+.search {
+  display: none;
+  color: inherit;
+  opacity: 0.6;
+  white-space: nowrap;
+  transition: opacity 0.2s var(--motion-ease-standard);
+}
+
+.search:hover,
+.search:focus-visible,
 .sound:hover,
 .sound:focus-visible {
   opacity: 1;
@@ -213,6 +225,7 @@
   .foldInner,
   .eyeInner,
   .link,
+  .search,
   .sound,
   .o {
     transition: none;
@@ -274,10 +287,21 @@
 
   .actions {
     align-self: stretch;
-    padding: 0 12px;
+    padding: 0 12px 0 0;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    padding: 0 12px 0 24px;
+    font-size: 27px;
+    font-weight: 300;
+    height: 52px;
   }
 
   .sound {
+    width: 52px;
     height: 52px;
   }
 }

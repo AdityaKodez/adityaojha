@@ -49,14 +49,15 @@ export async function SiteFrame({
 
   return (
     <>
-      <main
-        id="main-content"
+      <div
         className={cn(styles.wrap, home && styles.home, switchClass)}
       >
         <Letter data={data} home={home} />
         <div className={styles.content}>
           <SiteNavbar placement="column" />
-          <div className={styles.page}>{children}</div>
+          <main id="main-content" tabIndex={-1} className={styles.page}>
+            {children}
+          </main>
           {!home ? (
             <div className={styles.detailsAfter}>
               <div>
@@ -69,7 +70,7 @@ export async function SiteFrame({
             </div>
           ) : null}
         </div>
-      </main>
+      </div>
       <SleepingFace />
     </>
   );

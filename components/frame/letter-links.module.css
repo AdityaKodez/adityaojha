@@ -175,8 +175,8 @@
   rotate: 12deg;
 }
 
-/* At intermediate widths the sentence fits on one line with X at the edge. */
-@media (min-width: 440px) and (max-width: 580px) {
+/* Put the note below X when there isn't room beside it. */
+@media (max-width: 350px), (min-width: 440px) and (max-width: 580px) {
   .note {
     top: 100%;
     left: auto;

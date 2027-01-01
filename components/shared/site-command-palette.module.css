@@ -1,0 +1,181 @@
+/* The portal lives outside the frame. Scope the tray to site search so
+   the installable palette and its live preview keep their own styling. */
+.palette {
+  width: min(520px, 100%);
+  max-width: none;
+  max-height: min(520px, 100dvh - 48px);
+  border-radius: 26px;
+  background: var(--muted);
+  color: var(--foreground);
+  box-shadow: none;
+  font-weight: 400;
+}
+
+/* Keep the input in place as filtering changes the number of rows. */
+[role="dialog"]:has(> .palette) {
+  align-items: start;
+  justify-items: center;
+  padding: clamp(16px, (100dvh - 520px) * 0.4, 18dvh) 12px 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.palette [cmdk-root] > div:has(> [cmdk-input]) {
+  padding: 0 20px;
+  gap: 12px;
+}
+
+.palette [cmdk-input] {
+  min-width: 0;
+  height: 64px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.palette [cmdk-input]::placeholder,
+.palette [cmdk-root] > div > svg {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.palette [cmdk-root] > div > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.palette [cmdk-root] button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.palette [cmdk-list] {
+  margin: 0 10px;
+  padding: 8px;
+  background: var(--background);
+  border-radius: 17px;
+  box-shadow: none;
+}
+
+.palette [cmdk-group-heading] {
+  padding: 10px 12px 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.palette [cmdk-group] + [cmdk-group]:not([hidden]) {
+  margin-top: 6px;
+}
+
+.palette [cmdk-item] {
+  height: 44px;
+  padding-inline: 12px;
+  gap: 12px;
+  border-radius: 11px;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.palette [cmdk-item] > span:first-child {
+  width: 24px;
+  height: 24px;
+  opacity: 1;
+}
+
+.palette [cmdk-item] :is(svg, img) {
+  width: 20px;
+  height: 20px;
+}
+
+.palette [cmdk-item] svg[fill-rule="evenodd"] {
+  width: 24px;
+  height: 12px;
+}
+
+.palette [cmdk-item] > span:nth-child(3) {
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  padding: 0;
+}
+
+.palette [cmdk-item][data-selected="true"] {
+  background: var(--muted);
+}
+
+.palette [cmdk-item][data-selected="true"]:not(:has(> svg))::after {
+  content: "↵";
+  color: var(--muted-foreground);
+  font-size: 18px;
+}
+
+.palette [cmdk-empty] {
+  padding: 36px 18px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.palette [cmdk-list] + div {
+  padding: 14px 20px;
+  font-size: 13px;
+}
+
+.palette [cmdk-list] + div span span {
+  height: 20px;
+  border-radius: 6px;
+}
+
+.feedback:not(:empty) {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 60;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 10px 18px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+  .feedback:not(:empty) {
+    bottom: 88px;
+  }
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .palette {
+    max-height: min(540px, 100dvh - 40px);
+    padding-bottom: 10px;
+  }
+
+  .palette [cmdk-root] > div:has(> [cmdk-input]) {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+
+  .palette [cmdk-input] {
+    font-size: 16px;
+    height: 56px;
+  }
+
+  .palette [cmdk-input] + span,
+  .palette [cmdk-list] + div,
+  .palette [cmdk-item][data-selected="true"]::after {
+    display: none;
+  }
+
+  .palette [cmdk-item] {
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette * {
+    transition: none;
+  }
+}

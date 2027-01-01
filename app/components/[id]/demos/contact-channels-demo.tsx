@@ -23,7 +23,6 @@ const sampleChannels = [
     action: "copy" as const,
     copyValue: "hi@example.com",
     tooltip: "copy email",
-    shortcutKey: "e",
     icon: <FaMailchimp className="size-4" />,
   },
   {
@@ -54,11 +53,17 @@ const sampleChannels = [
 export function ContactChannelsDemo({
   copySoundSrc,
   columns = 2,
-}: Partial<ContactChannelsProps> = {}) {
+  shortcuts = true,
+}: Partial<ContactChannelsProps> & { shortcuts?: boolean } = {}) {
+  const items = shortcuts
+    ? sampleChannels.map((item) =>
+        item.id === "email" ? { ...item, shortcutKey: "e" } : item,
+      )
+    : sampleChannels;
   return (
     <div className="w-full max-w-xl">
       <ContactChannels
-        items={sampleChannels}
+        items={items}
         columns={columns}
         copySoundSrc={copySoundSrc}
       />

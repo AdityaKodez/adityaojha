@@ -157,7 +157,10 @@ export function LiveStage({ id, title }: { id: string; title: string }) {
               style={{ transform: scale < 1 ? `scale(${scale})` : undefined }}
             >
               <DemoErrorBoundary key={id}>
-                <ComponentDemo id={id} />
+                <ComponentDemo
+                  id={id}
+                  props={id === "contact-channels" ? { shortcuts: false } : undefined}
+                />
               </DemoErrorBoundary>
             </div>
           </div>
