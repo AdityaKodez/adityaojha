@@ -73,6 +73,34 @@ describe("frame navigation", () => {
   });
 });
 
+describe("navbar eye gestures", () => {
+  it("detects quick horizontal and vertical shakes and allows time to recover", async () => {
+    const { createShakeDetector } = await import("@/components/frame/pointer-shake");
+    const shake = createShakeDetector();
+    const sweep = [0, 80, 0, 80, 0];
+    assert.deepEqual(
+      sweep.map((x, i) => shake(x, 0, i * 90)),
+      [false, false, false, false, true],
+    );
+    assert.ok(sweep.every((y, i) => !shake(0, y, 500 + i * 90)));
+    assert.deepEqual(
+      sweep.map((y, i) => shake(0, y, 2500 + i * 90)),
+      [false, false, false, false, true],
+    );
+  });
+
+  it("ignores jitter, one-way sweeps and leisurely reversals", async () => {
+    const { createShakeDetector } = await import("@/components/frame/pointer-shake");
+    const shake = createShakeDetector();
+    for (let i = 0; i < 60; i++) {
+      assert.equal(shake(i * 16, i % 2 ? 12 : 0, i * 10), false);
+    }
+    for (let i = 0; i < 8; i++) {
+      assert.equal(shake(i % 2 ? 400 : 0, 0, 1000 + i * 380), false);
+    }
+  });
+});
+
 describe("frame visual system", () => {
   it("uses Quicksand for Aditya's name", () => {
     assert.match(readFileSync("app/layout.tsx", "utf8"), /Quicksand/);

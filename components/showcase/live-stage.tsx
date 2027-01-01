@@ -144,6 +144,7 @@ export function LiveStage({ id, title }: { id: string; title: string }) {
         <div className={styles.measure}>
           <div
             className={styles.scaled}
+            data-ready={layoutHeight === null ? "false" : "true"}
             style={
               layoutHeight === null
                 ? undefined

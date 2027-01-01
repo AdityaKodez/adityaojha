@@ -2,6 +2,7 @@ import { projectsConfig } from "@/config/projects";
 import { getRepoStars } from "@/lib/github/stars";
 
 import { ProjectCard } from "./project-card";
+import styles from "./project-grid.module.css";
 
 /* The work grid is two columns from 1080px and one below. The sizes hint
    mirrors the frame's column widths in the shared layout: under 820px the
@@ -28,7 +29,7 @@ export async function ProjectGrid() {
     <section
       id="projects"
       aria-label="Work"
-      className="scroll-mt-24 grid grid-cols-1 gap-x-[26px] gap-y-[46px] min-[1080px]:grid-cols-2"
+      className={`${styles.grid} scroll-mt-24 grid grid-cols-1 gap-5 min-[1080px]:grid-cols-2`}
     >
       {projects.map((project, index) => (
         <ProjectCard

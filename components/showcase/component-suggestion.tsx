@@ -321,7 +321,7 @@ function SuggestionDialog({
                     : "right"
               }
               className={cn(
-                "transition-transform duration-300 ease-out",
+                "transition-transform duration-(--motion-duration-slow) ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
                 status === "success"
                   ? "size-14 rotate-3"
                   : isFormActive

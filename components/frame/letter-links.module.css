@@ -1,0 +1,253 @@
+.link {
+  position: relative;
+  white-space: nowrap;
+  font-weight: 400;
+  text-decoration: none;
+  --ink: color-mix(in srgb, var(--pigment) 66%, var(--foreground));
+}
+
+.products {
+  --pigment: #ed9120;
+}
+
+.components {
+  --pigment: #4285ee;
+}
+
+.share {
+  --pigment: #ed5085;
+}
+
+.live {
+  --pigment: #23a55a;
+}
+
+.liveName {
+  font-weight: 400;
+}
+
+/* Slide the solid half over the dashes within a single one-pixel rule. */
+.line {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.line::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -100%;
+  background:
+    linear-gradient(to right, var(--ink) 50%, transparent 50%),
+    repeating-linear-gradient(to right, var(--pigment) 0 3px, transparent 3px 5px);
+  opacity: var(--show, 0.7);
+  translate: var(--sweep, 0) 0;
+}
+
+.preview,
+.note {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  width: max-content;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--show, 0);
+}
+
+.preview {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.products .preview {
+  bottom: 100%;
+  left: 65%;
+}
+
+.components .preview {
+  top: calc(100% + 2px);
+  --lift: -0.65em;
+}
+
+.live .preview {
+  bottom: 100%;
+}
+
+/* Fit the paragraph gap when the star count doesn't add another line. */
+.components:last-child .preview {
+  font-size: 0.52em;
+}
+
+@media (min-width: 440px) and (max-width: 580px) {
+  .components .preview {
+    font-size: 0.55em;
+  }
+}
+
+.preview img {
+  position: relative;
+  flex: none;
+  top: var(--rise, 0);
+  rotate: var(--tilt, 0deg);
+}
+
+.products img {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.12em;
+  border-radius: 30%;
+  background: white;
+  box-shadow: 0 1px 4px #0003, 0 3px 8px #0001;
+}
+
+.products img[data-tone="light"] {
+  background: #24232e;
+  border: 2px solid white;
+}
+
+.preview img + img {
+  margin-left: -0.26em;
+}
+
+.preview img:first-child {
+  --tilt: -13deg;
+  --from: 65%;
+}
+
+.preview img:last-child {
+  --tilt: 13deg;
+  --from: -65%;
+}
+
+.products img:nth-child(2) {
+  --tilt: -7deg;
+  --rise: -0.2em;
+  --from: 35%;
+}
+
+.products img:nth-child(4) {
+  --tilt: 7deg;
+  --rise: -0.2em;
+  --from: -35%;
+}
+
+.products img:nth-child(3) {
+  --rise: -0.32em;
+  z-index: 1;
+}
+
+.components img {
+  width: 2em;
+}
+
+.components img:nth-child(2) {
+  width: 2.4em;
+  --rise: 0.28em;
+}
+
+.live img {
+  width: 1.9em;
+}
+
+.live .art {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 24%;
+  object-fit: cover;
+  box-shadow: 0 1px 4px #0003, 0 3px 8px #0001;
+}
+
+.note {
+  left: calc(100% + 0.55em);
+  top: 20%;
+  gap: 0.18em;
+  rotate: -7deg;
+  color: var(--ink);
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.note img {
+  rotate: 12deg;
+}
+
+/* At intermediate widths the sentence fits on one line with X at the edge. */
+@media (min-width: 440px) and (max-width: 580px) {
+  .note {
+    top: 100%;
+    left: auto;
+    right: 0;
+    flex-direction: row-reverse;
+  }
+
+  .note svg {
+    scale: -1 1;
+  }
+}
+
+.link:focus-visible {
+  --show: 1;
+  --sweep: 50%;
+  --rest: 0 0;
+  color: var(--ink);
+}
+
+.components:focus-visible ~ .stars {
+  opacity: 0;
+}
+
+/* "Say hi!" lands where the live sentence continues, so the sentence steps aside. */
+.share:focus-visible ~ .presence {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    --show: 1;
+    --sweep: 50%;
+    --rest: 0 0;
+    color: var(--ink);
+  }
+
+  .components:hover ~ .stars {
+    opacity: 0;
+  }
+
+  .share:hover ~ .presence {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stars,
+  .presence,
+  .line::before,
+  .preview,
+  .note,
+  .preview img,
+  .note img {
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      translate 360ms var(--motion-ease-standard);
+  }
+
+  .preview img,
+  .note,
+  .note img {
+    translate: var(--rest, var(--from, 0) var(--lift, 0.65em));
+  }
+
+  .presence {
+    animation: presenceIn 0.4s var(--motion-ease-standard) backwards;
+  }
+}
+
+@keyframes presenceIn {
+  from {
+    opacity: 0;
+  }
+}

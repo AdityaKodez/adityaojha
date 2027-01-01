@@ -32,7 +32,7 @@ import projectFavicons from "@/config/project-favicons.generated.json";
 import { projectsConfig } from "@/config/projects";
 import { bannerClientConfig, siteUrl } from "@/config/site-client";
 import type { Project } from "@/config/types";
-import { playCopySound } from "@/lib/copy-sound";
+import { playCopySound, playSound } from "@/lib/site-sounds";
 import { cn } from "@/lib/utils";
 
 const faviconByProject = new Map(Object.entries(projectFavicons));
@@ -80,7 +80,7 @@ export function SiteCommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const { setTheme } = useTheme();
+  const { setTheme, resolvedTheme, systemTheme } = useTheme();
 
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
@@ -189,8 +189,13 @@ export function SiteCommandPalette({
     ];
   }, [router]);
 
-  const pages = useMemo<CommandPalettePage[]>(
-    () => [
+  const pages = useMemo<CommandPalettePage[]>(() => {
+    const selectTheme = (theme: "light" | "dark" | "system") => {
+      const next = theme === "system" ? systemTheme : theme;
+      if (next && next !== resolvedTheme) playSound(next);
+      setTheme(theme);
+    };
+    return [
       {
         id: "theme",
         label: "Theme",
@@ -200,25 +205,24 @@ export function SiteCommandPalette({
             id: "theme-light",
             label: "Light",
             icon: <Sun className="size-4" />,
-            onSelect: () => setTheme("light"),
+            onSelect: () => selectTheme("light"),
           },
           {
             id: "theme-dark",
             label: "Dark",
             icon: <Moon className="size-4" />,
-            onSelect: () => setTheme("dark"),
+            onSelect: () => selectTheme("dark"),
           },
           {
             id: "theme-system",
             label: "System",
             icon: <Monitor className="size-4" />,
-            onSelect: () => setTheme("system"),
+            onSelect: () => selectTheme("system"),
           },
         ],
       },
-    ],
-    [setTheme],
-  );
+    ];
+  }, [resolvedTheme, setTheme, systemTheme]);
 
   return (
     <CommandPalette

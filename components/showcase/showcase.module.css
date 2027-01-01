@@ -8,24 +8,18 @@
 
 .tray {
   background-color: var(--muted);
-  border-radius: 28px;
-  padding: 16px;
+  border-radius: 22px;
+  padding: 10px;
 }
 
 .stage {
   position: relative;
   background-color: var(--background);
-  border-radius: 18px;
-  height: 340px;
+  border-radius: 14px;
+  height: 260px;
   overflow: hidden;
   /* Vertical swipes that start on a card scroll the page. */
   touch-action: pan-y;
-}
-
-@media (max-width: 639.98px) {
-  .stage {
-    height: 300px;
-  }
 }
 
 /* The scrollable canvas inside the stage: quiet, no chrome. */
@@ -67,6 +61,17 @@
   transform-origin: top center;
 }
 
+/* The demo stays hidden until LiveStage has measured and scaled it, so it
+   never paints a frame at full size before snapping down. */
+.scaled[data-ready="false"] {
+  opacity: 0;
+}
+
+.scaled[data-ready="true"] {
+  opacity: 1;
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
 .stage {
   isolation: isolate;
 }
@@ -99,14 +104,19 @@
   color: var(--foreground);
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .openHit:hover .openButton,
 .openHit:focus-visible .openButton {
   background-color: var(--foreground);
   color: var(--background);
+}
+
+.openHit:active .openButton {
+  transform: scale(0.96);
 }
 
 .openHit:focus-visible {
@@ -117,6 +127,10 @@
 @media (prefers-reduced-motion: reduce) {
   .openButton {
     transition: none;
+  }
+
+  .openHit:active .openButton {
+    transform: none;
   }
 }
 
@@ -146,11 +160,17 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: opacity 150ms ease;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .playButton:hover {
   opacity: 0.85;
+}
+
+.playButton:active {
+  transform: scale(0.96);
 }
 
 .playButton:focus-visible {
@@ -161,6 +181,10 @@
 @media (prefers-reduced-motion: reduce) {
   .playButton {
     transition: none;
+  }
+
+  .playButton:active {
+    transform: none;
   }
 }
 
@@ -212,11 +236,17 @@
   border-radius: 9999px;
   color: var(--muted-foreground);
   cursor: pointer;
-  transition: color 150ms ease;
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .copyHit:hover {
   color: var(--foreground);
+}
+
+.copyHit:active {
+  transform: scale(0.96);
 }
 
 .copyHit:focus-visible {
@@ -227,6 +257,10 @@
 @media (prefers-reduced-motion: reduce) {
   .copyHit {
     transition: none;
+  }
+
+  .copyHit:active {
+    transform: none;
   }
 }
 

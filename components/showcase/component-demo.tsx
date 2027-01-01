@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { playCopySound, useCopySoundSrc } from "@/lib/site-sounds";
 
 /**
  * One chunk per demo. These used to be static imports, which meant every
@@ -213,6 +214,7 @@ export function ComponentDemo({
   props?: Record<string, unknown>;
 }) {
   const Demo = DEMOS[id];
+  const copySoundSrc = useCopySoundSrc();
 
   if (!Demo) {
     return (
@@ -222,5 +224,12 @@ export function ComponentDemo({
     );
   }
 
+  // Keep site-specific audio out of the source visitors copy from the Code tab.
+  if (id === "ask-ai" || id === "contact-channels" || id === "copy-command-block") {
+    return <Demo {...props} copySoundSrc={copySoundSrc} />;
+  }
+  if (id === "command-palette") {
+    return <Demo {...props} onCopy={playCopySound} />;
+  }
   return <Demo {...props} />;
 }

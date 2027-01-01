@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { visitorCountConfig } from "@/config/visitor-count";
+import { getVisitorCount } from "@/lib/visitor-count";
 
 describe("lib/github/stars", () => {
   const originalToken = process.env.GITHUB_TOKEN;
@@ -139,25 +141,89 @@ describe("lib/github/stars", () => {
 
 describe("lib/letter", () => {
   const originalFetch = globalThis.fetch;
-  const originalStatsKey = process.env.TALVESS_STATS_KEY;
+  const originalStatsKey = process.env.TRACWELL_API_KEY;
+  const { baseline, projectId, from } = visitorCountConfig;
+  const to = "2027-01-02";
+  const report = {
+    projectId,
+    range: { from, to, timezone: "UTC" },
+    metrics: { visitors: { value: 37, previous: 28 }, views: { value: 109 } },
+  };
   let letter: typeof import("@/lib/letter");
 
   before(async () => {
-    // lib/visitor-count reads its key once, when it is first imported.
-    process.env.TALVESS_STATS_KEY = "test-talvess-key";
     letter = await import("@/lib/letter");
   });
 
-  afterEach(() => {
-    globalThis.fetch = originalFetch;
+  beforeEach(() => {
+    process.env.TRACWELL_API_KEY = "test-tracwell-key";
+    mock.timers.enable({ apis: ["Date"], now: Date.parse(to + "T23:59:00Z") });
   });
 
-  after(() => {
+  afterEach(() => {
+    mock.timers.reset();
     globalThis.fetch = originalFetch;
     if (originalStatsKey === undefined) {
-      delete process.env.TALVESS_STATS_KEY;
+      delete process.env.TRACWELL_API_KEY;
     } else {
-      process.env.TALVESS_STATS_KEY = originalStatsKey;
+      process.env.TRACWELL_API_KEY = originalStatsKey;
+    }
+  });
+
+  it("adds only Tracwell visitors since the first uncounted UTC day", async () => {
+    let request: RequestInit | undefined;
+    globalThis.fetch = async (_, init) => {
+      request = init;
+      const message = JSON.stringify({ result: { structuredContent: report } });
+      return new Response(`event: message\r\ndata: ${message}\r\n\r\n`, {
+        headers: { "Content-Type": "text/event-stream; charset=utf-8" },
+      });
+    };
+    assert.equal(await getVisitorCount(), baseline + 37);
+    assert.equal(request?.method, "POST");
+    assert.equal(request?.next?.revalidate, 900);
+    assert.equal(request?.cache, "force-cache");
+    assert.equal(
+      new Headers(request?.headers).get("authorization"),
+      "Bearer test-tracwell-key",
+    );
+    assert.deepEqual(JSON.parse(String(request?.body)).params, {
+      name: "analytics_overview",
+      arguments: { projectId, from, to },
+    });
+  });
+
+  it("keeps the snapshot without fetching when the key is missing", async () => {
+    delete process.env.TRACWELL_API_KEY;
+    let called = false;
+    globalThis.fetch = async () => {
+      called = true;
+      return Response.json({});
+    };
+    assert.equal(await getVisitorCount(), baseline);
+    assert.equal(called, false);
+  });
+
+  it("rejects errors, mismatched reports and unsafe totals", async (t) => {
+    t.mock.method(console, "error", () => {});
+    const invalidReports = [
+      { projectId: "another-project" },
+      { range: { ...report.range, from: "2026-12-18" } },
+      { range: { ...report.range, timezone: "Asia/Kolkata" } },
+      ...[-1, 1.5, "37", Number.MAX_SAFE_INTEGER].map((value) => ({
+        metrics: { visitors: { value } },
+      })),
+    ];
+    for (const response of [
+      new Response(null, { status: 429 }),
+      new Response("invalid JSON"),
+      Response.json({ result: { isError: true, structuredContent: report } }),
+      ...invalidReports.map((data) =>
+        Response.json({ result: { structuredContent: { ...report, ...data } } }),
+      ),
+    ]) {
+      globalThis.fetch = async () => response;
+      assert.equal(await getVisitorCount(), baseline);
     }
   });
 
@@ -189,12 +255,30 @@ describe("lib/letter", () => {
     assert.equal(data.componentCount, getEnabledComponents().length);
   });
 
+  it("keeps the footer's repository count separate from Winkfold", async (t) => {
+    t.mock.method(console, "error", () => {});
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url === "https://api.github.com/repos/AdityaKodez/adityaojha") {
+        return Response.json({ stargazers_count: 0 });
+      }
+      if (url.endsWith("/winkfold")) {
+        return Response.json({ stargazers_count: 671 });
+      }
+      return new Response(null, { status: 503 });
+    };
+    const data = await letter.getLetterData();
+    assert.equal(data.siteStars, 0);
+    assert.equal(data.winkfoldStars, 671);
+  });
+
   it("getLetterData never throws when every remote source is down", async () => {
     globalThis.fetch = (async () => {
       throw new Error("offline in tests");
     }) as typeof fetch;
     const data = await letter.getLetterData({ staticData: true });
     assert.equal(data.winkfoldStars, null);
+    assert.equal(data.siteStars, null);
     assert.equal(typeof data.visitors, "number");
     assert.ok(data.visitors > 0);
   });
@@ -217,14 +301,13 @@ describe("lib/letter", () => {
           status: 200,
         });
       }
-      return new Response(JSON.stringify({ data: { count: 99999 } }), {
-        status: 200,
-      });
+      return Response.json({ result: { structuredContent: report } });
     }) as typeof fetch;
 
-    await letter.getLetterData({ staticData: true });
+    const data = await letter.getLetterData({ staticData: true });
+    assert.equal(data.visitors, baseline + 37);
     assert.ok(seen.some((entry) => entry.url.includes("api.github.com")));
-    assert.ok(seen.some((entry) => entry.url.includes("/stats/visitors")));
+    assert.ok(seen.some((entry) => entry.url === "https://tracwell.app/mcp"));
     for (const entry of seen) {
       assert.equal(
         entry.revalidate,
@@ -239,7 +322,7 @@ describe("config/letter", () => {
   it("letterConfig uses the exact identity values", async () => {
     const { letterConfig } = await import("@/config/letter");
     assert.equal(letterConfig.name, "Aditya Ojha");
-    assert.equal(letterConfig.title, "Product engineer, New Delhi");
+    assert.equal(letterConfig.title, "Web developer, New Delhi");
     assert.equal(letterConfig.year, 2026);
     assert.match(letterConfig.xUrl, /^https:\/\/x\.com\//);
   });
@@ -248,10 +331,8 @@ describe("config/letter", () => {
     const { letterLinks } = await import("@/config/letter");
     assert.deepEqual(
       letterLinks.map((link) => link.id),
-      ["email", "linkedin", "x", "github", "peerlist", "reddit"],
+      ["email", "x", "github", "peerlist", "discord"],
     );
-    const linkedin = letterLinks.find((link) => link.id === "linkedin");
-    assert.equal(linkedin?.href, "https://linkedin.com/in/adityakodez");
     for (const link of letterLinks) {
       assert.ok(link.label.length > 0, `missing label for ${link.id}`);
       assert.ok(link.href.length > 0, `missing href for ${link.id}`);

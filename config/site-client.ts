@@ -26,5 +26,15 @@ export const bannerClientConfig: PortfolioConfig["banner"] = {
   themeToggleLabel: "Toggle theme",
   themeShortcut: "D",
   themeTooltip: "Toggle theme",
-  switchAudioSrc: "/switch.mp3",
+};
+
+// Free WAV exports from https://sounds.cuedesign.space/, trimmed and levelled for the site.
+export const siteSounds = {
+  light: "/sounds/glow-on.mp3",
+  dark: "/sounds/glow-off.mp3",
+  copied: "/sounds/copied.mp3",
+  open: "/sounds/open.mp3",
+  close: "/sounds/close.mp3",
+  search: "/sounds/search-tap.mp3",
+  wake: "/sounds/soft-pop.mp3",
 };

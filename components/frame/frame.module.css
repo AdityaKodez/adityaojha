@@ -67,24 +67,14 @@
   margin: 0;
 }
 
-.linkUnderline {
-  font-weight: 400;
-  color: var(--foreground);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--muted-foreground);
-  transition: text-decoration-color 0.2s var(--motion-ease-standard);
-}
-
-.linkUnderline:hover {
-  text-decoration-color: var(--foreground);
-}
-
+/* The outlines are drawn at 100 units per em, so the viewBox (236 by 116)
+   renders as 46px text when sized in em. */
 .signature {
+  display: block;
   margin-top: 4px;
-  width: 92px;
-  height: auto;
+  font-size: 46px;
+  width: 2.36em;
+  height: 1.16em;
   color: var(--foreground);
 }
 
@@ -141,6 +131,11 @@
   align-items: center;
 }
 
+.sponsors a {
+  border-radius: 50%;
+  text-decoration: none;
+}
+
 .sponsor {
   width: 34px;
   height: 34px;
@@ -154,17 +149,6 @@
   font-weight: 400;
   text-decoration: none;
   flex: none;
-  transition: translate 0.25s var(--motion-ease-standard);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a.sponsor:hover {
-    translate: 0 -2px;
-  }
-}
-
-a.sponsor:focus-visible {
-  translate: 0 -2px;
 }
 
 .sponsor img {
@@ -174,14 +158,12 @@ a.sponsor:focus-visible {
 }
 
 .sponsorPlus {
-  color: var(--muted-foreground);
   font-size: 18px;
   line-height: 1;
-  transition: color 0.2s var(--motion-ease-standard);
 }
 
-a.sponsorPlus:hover {
-  color: var(--foreground);
+.sponsorTip {
+  animation: none;
 }
 
 .links {
@@ -197,17 +179,83 @@ a.sponsorPlus:hover {
 }
 
 .links a {
+  display: block;
+  position: relative;
   color: var(--foreground);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
-  transition: text-decoration-color 0.2s var(--motion-ease-standard);
+  text-decoration: none;
 }
 
-.links a:hover,
+.socialIcon {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  inset-inline: 0;
+  display: grid;
+  justify-content: center;
+  pointer-events: none;
+  opacity: var(--social-visible, 0);
+}
+
+.socialLabel {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.socialLabel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 3px;
+  height: 1px;
+  background: currentColor;
+  translate: var(--reveal-offset, calc(-100% - 1px)) 0;
+}
+
 .links a:focus-visible {
-  text-decoration-color: currentColor;
+  --social-visible: 1;
+  --reveal-offset: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover {
+    --social-visible: 1;
+    --reveal-offset: 0;
+  }
+
+  .sponsors a:hover .sponsorPlus {
+    color: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sponsorTip {
+    animation: pageIn var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+
+  .socialIcon {
+    translate: 0 var(--reveal-offset, 5px);
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      translate var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+
+  .socialLabel::after {
+    transition: translate var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .brand img,
+  .sponsor {
+    transition: translate var(--motion-duration-base) var(--motion-ease-standard);
+  }
+
+  .brand:hover img {
+    translate: 0 -2px;
+  }
+
+  .sponsors a:hover .sponsor {
+    translate: 0 -3px;
+  }
 }
 
 .visitors {
@@ -234,6 +282,47 @@ a.sponsorPlus:hover {
   .detailsAfter {
     animation-delay: 0.08s;
   }
+
+  /* Home staggers instead of fading the page as one block: the letter
+     arrives line by line in reading order and the work cards follow
+     (components/work/project-card.module.css). */
+  .home .page {
+    animation: none;
+  }
+
+  .home .me > *,
+  .home .details > * {
+    animation: pageIn 0.5s var(--motion-ease-standard) backwards;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
+  .home .me > :nth-child(2) {
+    --stagger: 1;
+  }
+
+  .home .me > :nth-child(3) {
+    --stagger: 2;
+  }
+
+  .home .me > :nth-child(4) {
+    --stagger: 3;
+  }
+
+  .home .me > :nth-child(5) {
+    --stagger: 4;
+  }
+
+  .home .details > :nth-child(1) {
+    --stagger: 5;
+  }
+
+  .home .details > :nth-child(2) {
+    --stagger: 6;
+  }
+
+  .home .details > :nth-child(3) {
+    --stagger: 7;
+  }
 }
 
 @keyframes pageIn {
@@ -259,7 +348,7 @@ a.sponsorPlus:hover {
     gap: 16px;
   }
   .details {
-    gap: 14px;
+    gap: 18px;
   }
 }
 
@@ -316,10 +405,11 @@ a.sponsorPlus:hover {
 
 /* The sleeping face footer: the page colour, two eyes peeking over the end. */
 .footer {
+  --d: min(30vw, 36vh);
   position: relative;
   z-index: 0;
   height: clamp(220px, 32vh, 320px);
-  min-height: 0;
+  min-height: calc(var(--d) * 0.66 + 96px);
   background: var(--background);
   color: var(--foreground);
   overflow: hidden;
@@ -328,11 +418,24 @@ a.sponsorPlus:hover {
   justify-content: center;
 }
 
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+
 .face {
-  --d: min(30vw, 36vh);
   display: flex;
   gap: calc(var(--d) * 0.043);
   margin-bottom: calc(var(--d) * -0.34);
+  border-radius: calc(var(--d) / 2);
+}
+
+.face:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 5px;
 }
 
 .faceEye {
@@ -358,31 +461,52 @@ a.sponsorPlus:hover {
   height: 32.6%;
   border-radius: 50%;
   background: var(--background);
-  transform: translate(var(--ex, 36%), var(--ey, -40%));
-  transition: scale 0.2s;
+  translate: 36% -8%;
+  scale: 1 0.2;
+  transition:
+    scale var(--motion-duration-fast) var(--motion-ease-standard),
+    translate var(--motion-duration-base) var(--motion-ease-standard);
 }
 
-.faceAsleep .facePupil {
+/* Discord presence sets the resting state. Waking, hover and the wink still
+   win because they come later at the same specificity or higher. */
+.face:is([data-presence="online"], [data-presence="dnd"]) .facePupil {
+  scale: 1;
+  translate: var(--ex, 36%) var(--ey, -40%);
+}
+
+.face[data-presence="idle"] .facePupil {
+  scale: 1 0.55;
+}
+
+.face[data-wake] .facePupil {
+  scale: 1;
+  translate: var(--ex, 36%) var(--ey, -40%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .face:hover .facePupil {
+    scale: 1;
+    translate: var(--ex, 36%) var(--ey, -40%);
+    transition-duration: var(--motion-duration-fast), 80ms;
+  }
+}
+
+.face[data-wake="wink"] .faceEye:first-child .facePupil {
   scale: 1 0.2;
 }
 
 @media (max-width: 820px) {
   .footer {
+    --d: min(45vw, 48svh);
     height: auto;
     min-height: 0;
     padding-top: 110px;
   }
-  .face {
-    --d: 45vw;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .facePupil,
-  .sponsor,
-  .sponsorPlus,
-  .linkUnderline,
-  .links a {
+  .facePupil {
     transition: none;
   }
 }

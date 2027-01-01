@@ -1,8 +1,19 @@
+import { FaDiscord, FaGithub, FaXTwitter } from "@/components/shared/brand-icons";
 import { affiliations, letterLinks } from "@/config/letter";
 import { cn } from "@/lib/utils";
+import Peerlist from "@/public/peerlist";
+import Gmail from "@/public/stacks/gmail";
 
 import { SupportersRow } from "./supporters-row";
 import styles from "./frame.module.css";
+
+const socialIcons = {
+  email: Gmail,
+  x: FaXTwitter,
+  github: FaGithub,
+  peerlist: Peerlist,
+  discord: FaDiscord,
+};
 
 /**
  * The letter's lower half: affiliations, the supporter row, the contact
@@ -60,17 +71,24 @@ export function LetterDetails({
         </div>
       </dl>
       <ul className={styles.links}>
-        {letterLinks.map((link) => (
-          <li key={link.id}>
-            {link.id === "email" ? (
-              <a href={link.href}>{link.label}</a>
-            ) : (
-              <a href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
+        {letterLinks.map((link) => {
+          const Icon = socialIcons[link.id];
+          const external = link.id !== "email";
+          return (
+            <li key={link.id}>
+              <a
+                href={link.href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+              >
+                <span className={styles.socialLabel}>{link.label}</span>
+                <span aria-hidden="true" className={styles.socialIcon}>
+                  <Icon size="16" />
+                </span>
               </a>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
       <p className={styles.visitors}>
         {new Intl.NumberFormat("en-US").format(visitors)} people have stopped by

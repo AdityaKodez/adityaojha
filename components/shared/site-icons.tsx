@@ -42,6 +42,8 @@ export const Star = createSiteIcon("star", "site-icons");
 export const Sun = createSiteIcon("sun", "site-icons");
 export const TrendingDown = createSiteIcon("trending-down", "site-icons");
 export const TrendingUp = createSiteIcon("trending-up", "site-icons");
+export const Volume2 = createSiteIcon("volume-2", "site-icons");
+export const VolumeX = createSiteIcon("volume-x", "site-icons");
 export const X = createSiteIcon("x", "site-icons");
 
 // Sponsor + claim route icons

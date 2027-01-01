@@ -1,0 +1,66 @@
+/* Kind words cards, in the same shape as the work cards: a Wash tray, the
+   quote on a Paper stage inside it, and the person underneath. No borders,
+   rings or shadows, only the keyboard focus outline on the card link. */
+.tray {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0 0 20px;
+  break-inside: avoid;
+  border-radius: 22px;
+  background-color: var(--muted);
+  padding: 10px;
+}
+
+/* Quotes with an original post are one link over the whole card. */
+.link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 22px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.stage {
+  border-radius: 14px;
+  background-color: var(--background);
+  padding: 18px 20px 20px;
+}
+
+.quote {
+  color: var(--foreground);
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px 4px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.name {
+  color: var(--foreground);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-underline-offset: 3px;
+}
+
+.link:hover ~ .footer .name,
+.link:focus-visible ~ .footer .name {
+  text-decoration: underline;
+}
+
+.role {
+  color: var(--muted-foreground);
+  font-weight: 300;
+}

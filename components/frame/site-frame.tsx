@@ -49,7 +49,10 @@ export async function SiteFrame({
 
   return (
     <>
-      <main id="main-content" className={cn(styles.wrap, switchClass)}>
+      <main
+        id="main-content"
+        className={cn(styles.wrap, home && styles.home, switchClass)}
+      >
         <Letter data={data} home={home} />
         <div className={styles.content}>
           <SiteNavbar placement="column" />

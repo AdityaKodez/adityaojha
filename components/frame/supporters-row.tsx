@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
 
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getEnabledSponsors } from "@/config/sponsors";
 import { navigationConfig } from "@/config/navigation";
 import type { Sponsor } from "@/config/types";
@@ -35,6 +36,17 @@ function SponsorLogo({ sponsor }: { sponsor: Sponsor }) {
   );
 }
 
+function SponsorTip({ name, children }: { name: string; children: ReactElement }) {
+  return (
+    <Tooltip delayDuration={180} disableHoverableContent>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent hideArrow sideOffset={9} className={styles.sponsorTip}>
+        {name}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
  * The "Supported by" row: 34px circles with the supporter's name as the
  * tooltip. A supporter without a logo shows their initial on Wash; one
@@ -62,35 +74,31 @@ export function SupportersRow({ home }: { home?: boolean }) {
         const url = sponsor.url;
         const href = withSponsorReferral(url);
         return (
-          <a
-            key={sponsor.id}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={sponsor.name}
-            aria-label={sponsor.name}
-            className={styles.sponsor}
-            onClick={() =>
-              trackEvent("sponsor_link_clicked", {
-                sponsor_name: sponsor.name,
-                seat: sponsor.seat,
-                url,
-                location: window.location.pathname,
-              })
-            }
-          >
-            {logo}
-          </a>
+          <SponsorTip key={sponsor.id} name={sponsor.name}>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={sponsor.name}
+              onClick={() =>
+                trackEvent("sponsor_link_clicked", {
+                  sponsor_name: sponsor.name,
+                  seat: sponsor.seat,
+                  url,
+                  location: window.location.pathname,
+                })
+              }
+            >
+              <span className={styles.sponsor}>{logo}</span>
+            </a>
+          </SponsorTip>
         );
       })}
-      <Link
-        href="/sponsor"
-        title={navigationConfig.sponsorLabel}
-        aria-label={navigationConfig.sponsorLabel}
-        className={cn(styles.sponsor, styles.sponsorPlus)}
-      >
-        +
-      </Link>
+      <SponsorTip name={navigationConfig.sponsorLabel}>
+        <Link href="/sponsor" aria-label={navigationConfig.sponsorLabel}>
+          <span className={cn(styles.sponsor, styles.sponsorPlus)}>+</span>
+        </Link>
+      </SponsorTip>
     </span>
   );
 }

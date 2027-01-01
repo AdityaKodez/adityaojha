@@ -45,6 +45,8 @@ export interface BookshelfBook {
   author: string;
   cover: { src: string; width: number; height: number; alt: string };
   spine: { src: string; height: number; width: number };
+  /** Optional line shown under the shelf while this book is open. */
+  note?: string;
 }
 
 export interface BookshelfProps {
@@ -59,6 +61,12 @@ export interface BookshelfProps {
   liftAmount?: number;
   /** Optional once-only entrance for shelves below the fold. */
   revealOnScroll?: boolean;
+  /** Row alignment. "start" lines the first spine up with the content edge. */
+  align?: "center" | "start";
+  /** Show the open book's title, author and note under the shelf. */
+  showDetails?: boolean;
+  /** Hint shown under the shelf when no book is open. */
+  detailsHint?: string;
   className?: string;
 }
 
@@ -105,6 +113,9 @@ export function Bookshelf({
   coverUnavailableMessage = "Cover unavailable",
   liftAmount = 10,
   revealOnScroll = false,
+  align = "center",
+  showDetails = false,
+  detailsHint = "Pick a spine to open a book.",
   className,
 }: BookshelfProps) {
   const [selectedId, setSelectedId] = useState<string | null>(() =>
@@ -113,6 +124,7 @@ export function Bookshelf({
   const activeId = books.some((book) => book.id === selectedId)
     ? selectedId
     : null;
+  const activeBook = books.find((book) => book.id === activeId) ?? null;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [nearViewport, setNearViewport] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -220,6 +232,7 @@ export function Bookshelf({
       role="group"
       aria-label={label}
       className={cn(styles.shelf, className)}
+      data-align={align}
       onPointerEnter={triggerDomMaxLoad}
       onFocusCapture={triggerDomMaxLoad}
     >
@@ -333,6 +346,21 @@ export function Bookshelf({
         </div>
       </div>
       <div className={styles.baseline} aria-hidden="true" />
+      {showDetails ? (
+        <div className={styles.details} aria-live="polite">
+          {activeBook ? (
+            <>
+              <p className={styles.detailsTitle}>{activeBook.title}</p>
+              <p className={styles.detailsAuthor}>{activeBook.author}</p>
+              {activeBook.note ? (
+                <p className={styles.detailsNote}>{activeBook.note}</p>
+              ) : null}
+            </>
+          ) : (
+            <p className={styles.detailsAuthor}>{detailsHint}</p>
+          )}
+        </div>
+      ) : null}
     </div>
     </LazyMotion>
   );

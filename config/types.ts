@@ -199,6 +199,8 @@ export interface Book {
     width: number;
     sourceUrl?: string;
   };
+  /** One line shown under the shelf while the book is open. */
+  note?: string;
   order: number;
   enabled?: boolean;
 }
@@ -413,7 +415,6 @@ export interface PortfolioConfig {
     themeToggleLabel: string;
     themeShortcut: string;
     themeTooltip: string;
-    switchAudioSrc: string;
   };
   about: AboutConfig;
 }

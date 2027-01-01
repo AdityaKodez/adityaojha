@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { playCopySound } from "@/lib/copy-sound";
+import { playCopySound } from "@/lib/site-sounds";
 import {
   Tooltip,
   TooltipContent,

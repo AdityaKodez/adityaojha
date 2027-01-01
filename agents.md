@@ -31,7 +31,7 @@ at `/components` that doubles as a public shadcn registry. There is no runtime
 database or user auth; site content lives in typed configuration, while Next.js
 API route handlers power Dodo Payments sponsor checkout/webhook/claim flows
 (committing supporter records via the GitHub Contents API), Discord presence,
-and moderated component suggestions, and server components fetch Tracwell and Talvess
+and moderated component suggestions, and server components fetch Tracwell
 visitor stats directly.
 
 - Production: https://akoder.xyz
@@ -54,7 +54,7 @@ visitor stats directly.
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
 | Tooling | ESLint 9 via `eslint-config-next`, shadcn CLI 4 |
-| Analytics | Tracwell in private mode on akoder.xyz, Talvess for the footer, Vercel Analytics only on Vercel |
+| Analytics | Tracwell in private mode on akoder.xyz for the visitor counter, Vercel Analytics only on Vercel |
 
 ## 4. Commands
 
@@ -65,7 +65,7 @@ visitor stats directly.
 | `npm test` | Automated unit and smoke tests via `node:test` |
 | `npm run registry:build` | Runs `scripts/build-registry.mjs`, writes `public/r/*.json` |
 | `npm run build` | Runs `prebuild` (registry build) then the production build |
-| `npm run deploy` | Build with OpenNext, strip local env files and deploy to Cloudflare Workers. Use Node 22.19+ and production GitHub and Talvess credentials for prerendering. Keep the six runtime secrets in Workers. |
+| `npm run deploy` | Build with OpenNext, strip local env files and deploy to Cloudflare Workers. Use Node 22.19+ and production GitHub and Tracwell credentials for prerendering. Keep runtime secrets in Workers. |
 | `npm run start` | Serves the production build |
 
 There is no typecheck script; run `npx tsc --noEmit` directly.
@@ -73,7 +73,7 @@ There is no typecheck script; run `npx tsc --noEmit` directly.
 ## 5. Directory map
 
 - `app/` owns routes, page metadata, share images, API handlers, and global styles.
-- `components/frame/` contains SiteFrame, the sticky letter, supporters, the Stretch navbar and the sleeping face. Work and Books have dedicated component directories.
+- `components/frame/` contains SiteFrame, the sticky letter, supporters, the Stretch navbar and the sleeping face. Work has a dedicated component directory; /books renders the published Bookshelf from `components/ui/`.
 - `components/showcase/` owns the catalog, preview, installation controls and documentation UI. Published files live at the paths in registry.json.
 - `lib/` contains server data, Markdown and registry helpers. Keep private design files in gitignored plans/.
 
@@ -94,8 +94,9 @@ All enabled supporters appear on /, /components, /testimonials and /sponsor. Pre
 
 Use semantic tokens for paper, ink, muted surfaces and secondary text. Pictures keep their colour by default. Keep registry previews scoped to .component-preview with their original palette and fonts.
 Use SiteFrame with the home variant for Work and component variant with staticData for component details. The letter stays on the left above 820px, or above 1280px for component details. On narrower screens the home letter comes first and inner pages place details below the content. Standalone error, claim and 404 pages use SiteNavbar directly.
-Keep the ao navbar, D theme shortcut, Ctrl+K search, and the page-colour sleeping face. Respect reduced motion and keep navigation available without JavaScript.
-Motion stays light: CSS only, opacity and translate, 0.5s or less, eased with `--motion-ease-standard`. `SiteFrame` fades its page content in on every route mount, and `.scroll-rise` (in `globals.css`) lifts cards in as they enter the viewport, using a scroll timeline where the browser supports it. Both sit inside `prefers-reduced-motion: no-preference`. Keep the navbar outside any animated wrapper so its sticky and fixed positioning never meets a transformed ancestor. The hiker scene remains on the 404. Share cards use white Figtree and the ao logo on black.
+Keep the ao navbar, D theme shortcut, and the page-colour sleeping face. Respect reduced motion and keep navigation available without JavaScript.
+Discord presence from `/api/discord-status` drives two spots through one shared poll in `components/frame/use-discord-presence.ts`: a live sentence after "I'm most active on X." and the sleeping face, awake when online or busy, drowsy when idle, asleep when offline. The sentence shows only activity names plus song and artist, never editor details.
+Motion stays light: CSS only, opacity and translate, 0.5s or less, eased with `--motion-ease-standard`. `SiteFrame` fades its page content in on every route mount, and `.scroll-rise` (in `globals.css`) lifts cards in as they enter the viewport, using a scroll timeline where the browser supports it. Home staggers instead of fading as one block: the letter arrives line by line (`frame.module.css`), then the first work cards follow, each plate a step before its caption (`project-grid.module.css`). The one exception is the signature on home, which the pen writes stroke by stroke through SVG masks (`components/landing/signature.module.css`): it starts at 0.4s, finishes at about 2.6s, and is simply shown with reduced motion. Keep every entrance delay under 0.7s. All of it sits inside `prefers-reduced-motion: no-preference`. Keep the navbar outside any animated wrapper so its sticky and fixed positioning never meets a transformed ancestor. The hiker scene remains on the 404. Share cards use white Figtree and the ao logo on black.
 
 ## 10. Borders
 
@@ -146,7 +147,7 @@ Deliberately **excluded**, leave these as authored:
 
 ## 12. Typography
 
-Use Figtree 300 for reading, 400 for links and 500 for headings and controls. Use Quicksand 700 through `--font-display` for Aditya's name. The letter is 20px on desktop and 19px on phones. Use Geist Mono for code, Caveat for 404 notes, and DM Sans and Instrument Serif inside component previews only.
+Use Figtree 300 for reading, 400 for links and 500 for headings and controls. Use Quicksand 700 through `--font-display` for Aditya's name. The letter is 20px on desktop and 19px on phones. Use Geist Mono for code, Caveat for 404 notes and the letter's handwritten note, and DM Sans and Instrument Serif inside component previews only. The letter's signature is Mrs Saint Delafield converted to SVG outlines in `components/landing/signature.tsx`, so it loads no font.
 
 ## 13. Markdown rendering
 
@@ -255,14 +256,13 @@ Rules:
 
 ## 16. Environment
 
-The /books grid and the published bookshelf demo share config/books.ts. Keep the reusable shelf self-contained and preserve its cover and spine assets.
+The /books page and the published bookshelf demo render the same Bookshelf from config/books.ts. Keep the reusable shelf self-contained and preserve its cover and spine assets.
 
 | Variable | Used by | Behaviour when missing |
 | --- | --- | --- |
 | `GITHUB_TOKEN` | `lib/github/stars.ts` | Public star counts use the unauthenticated limit |
 | `DISCORD_USER_ID` | `app/api/discord-status/route.ts` | Falls back to a hardcoded user id |
-| `TALVESS_STATS_KEY` | `lib/visitor-count.ts` | The letter shows the saved historical total without live growth |
-| `TALVESS_ORIGIN` | `lib/visitor-count.ts` | Defaults to `https://talvess.app` |
+| `TRACWELL_API_KEY` | `lib/visitor-count.ts`, read analytics for Aditya Ojha at build time and in Workers | The letter shows the saved historical total without live growth |
 | `DODO_PAYMENTS_API_KEY` | `app/api/sponsor-checkout/route.ts`, `app/api/sponsor-claim/route.ts` | The claim-a-seat CTA degrades and the claim route refuses to verify payments |
 | `DODO_WEBHOOK_KEY` | `app/api/dodo-webhook/route.ts` | The webhook rejects everything with a 500, so Dodo retries |
 | `SPONSOR_GITHUB_TOKEN` | `lib/sponsor-store.ts` | Paid seats cannot be committed; nothing rendered changes |

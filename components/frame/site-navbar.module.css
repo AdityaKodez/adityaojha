@@ -42,12 +42,61 @@
   height: 32.6%;
   border-radius: 50%;
   background: var(--background);
-  transform: translate(var(--ex, 36%), var(--ey, -40%));
-  transition: scale 0.12s;
+  translate: var(--ex, 36%) var(--ey, -40%);
   pointer-events: none;
 }
 
-.shut .eyeInner {
+/* From 1am to 6am in New Delhi the eyes stay half closed. Blinks and the
+   squint come later in the file, so they still show. */
+.navbar[data-night] .eyeInner {
+  scale: 1 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyeInner {
+    transition: scale 180ms var(--motion-ease-standard);
+  }
+
+  .navbar[data-blink] .eyeInner {
+    scale: 1 0.2;
+    transition-duration: 100ms;
+  }
+
+  .navbar[data-blink="squint"] .eyeInner {
+    scale: 1 0.38;
+  }
+
+  .navbar[data-gaze] .eyeInner {
+    transition:
+      scale 120ms var(--motion-ease-standard),
+      translate 140ms var(--motion-ease-standard);
+  }
+
+  .navbar[data-gaze="returning"] .eyeInner {
+    transition-duration: 180ms, 420ms;
+  }
+
+  .navbar[data-gaze="right"] .eyeInner {
+    translate: 70% -30%;
+  }
+
+  .navbar[data-gaze="left"] .eyeInner {
+    translate: -70% -30%;
+  }
+
+  .navbar[data-gaze="crossed"] .eyeInner {
+    translate: 78% 12%;
+  }
+
+  .navbar[data-gaze="crossed"] .o .eyeInner {
+    translate: -78% 12%;
+  }
+}
+
+/* Caught napping after a long time away, or resting while the footer face is
+   on screen. This wins over every other state. */
+.navbar[data-nap] .eyeInner,
+.navbar[data-resting] .eyeInner {
   scale: 1 0.2;
 }
 
@@ -62,6 +111,7 @@
 }
 
 .a .eye:focus-visible,
+.sound:focus-visible,
 .o:focus-visible {
   outline: 2px solid var(--background);
   outline-offset: -7px;
@@ -137,12 +187,25 @@
   padding-left: 6px;
 }
 
-.link:last-of-type {
-  padding-right: 20px;
+.actions {
+  display: flex;
+  align-items: center;
+  flex: none;
 }
 
-.searchItem {
-  display: none;
+.sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: var(--s);
+  color: inherit;
+  opacity: 0.65;
+  transition: opacity 0.2s var(--motion-ease-standard);
+}
+
+.sound:hover,
+.sound:focus-visible {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -150,7 +213,7 @@
   .foldInner,
   .eyeInner,
   .link,
-  .searchItem,
+  .sound,
   .o {
     transition: none;
   }
@@ -159,12 +222,13 @@
 /* Phones: the bar sits at the bottom and the "a" grows upwards. */
 @media (max-width: 820px) {
   .navbar {
+    --lift: clamp(0px, var(--face-overlap, 0px), 100dvh - 136px);
     margin-bottom: 0;
     position: fixed;
     top: auto;
     bottom: 16px;
     left: 50%;
-    translate: -50% 0;
+    translate: -50% calc(-1 * var(--lift));
     height: auto;
     align-items: flex-end;
     --s: 56px;
@@ -195,8 +259,7 @@
     width: min(calc(100vw - 96px), 330px);
   }
 
-  .link,
-  .searchItem {
+  .link {
     display: flex;
     align-items: center;
     height: 52px;
@@ -209,16 +272,13 @@
     margin-top: 14px;
   }
 
-  .searchItem {
-    width: 100%;
-    color: inherit;
-    opacity: 0.6;
-    white-space: nowrap;
-    transition: opacity 0.2s var(--motion-ease-standard);
+  .actions {
+    align-self: stretch;
+    padding: 0 12px;
   }
 
-  .searchItem:hover {
-    opacity: 1;
+  .sound {
+    height: 52px;
   }
 }
 
@@ -229,7 +289,7 @@
     translate: -50% 0;
   }
 }
-@media (min-width: 821px) and (max-width: 1020px) {
+@media (min-width: 821px) and (max-width: 1050px) {
   .navbar {
     font-size: 15px;
     --s: 46px;
@@ -237,8 +297,20 @@
   .link {
     padding-inline: 7px;
   }
-  .link:last-of-type {
-    padding-right: 10px;
+}
+@media (min-width: 821px) and (max-width: 940px) {
+  .navbar {
+    /* Borrow the right gutter before the layout switches to the phone menu. */
+    max-width: calc(100% + 5vw - 8px);
+    font-size: 14px;
+    --s: 40px;
+  }
+  .link,
+  .link:first-child {
+    padding-inline: 4px;
+  }
+  .sound {
+    width: 34px;
   }
 }
 @media (max-width: 820px) {
@@ -252,8 +324,23 @@
     padding-left: 24px;
   }
   .foldInner {
-    max-height: calc(100dvh - 100px);
+    max-height: calc(100dvh - 84px - var(--lift));
     overflow-y: auto;
+  }
+}
+/* Until hydration closes the phone menu, keep it shut without a transition,
+   so the server-rendered open state never flashes. */
+@media (max-width: 820px) and (scripting: enabled) {
+  .navbar:not([data-ready]) .fold {
+    grid-template-rows: 0fr;
+    width: 0;
+    transition: none;
+  }
+  .navbar:not([data-ready]) .foldInner {
+    width: auto;
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
   }
 }
 @media (scripting: none) {
@@ -270,7 +357,7 @@
   }
   .eye,
   .o,
-  .searchItem {
+  .actions {
     display: none !important;
   }
   .open .foldInner {

@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { previewFontClassName } from "@/lib/preview-fonts";
 import { trackEvent } from "@/lib/analytics";
-import { playCopySound } from "@/lib/copy-sound";
+import { playCopySound } from "@/lib/site-sounds";
 import {
   type KeyboardEvent,
   type ReactNode,

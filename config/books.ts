@@ -7,6 +7,7 @@ export const bookshelfConfig = {
   defaultBookId: "48-laws-of-power",
   coverUnavailable: "Cover unavailable",
   empty: "More books will find their way here.",
+  detailsHint: "Pick a spine to open a book.",
 };
 
 export const booksConfig: Book[] = [
@@ -31,6 +32,7 @@ export const booksConfig: Book[] = [
       sourceUrl:
         "https://hermiene.net/images/books/hi-res/atomic-habits--clear_spine.png",
     },
+    note: "Small habits, repeated daily, compound into big changes.",
     order: 0,
   },
   {
@@ -48,6 +50,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://images1.penguinrandomhouse.com/cover/tif/9780140280197",
     spine: { src: "/images/books/48-laws-of-power-spine.webp", height: 278, width: 54 },
+    note: "A study of how power is gained, kept and lost, told through history.",
     order: 1,
   },
   {
@@ -65,6 +68,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781501135927/shoe-dog-9781501135927_hr.jpg",
     spine: { src: "/images/books/shoe-dog-spine.webp", height: 260, width: 37 },
+    note: "The Nike founder's memoir of the messy early years of building a company.",
     order: 2,
   },
   {
@@ -81,6 +85,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://mma.prnewswire.com/media/3002879/Book_of_Elon.jpg?p=original",
     spine: { src: "/images/books/book-of-elon-spine.webp", height: 266, width: 35 },
+    note: "Elon Musk's ideas on first principles, risk and building hard things, in his own words.",
     order: 3,
   },
   {
@@ -98,6 +103,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://d28hgpri8am2if.cloudfront.net/book_images/cvr9781451648539_9781451648539_hr.jpg",
     spine: { src: "/images/books/steve-jobs-spine.webp", height: 286, width: 46 },
+    note: "The authorised biography of Apple's co-founder and his obsession with product.",
     order: 4,
   },
   {
@@ -114,6 +120,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://www.harpercollins.com/cdn/shop/files/9780062457714.jpg?v=1720267464&width=1400",
     spine: { src: "/images/books/subtle-art-spine.webp", height: 242, width: 34 },
+    note: "An argument for caring about fewer things, and choosing them well.",
     order: 5,
   },
   {
@@ -131,6 +138,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://ik.imagekit.io/panmac/tr:w-1600/edition/9780857197689.jpg",
     spine: { src: "/images/books/psychology-of-money-spine.webp", height: 254, width: 34 },
+    note: "Short stories on why behaviour matters more than maths with money.",
     order: 6,
   },
   {
@@ -148,6 +156,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://images1.penguinrandomhouse.com/cover/tif/9780812968255",
     spine: { src: "/images/books/meditations-spine.webp", height: 254, width: 35 },
+    note: "A Roman emperor's private notes on discipline, duty and staying calm.",
     order: 7,
   },
   {
@@ -165,6 +174,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://www.hbglibrary.com/wp-content/uploads/2025/12/9780316595643.jpg",
     spine: { src: "/images/books/if-anyone-builds-it-spine.webp", height: 254, width: 35 },
+    note: "The case that superhuman AI built too early would end humanity.",
     order: 8,
   },
   {
@@ -181,6 +191,7 @@ export const booksConfig: Book[] = [
     coverSourceUrl:
       "https://www.penguin.co.in/wp-content/uploads/2026/09/unnamed-file.jpg",
     spine: { src: "/images/books/habit-of-winning-spine.webp", height: 252, width: 30 },
+    note: "Everyday stories about the habits and attitudes behind winning.",
     order: 9,
   },
 ];

@@ -10,28 +10,23 @@ function socialHref(id: string): string {
 
 export const letterConfig = {
   name: "Aditya Ojha",
-  title: "Product engineer, New Delhi",
+  title: "Web developer, New Delhi",
   year: 2026,
   xUrl: socialHref("x"),
 } as const;
 
 export type LetterLink = {
-  id: string;
+  id: "email" | "x" | "github" | "peerlist" | "discord";
   label: string;
   href: string;
 };
 
 export const letterLinks: LetterLink[] = [
   { id: "email", label: "Email", href: socialHref("email") },
-  {
-    id: "linkedin",
-    label: "LinkedIn",
-    href: "https://linkedin.com/in/adityakodez",
-  },
   { id: "x", label: "X", href: socialHref("x") },
   { id: "github", label: "GitHub", href: socialHref("github") },
   { id: "peerlist", label: "Peerlist", href: socialHref("peerlist") },
-  { id: "reddit", label: "Reddit", href: socialHref("reddit") },
+  { id: "discord", label: "Discord", href: socialHref("discord") },
 ];
 
 export type Affiliation = {
@@ -80,6 +75,6 @@ export const affiliations: Affiliation[] = [
    by lib/letter.ts at render time. */
 export const letterCopy = {
   intro:
-    "I take SaaS products from a rough idea to something people use: design, code, payments and launch.",
-  share: "I share the decisions, mistakes and lessons on X.",
+    "I build web apps because I like building them. Most end up open source, and some grow a small community of their own.",
+  share: "I'm most active on X.",
 } as const;

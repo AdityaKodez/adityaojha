@@ -40,6 +40,7 @@ export const socialsConfig: SocialLink[] = [
     id: "discord",
     platform: "Discord",
     handle: "@t1x_faker",
+    href: "https://discord.com/users/1243105196477911061",
     icon: "discord",
     action: "copy",
     copyValue: "t1x_faker",

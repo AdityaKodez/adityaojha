@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFrame } from "@/components/frame/site-frame";
-import { BookGrid } from "@/components/books/book-grid";
+import { Bookshelf } from "@/components/ui/bookshelf";
 import { bookshelfConfig, getEnabledBooks } from "@/config/books";
 import { openGraphConfig } from "@/config/opengraph";
 import { siteConfig } from "@/config/site";
@@ -66,10 +66,20 @@ export default function BooksPage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\u003c"),
         }}
       />
-      <h1 className="mb-8 text-xl font-medium">
+      <h1 className="mb-2 text-xl font-medium">
         {bookshelfConfig.pageHeading}
       </h1>
-      <BookGrid books={books} />
+      <Bookshelf
+        books={books}
+        defaultBookId={bookshelfConfig.defaultBookId}
+        label={bookshelfConfig.title}
+        emptyMessage={bookshelfConfig.empty}
+        coverUnavailableMessage={bookshelfConfig.coverUnavailable}
+        align="start"
+        showDetails
+        detailsHint={bookshelfConfig.detailsHint}
+        className="w-full min-w-0"
+      />
     </SiteFrame>
   );
 }

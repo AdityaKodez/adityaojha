@@ -40,6 +40,9 @@ The component exports `BookshelfProps` and `BookshelfBook` for typed wrappers an
 | `coverUnavailableMessage` | `string` | `"Cover unavailable"` | Fallback text shown with title and author if a cover fails to load. |
 | `liftAmount` | `number` | `10` | Closed-book hover lift in pixels, clamped to 0 through 20. Nonfinite values use 10. |
 | `revealOnScroll` | `boolean` | `false` | Once-only 28px entrance with a 60ms stagger, capped at 360ms. Intended for shelves below the fold. |
+| `align` | `"center" \| "start"` | `"center"` | Row alignment. `"start"` lines the first spine and the shelf up with the content edge and drops the extra space above the row. |
+| `showDetails` | `boolean` | `false` | Shows the open book's title, author and `note` under the shelf. Updates when another spine is picked. |
+| `detailsHint` | `string` | `"Pick a spine to open a book."` | Text under the shelf while no book is open. Only used with `showDetails`. |
 | `className` | `string` | - | Extra classes for the root. The shelf has no section border or heading. |
 
 ## Book fields
@@ -51,6 +54,7 @@ The component exports `BookshelfProps` and `BookshelfBook` for typed wrappers an
 | `author` | `string` | required | Author name, included in the button's accessible label. |
 | `cover` | `{ src: string; width: number; height: number; alt: string }` | required | Cover artwork and positive intrinsic dimensions. Their ratio determines the open width. |
 | `spine` | `{ src: string; height: number; width: number }` | required | Spine artwork and positive display dimensions in pixels. Height sets the book's height; width sets the closed spine width. |
+| `note` | `string` | - | One line shown under the shelf while the book is open, when `showDetails` is on. |
 
 Use trusted image URLs and positive, finite dimensions. Array changes update the rendered books; a selected ID absent from the current array is treated as closed. A changed cover URL retries loading after an earlier failure.
 

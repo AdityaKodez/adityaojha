@@ -1,0 +1,45 @@
+/* The home entrance for the work grid. The first cards arrive just after the
+   letter's opening lines, one step apart, each plate a beat before its
+   caption. Later cards finish long before anyone scrolls to them, and each
+   card's `.scroll-rise` lifts it in from there. Only the card's children
+   animate, so the two entrances never compete for the same element. */
+.grid > * {
+  --card-delay: calc(100ms + var(--card-step, 0) * 80ms);
+}
+
+.grid > :nth-child(2) {
+  --card-step: 1;
+}
+
+.grid > :nth-child(3) {
+  --card-step: 2;
+}
+
+.grid > :nth-child(n + 4) {
+  --card-step: 3;
+}
+
+/* The full letter sits above the work on phones, so the cards wait for it. */
+@media (max-width: 820px) {
+  .grid > * {
+    --card-delay: calc(360ms + var(--card-step, 0) * 80ms);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid > * > * {
+    animation: cardIn 0.5s var(--motion-ease-standard) backwards;
+    animation-delay: var(--card-delay);
+  }
+
+  .grid > * > :not(:first-child) {
+    animation-delay: calc(var(--card-delay) + 60ms);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}

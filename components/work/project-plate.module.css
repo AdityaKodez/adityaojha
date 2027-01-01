@@ -8,7 +8,6 @@
   border-radius: 14px;
   overflow: hidden;
   background-color: var(--muted);
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .painting {
@@ -22,6 +21,16 @@
   width: 84%;
   height: auto;
   border-radius: 10px 10px 0 0;
+}
+
+/* In light theme the painting and Wash already separate the plate from the
+   page, so the hairline rings only read as a dark outline. Dark theme keeps
+   them to lift the screenshot off dark paintings. */
+:global(.dark) .frame {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+:global(.dark) .shot {
   box-shadow: 0 0 0 1px var(--border);
 }
 

@@ -1,14 +1,20 @@
 import { projectsConfig } from "@/config/projects";
 import { getEnabledComponents } from "@/config/components";
 import { letterConfig } from "@/config/letter";
+import { bannerClientConfig } from "@/config/site-client";
 import { getRepoStars } from "@/lib/github/stars";
 import { getVisitorCount } from "@/lib/visitor-count";
+
+export const letterProducts = projectsConfig.filter(
+  (project) => project.enabled !== false && project.year === letterConfig.year,
+);
 
 export type LetterData = {
   year: number;
   productCount: number;
   componentCount: number;
   winkfoldStars: number | null;
+  siteStars: number | null;
   visitors: number;
 };
 
@@ -36,20 +42,20 @@ export async function getLetterData(options?: {
 }): Promise<LetterData> {
   const winkfold = projectsConfig.find((project) => project.id === "winkfold");
 
-  const [winkfoldStars, visitors] = await Promise.all([
+  const [winkfoldStars, siteStars, visitors] = await Promise.all([
     winkfold?.githubUrl
-      ? getRepoStars(winkfold.githubUrl, { staticData: options?.staticData })
+      ? getRepoStars(winkfold.githubUrl, options)
       : Promise.resolve(null),
+    getRepoStars(bannerClientConfig.openSourceUrl, options),
     getVisitorCount(options?.staticData ?? false),
   ]);
 
   return {
     year: letterConfig.year,
-    productCount: projectsConfig.filter(
-      (project) => project.enabled !== false && project.year === letterConfig.year,
-    ).length,
+    productCount: letterProducts.length,
     componentCount: getEnabledComponents().length,
     winkfoldStars,
+    siteStars,
     visitors,
   };
 }

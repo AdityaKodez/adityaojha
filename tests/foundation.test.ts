@@ -57,7 +57,7 @@ describe("redesign foundation tokens", () => {
       path.join("components", "frame", "frame.module.css"),
       path.join("components", "work", "project-plate.module.css"),
       path.join("components", "landing", "testimonials-grid.tsx"),
-      path.join("components", "books", "book-grid.tsx"),
+      path.join("components", "ui", "bookshelf.module.css"),
     ]) {
       assert.doesNotMatch(read(file), /grayscale/);
     }

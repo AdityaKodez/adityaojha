@@ -136,7 +136,7 @@ export const sponsorsConfig: Sponsor[] = [
     url: "https://talvess.app",
     logo: "/sponsors/talvess.svg",
     order: 0,
-    enabled: true,
+    enabled: false,
   },
 ];
 

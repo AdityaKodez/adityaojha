@@ -52,6 +52,7 @@ const sampleChannels = [
  * column grid this demo always rendered.
  */
 export function ContactChannelsDemo({
+  copySoundSrc,
   columns = 2,
 }: Partial<ContactChannelsProps> = {}) {
   return (
@@ -59,7 +60,7 @@ export function ContactChannelsDemo({
       <ContactChannels
         items={sampleChannels}
         columns={columns}
-        copySoundSrc="/keyboard-click.mp3"
+        copySoundSrc={copySoundSrc}
       />
     </div>
   );
