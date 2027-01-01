@@ -30,6 +30,12 @@
   justify-content: space-between;
 }
 
+/* Short pages: the letter keeps its natural height, so the page and the
+   footer follow the content instead of the window. */
+.fit .letter {
+  min-height: 0;
+}
+
 .me {
   display: grid;
   gap: 22px;

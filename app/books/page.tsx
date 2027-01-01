@@ -4,6 +4,9 @@ import { Bookshelf } from "@/components/ui/bookshelf";
 import { bookshelfConfig, getEnabledBooks } from "@/config/books";
 import { openGraphConfig } from "@/config/opengraph";
 import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
+
+import styles from "./books.module.css";
 
 const { title, description } = openGraphConfig.routes.books;
 const url = siteConfig.meta.url + bookshelfConfig.href;
@@ -59,7 +62,7 @@ export default function BooksPage() {
   };
 
   return (
-    <SiteFrame>
+    <SiteFrame fit>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -78,7 +81,7 @@ export default function BooksPage() {
         align="start"
         showDetails
         detailsHint={bookshelfConfig.detailsHint}
-        className="w-full min-w-0"
+        className={cn("w-full min-w-0", styles.shelf)}
       />
     </SiteFrame>
   );
