@@ -14,6 +14,23 @@
   object-fit: cover;
 }
 
+/* PlateFrame sets data-ready once both images have loaded. Until then the
+   frame is hidden, so nobody sees the painting and the screenshot land one
+   after the other. The frame shares the tray's Wash, so the card reads as
+   whole while it waits. If the script never runs, the plate shows after 3s. */
+@media (scripting: enabled) {
+  .frame:not([data-ready]) {
+    opacity: 0;
+    animation: plateFallback 0s 3s forwards;
+  }
+}
+
+@keyframes plateFallback {
+  to {
+    opacity: 1;
+  }
+}
+
 .shot {
   position: absolute;
   left: 8%;
@@ -35,6 +52,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .frame {
+    transition: opacity 0.4s var(--motion-ease-standard);
+  }
+
   .shot {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
