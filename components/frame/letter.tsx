@@ -104,7 +104,7 @@ export function Letter({ data, home, className }: LetterProps) {
   );
 
   return (
-    <header className={cn(styles.letter, className)}>
+    <header className={cn(styles.letter, "no-scrollbar", className)}>
       <div className={styles.me}>
         <div>
           {home ? (
