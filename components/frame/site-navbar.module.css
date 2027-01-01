@@ -215,7 +215,15 @@
   opacity: 1;
 }
 
-.soundToggle {
+/* The GitHub link and the sound switch sit together at the end of the row. */
+.side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.roundButton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -237,17 +245,17 @@
   color: var(--muted-foreground);
 }
 
-.soundToggle:hover,
-.soundToggle:focus-visible {
+.roundButton:hover,
+.roundButton:focus-visible {
   background-color: var(--foreground);
   color: var(--background);
 }
 
-.soundToggle:active {
+.roundButton:active {
   transform: scale(0.95);
 }
 
-.soundToggle:focus-visible {
+.roundButton:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -258,12 +266,12 @@
   .eyeInner,
   .link,
   .search,
-  .soundToggle,
+  .roundButton,
   .o {
     transition: none;
   }
 
-  .soundToggle:active {
+  .roundButton:active {
     transform: none;
   }
 }
@@ -292,13 +300,26 @@
     --s: 56px;
   }
 
+  /* The group dissolves so each button takes an outer column of the grid. */
+  .side {
+    display: contents;
+  }
+
+  .github {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+  }
+
   .soundToggle {
     grid-column: 3;
+    grid-row: 1;
     justify-self: end;
     align-self: center;
   }
 
-  .rowOpen .soundToggle {
+  .rowOpen .roundButton {
     opacity: 0;
     pointer-events: none;
   }
@@ -364,7 +385,7 @@
     max-width: none;
   }
 
-  .standaloneRow .soundToggle {
+  .standaloneRow .side {
     grid-column: 3;
     justify-self: end;
   }
@@ -395,7 +416,7 @@
   .link:last-of-type {
     padding-right: 10px;
   }
-  .soundToggle {
+  .roundButton {
     width: 40px;
     height: 40px;
   }
@@ -437,6 +458,16 @@
     translate: none;
     display: block;
     margin-bottom: 24px;
+  }
+  /* The GitHub link is a plain anchor, so it stays without JavaScript. */
+  .side {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .rowOpen .roundButton {
+    opacity: 1;
+    pointer-events: auto;
   }
   .navbar {
     position: relative;
