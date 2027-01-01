@@ -8,6 +8,8 @@ export const navigationConfig = {
   searchTooltip: "Open command palette",
   backToTop: "Back to top",
   githubLabel: "View source on GitHub (opens in a new tab)",
+  githubTooltip: "GitHub",
+  githubHref: "https://github.com/AdityaKodez/adityaojha",
   sponsorLabel: "Become a sponsor",
 };
 

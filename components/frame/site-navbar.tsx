@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 
+import { FaGithub } from "@/components/shared/brand-icons";
 import { Volume2, VolumeX } from "@/components/shared/site-icons";
 import {
   isNavigationItemActive,
@@ -306,20 +307,37 @@ export function SiteNavbar({
             <Eye />
           </button>
         </div>
-        <button
-          type="button"
-          className={styles.soundToggle}
-          aria-label="Sound effects"
-          aria-pressed={soundsEnabled}
-          title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
-          onClick={() => setSoundsEnabled(!soundsEnabled)}
-        >
-          <SoundIcon
-            key={soundsEnabled ? "sound-on" : "sound-off"}
-            size={21}
-            className="shrink-0"
-          />
-        </button>
+        <div className={styles.side}>
+          <a
+            href={navigationConfig.githubHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(styles.roundButton, styles.github)}
+            aria-label={navigationConfig.githubLabel}
+            title={navigationConfig.githubTooltip}
+            onClick={() =>
+              trackEvent("github_repo_clicked", {
+                repo_url: navigationConfig.githubHref,
+              })
+            }
+          >
+            <FaGithub size={20} aria-hidden="true" className="shrink-0" />
+          </a>
+          <button
+            type="button"
+            className={cn(styles.roundButton, styles.soundToggle)}
+            aria-label="Sound effects"
+            aria-pressed={soundsEnabled}
+            title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
+            onClick={() => setSoundsEnabled(!soundsEnabled)}
+          >
+            <SoundIcon
+              key={soundsEnabled ? "sound-on" : "sound-off"}
+              size={21}
+              className="shrink-0"
+            />
+          </button>
+        </div>
       </div>
       {palette !== "unloaded" && (
         <SiteCommandPalette
