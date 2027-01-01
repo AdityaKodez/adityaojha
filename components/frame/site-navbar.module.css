@@ -2,20 +2,30 @@
    Values follow plans/redesign-2027/desk-letter/build.mjs, with semantic
    tokens in place of the prototype's custom properties. */
 
-.navbar {
-  --s: 52px;
-  margin-bottom: 36px;
+.barRow {
   position: sticky;
   top: 20px;
   z-index: 40;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 36px;
+  pointer-events: none;
+}
+
+.navbar {
+  --s: 52px;
+  position: relative;
+  display: flex;
   gap: 4px;
   width: max-content;
-  max-width: 100%;
+  max-width: calc(100% - 56px);
   height: var(--s);
   font-size: 17px;
   font-weight: 400;
   line-height: 1;
+  pointer-events: auto;
 }
 
 .a {
@@ -113,7 +123,6 @@
 .a .eye:focus-visible,
 .link:focus-visible,
 .search:focus-visible,
-.sound:focus-visible,
 .o:focus-visible {
   outline: 2px solid var(--background);
   outline-offset: -7px;
@@ -189,20 +198,8 @@
   padding-left: 6px;
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  flex: none;
-}
-
-.sound {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: var(--s);
-  color: inherit;
-  opacity: 0.65;
-  transition: opacity 0.2s var(--motion-ease-standard);
+.link:last-of-type {
+  padding-right: 16px;
 }
 
 .search {
@@ -214,10 +211,45 @@
 }
 
 .search:hover,
-.search:focus-visible,
-.sound:hover,
-.sound:focus-visible {
+.search:focus-visible {
   opacity: 1;
+}
+
+.soundToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 9999px;
+  background-color: var(--muted);
+  color: var(--foreground);
+  pointer-events: auto;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.soundToggle[aria-pressed="false"] {
+  color: var(--muted-foreground);
+}
+
+.soundToggle:hover,
+.soundToggle:focus-visible {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+.soundToggle:active {
+  transform: scale(0.95);
+}
+
+.soundToggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -226,25 +258,49 @@
   .eyeInner,
   .link,
   .search,
-  .sound,
+  .soundToggle,
   .o {
     transition: none;
+  }
+
+  .soundToggle:active {
+    transform: none;
   }
 }
 
 /* Phones: the bar sits at the bottom and the "a" grows upwards. */
 @media (max-width: 820px) {
-  .navbar {
+  .barRow {
     --lift: clamp(0px, var(--face-overlap, 0px), 100dvh - 136px);
-    margin-bottom: 0;
     position: fixed;
     top: auto;
     bottom: 16px;
-    left: 50%;
-    translate: -50% calc(-1 * var(--lift));
+    inset-inline: 18px;
+    margin-bottom: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 0;
+    translate: 0 calc(-1 * var(--lift));
+  }
+
+  .navbar {
+    grid-column: 2;
+    max-width: none;
     height: auto;
     align-items: flex-end;
     --s: 56px;
+  }
+
+  .soundToggle {
+    grid-column: 3;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .rowOpen .soundToggle {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .a {
@@ -272,7 +328,8 @@
     width: min(calc(100vw - 96px), 330px);
   }
 
-  .link {
+  .link,
+  .search {
     display: flex;
     align-items: center;
     height: 52px;
@@ -285,32 +342,31 @@
     margin-top: 14px;
   }
 
-  .actions {
-    align-self: stretch;
-    padding: 0 12px 0 0;
-  }
-
   .search {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    padding: 0 12px 0 24px;
-    font-size: 27px;
-    font-weight: 300;
-    height: 52px;
-  }
-
-  .sound {
-    width: 52px;
-    height: 52px;
+    width: 100%;
+    margin-bottom: 12px;
   }
 }
 
 @media (min-width: 821px) {
-  .standalone {
+  .standaloneRow {
     position: fixed;
-    left: 50%;
-    translate: -50% 0;
+    top: 20px;
+    inset-inline: clamp(32px, 5vw, 88px);
+    margin-bottom: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  .standalone {
+    grid-column: 2;
+    max-width: none;
+  }
+
+  .standaloneRow .soundToggle {
+    grid-column: 3;
+    justify-self: end;
   }
 }
 @media (min-width: 821px) and (max-width: 1050px) {
@@ -321,20 +377,27 @@
   .link {
     padding-inline: 7px;
   }
+  .link:last-of-type {
+    padding-right: 12px;
+  }
 }
 @media (min-width: 821px) and (max-width: 940px) {
   .navbar {
     /* Borrow the right gutter before the layout switches to the phone menu. */
-    max-width: calc(100% + 5vw - 8px);
+    max-width: calc(100% + 5vw - 60px);
     font-size: 14px;
     --s: 40px;
   }
   .link,
   .link:first-child {
-    padding-inline: 4px;
+    padding-inline: 5px;
   }
-  .sound {
-    width: 34px;
+  .link:last-of-type {
+    padding-right: 10px;
+  }
+  .soundToggle {
+    width: 40px;
+    height: 40px;
   }
 }
 @media (max-width: 820px) {
@@ -368,11 +431,19 @@
   }
 }
 @media (scripting: none) {
+  .barRow {
+    position: relative;
+    inset: auto;
+    translate: none;
+    display: block;
+    margin-bottom: 24px;
+  }
   .navbar {
     position: relative;
     inset: auto;
     translate: none;
     width: 100%;
+    max-width: none;
     height: auto;
   }
   .a {
@@ -381,7 +452,8 @@
   }
   .eye,
   .o,
-  .actions {
+  .search,
+  .soundToggle {
     display: none !important;
   }
   .open .foldInner {

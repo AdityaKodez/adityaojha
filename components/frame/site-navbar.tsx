@@ -56,6 +56,7 @@ export function SiteNavbar({
   const soundsEnabled = useSoundsEnabled();
   const SoundIcon = soundsEnabled ? Volume2 : VolumeX;
   const barRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   /* Rendered open so a browser without JavaScript keeps every link. */
   const [open, setOpen] = useState(true);
   const [ready, setReady] = useState(false);
@@ -104,7 +105,7 @@ export function SiteNavbar({
         0,
         window.innerHeight - face.getBoundingClientRect().top,
       );
-      barRef.current?.style.setProperty("--face-overlap", `${overlap}px`);
+      rowRef.current?.style.setProperty("--face-overlap", `${overlap}px`);
     };
     const onScroll = () => {
       const y = window.scrollY;
@@ -234,44 +235,51 @@ export function SiteNavbar({
   return (
     <>
       <div
-        ref={barRef}
+        ref={rowRef}
         className={cn(
-          styles.navbar,
-          placement === "page" && styles.standalone,
-          open && styles.open,
+          styles.barRow,
+          placement === "page" && styles.standaloneRow,
+          open && styles.rowOpen,
         )}
-        data-ready={ready ? "" : undefined}
-        onFocusCapture={onFocusCapture}
       >
-        <div className={styles.a}>
-          <button
-            type="button"
-            data-eye="menu"
-            className={styles.eye}
-            aria-label={navigationConfig.menu}
-            aria-expanded={open}
-            onClick={toggleMenu}
-          >
-            <Eye />
-          </button>
-          <div className={styles.fold} inert={!open}>
-            <div className={styles.foldInner}>
-              <nav aria-label={navigationConfig.label} className="contents">
-                {sorted.map((item) => {
-                  const active = isNavigationItemActive(item, pathname);
-                  return (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={styles.link}
-                      onClick={onNavigate}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-                <div className={styles.actions}>
+        <div
+          ref={barRef}
+          className={cn(
+            styles.navbar,
+            placement === "page" && styles.standalone,
+            open && styles.open,
+          )}
+          data-ready={ready ? "" : undefined}
+          onFocusCapture={onFocusCapture}
+        >
+          <div className={styles.a}>
+            <button
+              type="button"
+              data-eye="menu"
+              className={styles.eye}
+              aria-label={navigationConfig.menu}
+              aria-expanded={open}
+              onClick={toggleMenu}
+            >
+              <Eye />
+            </button>
+            <div className={styles.fold} inert={!open}>
+              <div className={styles.foldInner}>
+                <nav aria-label={navigationConfig.label} className="contents">
+                  {sorted.map((item) => {
+                    const active = isNavigationItemActive(item, pathname);
+                    return (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={styles.link}
+                        onClick={onNavigate}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
                   <button
                     type="button"
                     className={styles.search}
@@ -283,30 +291,34 @@ export function SiteNavbar({
                   >
                     {navigationConfig.search}
                   </button>
-                  <button
-                    type="button"
-                    className={styles.sound}
-                    aria-label="Sound effects"
-                    aria-pressed={soundsEnabled}
-                    title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
-                    onClick={() => setSoundsEnabled(!soundsEnabled)}
-                  >
-                    <SoundIcon size={21} />
-                  </button>
-                </div>
-              </nav>
+                </nav>
+              </div>
             </div>
           </div>
+          <button
+            type="button"
+            data-eye="theme"
+            className={styles.o}
+            aria-label={bannerClientConfig.themeToggleLabel}
+            title={bannerClientConfig.themeTooltip}
+            onClick={() => toggleTheme("button")}
+          >
+            <Eye />
+          </button>
         </div>
         <button
           type="button"
-          data-eye="theme"
-          className={styles.o}
-          aria-label={bannerClientConfig.themeToggleLabel}
-          title={bannerClientConfig.themeTooltip}
-          onClick={() => toggleTheme("button")}
+          className={styles.soundToggle}
+          aria-label="Sound effects"
+          aria-pressed={soundsEnabled}
+          title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
+          onClick={() => setSoundsEnabled(!soundsEnabled)}
         >
-          <Eye />
+          <SoundIcon
+            key={soundsEnabled ? "sound-on" : "sound-off"}
+            size={21}
+            className="shrink-0"
+          />
         </button>
       </div>
       {palette !== "unloaded" && (

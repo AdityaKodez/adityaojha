@@ -131,6 +131,14 @@ export const sponsorsConfig: Sponsor[] = [
   // Hand-edited sponsors. `logo` is an optional square image src; paid
   // sponsors that have not claimed yet fall back to an initial.
   {
+    id: "hoody",
+    name: "Hoody",
+    url: "https://hoody.com/r/x2n9taw5",
+    logo: "/sponsors/hoody.svg",
+    order: -1,
+    enabled: true,
+  },
+  {
     id: "talvess",
     name: "Talvess",
     url: "https://talvess.app",

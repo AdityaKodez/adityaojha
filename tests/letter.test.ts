@@ -346,7 +346,7 @@ describe("config/letter", () => {
     assert.equal(affiliations[0].label, "Ambassador for");
     const ambassadorNames = affiliations[0].items.map((item) => item.name);
     assert.deepEqual(ambassadorNames, ["Capy", "InstaBox"]);
-    assert.equal(affiliations[0].items[0].href, "https://capy.ai");
+    assert.equal(affiliations[0].items[0].href, "https://capy.ai/?ref=01M40VMHPAK40P43PXNDSSFQTK");
     assert.equal(affiliations[0].items[1].href, "https://instabox.sh");
 
     assert.equal(affiliations[1].label, "Open source with");

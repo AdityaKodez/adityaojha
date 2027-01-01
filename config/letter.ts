@@ -47,7 +47,7 @@ export const affiliations: Affiliation[] = [
     items: [
       {
         name: "Capy",
-        href: "https://capy.ai",
+        href: "https://capy.ai/?ref=01M40VMHPAK40P43PXNDSSFQTK",
         logo: "/images/affiliations/capy.webp",
       },
       {
