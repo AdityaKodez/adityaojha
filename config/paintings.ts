@@ -1,8 +1,9 @@
 /* Metropolitan Museum Open Access paintings behind each project's
-   screenshot. All eight works are in the public domain, downloaded from
-   the Met's collection API, trimmed, cropped to 1.87:1 and resized to
-   1400px wide WebP. The Oxbow title drops its parenthetical lead so the
-   credit stays readable; the object number links back to the record. */
+   screenshot, all in the public domain. scripts/paint-plates.mjs redraws
+   each one as SVG brush strokes from the source in assets/paintings/, so
+   the site ships about 16 kB of code per painting instead of the image.
+   The Oxbow title drops its parenthetical lead so the credit stays
+   readable; the object number links back to the record. */
 
 export type Painting = {
   projectId: string;
@@ -17,7 +18,7 @@ export type Painting = {
 const paintings: Painting[] = [
   {
     projectId: "winkfold",
-    src: "/images/paintings/winkfold.webp",
+    src: "/images/paintings/winkfold.svg",
     title: "Wheat Field with Cypresses",
     artist: "Vincent van Gogh",
     year: "1889",
@@ -25,7 +26,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "trazo",
-    src: "/images/paintings/trazo.webp",
+    src: "/images/paintings/trazo.svg",
     title: "The Great Wave",
     artist: "Katsushika Hokusai",
     year: "about 1830 to 1832",
@@ -33,7 +34,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "talvess",
-    src: "/images/paintings/talvess.webp",
+    src: "/images/paintings/talvess.svg",
     title: "Approaching Thunder Storm",
     artist: "Martin Johnson Heade",
     year: "1859",
@@ -41,7 +42,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "rixel",
-    src: "/images/paintings/rixel.webp",
+    src: "/images/paintings/rixel.svg",
     title: "The Rocky Mountains, Lander's Peak",
     artist: "Albert Bierstadt",
     year: "1863",
@@ -49,7 +50,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "aura",
-    src: "/images/paintings/aura.webp",
+    src: "/images/paintings/aura.svg",
     title: "Heart of the Andes",
     artist: "Frederic Edwin Church",
     year: "1859",
@@ -57,7 +58,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "gridly",
-    src: "/images/paintings/gridly.webp",
+    src: "/images/paintings/gridly.svg",
     title: "The Oxbow",
     artist: "Thomas Cole",
     year: "1836",
@@ -65,7 +66,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "zeno",
-    src: "/images/paintings/zeno.webp",
+    src: "/images/paintings/zeno.svg",
     title: "Cypresses",
     artist: "Vincent van Gogh",
     year: "1889",
@@ -73,7 +74,7 @@ const paintings: Painting[] = [
   },
   {
     projectId: "root",
-    src: "/images/paintings/root.webp",
+    src: "/images/paintings/root.svg",
     title: "Still Life with Apples and a Pot of Primroses",
     artist: "Paul Cézanne",
     year: "about 1890",

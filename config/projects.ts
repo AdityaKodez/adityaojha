@@ -15,7 +15,7 @@ export const projectsConfig: Project[] = [
       "Handcrafted, interactive SVG avatars for React, Web Components, and plain HTML.",
     content:
       "Explore Doodles, Blocks, Profiles, and Bloom in the avatar library, or install @winkfold/avatars. Give it a name or user ID to get the same character and colors every time.",
-    image: "/winkfold.png",
+    image: "/images/projects/winkfold.webp",
     imageAlt: "Winkfold homepage",
     imageTone: "light",
     liveUrl: "https://winkfold.dev",
@@ -37,7 +37,7 @@ export const projectsConfig: Project[] = [
       "162 free hand-drawn crayon SVG stickers you can recolor live, copy, or install from npm.",
     content:
       "A library of 162 free hand-drawn crayon stickers covering sea creatures, cats, arrows, stars, clouds, and emphasis marks. Recolor them live on the interactive canvas, copy clean SVGs, or install trazo-stickers from npm (1,100+ weekly downloads).",
-    image: "/trazo.png",
+    image: "/images/projects/trazo.webp",
     imageAlt: "Trazo homepage",
     imageTone: "light",
     liveUrl: "https://trazo.akoder.xyz",
@@ -59,7 +59,7 @@ export const projectsConfig: Project[] = [
       "Cookieless analytics that shows where visitors come from and what they do next.",
     content:
       "Pageviews, sources, funnels, revenue and Web Vitals in one dashboard, with GitHub deploys marked on the timeline. It also runs the analytics on this site.",
-    image: "/talvess.png",
+    image: "/images/projects/talvess.webp",
     imageAlt: "Talvess homepage",
     imageTone: "dark",
     liveUrl: "https://talvess.app",
@@ -79,7 +79,7 @@ export const projectsConfig: Project[] = [
       "Scans AI-generated apps for security and design flaws, then opens the fix pull request.",
     content:
       "Connects to GitHub, finds exposed secrets, disabled Row Level Security and open API routes, and explains each one in plain English. Built for founders shipping with v0, Lovable and Bolt.",
-    image: "/rixel.png",
+    image: "/images/projects/rixel.webp",
     imageAlt: "Rixel homepage",
     imageTone: "light",
     faviconTone: "dark",
@@ -100,7 +100,7 @@ export const projectsConfig: Project[] = [
       "A daily study plan built from your exam goal, syllabus progress and energy.",
     content:
       "The backend ranks what to study, then the model arranges study, revision and tests for the day. Made for students preparing for competitive exams.",
-    image: "/aura.png",
+    image: "/images/projects/aura.webp",
     imageAlt: "Aura homepage",
     imageTone: "dark",
     faviconTone: "light",
@@ -122,7 +122,7 @@ export const projectsConfig: Project[] = [
       "A Next.js starter with auth, database, payments and AI chat already wired.",
     content:
       "Skip week one of setup and start on the first real feature. Open source under the MIT license.",
-    image: "/gridly.png",
+    image: "/images/projects/gridly.webp",
     imageAlt: "Gridly homepage",
     imageTone: "light",
     liveUrl: "https://gridly.akoder.xyz/",
@@ -143,7 +143,7 @@ export const projectsConfig: Project[] = [
       "A lightweight log for builders to track what they ship and keep a streak.",
     content:
       "Log your work, keep the streak, and see the trend. Auth, streaks, dashboards and the data model, built end to end.",
-    image: "/zeno.png",
+    image: "/images/projects/zeno.webp",
     imageAlt: "Zeno homepage",
     imageTone: "dark",
     liveUrl: "https://zeno.akoder.xyz/",
@@ -163,7 +163,7 @@ export const projectsConfig: Project[] = [
       "Timed math drills with quick feedback and nothing else on screen.",
     content:
       "A stripped-down practice tool for students, built to keep attention on repetition.",
-    image: "/root.png",
+    image: "/images/projects/root.webp",
     imageAlt: "Root homepage",
     imageTone: "light",
     liveUrl: "https://root.akoder.xyz/",

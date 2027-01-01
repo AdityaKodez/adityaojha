@@ -19,7 +19,9 @@
 .letter {
   position: sticky;
   top: auto;
-  min-height: 100vh;
+  /* The details follow the letter down to the bottom of the window, but no
+     further than 880px, so tall screens do not open a gap above them. */
+  min-height: min(100vh, 880px);
   padding: 36px 0 32px;
   gap: 36px;
   align-self: start;
