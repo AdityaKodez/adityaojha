@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Figtree, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono, Quicksand } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -27,6 +27,12 @@ const figtree = Figtree({
   weight: ["300", "400", "500"],
   variable: "--font-sans",
   display: "swap",
+});
+
+const quicksand = Quicksand({
+  subsets: ["latin"],
+  variable: "--font-quicksand",
+  display: "optional",
 });
 
 const geistMono = Geist_Mono({
@@ -141,7 +147,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("bg-background font-sans", figtree.variable)}
+      className={cn("bg-background font-sans", figtree.variable, quicksand.variable)}
       suppressHydrationWarning
     >
       <head>

@@ -52,6 +52,17 @@ describe("redesign foundation tokens", () => {
     assert.match(dark, /--primary-foreground:\s*#000000/);
   });
 
+  it("keeps site imagery colourful by default", () => {
+    for (const file of [
+      path.join("components", "frame", "frame.module.css"),
+      path.join("components", "work", "project-plate.module.css"),
+      path.join("components", "landing", "testimonials-grid.tsx"),
+      path.join("components", "books", "book-grid.tsx"),
+    ]) {
+      assert.doesNotMatch(read(file), /grayscale/);
+    }
+  });
+
   it("scopes the pre-redesign colors inside .component-preview", () => {
     const light = ruleBody(preview, /(^|\n)\.component-preview\s*(?=\{)/);
     assert.match(light, /--primary:\s*oklch\(0\.488 0\.243 264\.376\)/);

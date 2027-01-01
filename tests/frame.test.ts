@@ -73,6 +73,22 @@ describe("frame navigation", () => {
   });
 });
 
+describe("frame visual system", () => {
+  it("uses Quicksand for Aditya's name", () => {
+    assert.match(readFileSync("app/layout.tsx", "utf8"), /Quicksand/);
+    const css = readFileSync("components/frame/frame.module.css", "utf8");
+    assert.match(css, /font-family:\s*var\(--font-display\)/);
+    assert.match(css, /font-weight:\s*700/);
+  });
+
+  it("keeps the desktop sleeping-face footer compact", () => {
+    const css = readFileSync("components/frame/frame.module.css", "utf8");
+    assert.match(css, /height:\s*clamp\(220px, 32vh, 320px\)/);
+    assert.match(css, /--d:\s*min\(30vw, 36vh\)/);
+    assert.match(css, /padding:\s*32px 0 72px/);
+  });
+});
+
 describe("frame supporters", () => {
   it("getSponsorInitial uppercases the first letter", async () => {
     const { getSponsorInitial } = await import("@/lib/sponsor-links");

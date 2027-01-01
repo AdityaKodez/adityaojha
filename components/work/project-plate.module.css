@@ -1,8 +1,6 @@
 /* The project plate: a public-domain painting behind the project screenshot.
-   Both images stay grey until the card is hovered with a fine pointer or
-   keyboard-focused, then snap to colour, so no filter ever animates. Only
-   the screenshot's lift and the painting's slow drift are transitions, and
-   reduced motion disables both. */
+   Both images keep their colour. Only the screenshot's lift and the painting's
+   slow drift are transitions, and reduced motion disables both. */
 
 .frame {
   position: relative;
@@ -11,11 +9,6 @@
   overflow: hidden;
   background-color: var(--muted);
   box-shadow: inset 0 0 0 1px var(--border);
-}
-
-.painting,
-.shot {
-  filter: grayscale(1);
 }
 
 .painting {
@@ -30,19 +23,6 @@
   height: auto;
   border-radius: 10px 10px 0 0;
   box-shadow: 0 0 0 1px var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .plate:hover .painting,
-  .plate:hover .shot,
-  .plate:focus-within .painting,
-  .plate:focus-within .shot,
-  :global(.group:hover) .painting,
-  :global(.group:hover) .shot,
-  :global(.group:focus-visible) .painting,
-  :global(.group:focus-visible) .shot {
-    filter: none;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

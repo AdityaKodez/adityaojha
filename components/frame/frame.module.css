@@ -44,11 +44,13 @@
 }
 
 .name {
-  font-weight: 500;
-  color: var(--foreground);
   margin: 0;
-  font-size: inherit;
-  line-height: 1.5;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.6vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
 
 .name a {
@@ -126,19 +128,6 @@
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  filter: grayscale(1);
-  transition: filter 0.22s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .brand:hover img,
-  .sponsor:hover img {
-    filter: none;
-  }
-}
-
-.brand:focus-visible img {
-  filter: none;
 }
 
 .brandNote {
@@ -182,12 +171,6 @@ a.sponsor:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1);
-  transition: filter 0.22s;
-}
-
-a.sponsor:focus-visible img {
-  filter: none;
 }
 
 .sponsorPlus {
@@ -234,7 +217,7 @@ a.sponsorPlus:hover {
 }
 
 .content {
-  padding: 32px 0 130px;
+  padding: 32px 0 72px;
   min-width: 0;
   font-size: 14px;
 }
@@ -335,8 +318,8 @@ a.sponsorPlus:hover {
 .footer {
   position: relative;
   z-index: 0;
-  height: 78vh;
-  min-height: 520px;
+  height: clamp(220px, 32vh, 320px);
+  min-height: 0;
   background: var(--background);
   color: var(--foreground);
   overflow: hidden;
@@ -346,7 +329,7 @@ a.sponsorPlus:hover {
 }
 
 .face {
-  --d: min(46vw, 72vh);
+  --d: min(30vw, 36vh);
   display: flex;
   gap: calc(var(--d) * 0.043);
   margin-bottom: calc(var(--d) * -0.34);
@@ -396,9 +379,7 @@ a.sponsorPlus:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .facePupil,
-  .brand img,
   .sponsor,
-  .sponsor img,
   .sponsorPlus,
   .linkUnderline,
   .links a {

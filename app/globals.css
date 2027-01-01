@@ -70,6 +70,7 @@
   --motion-duration-slow: 280ms;
   --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --font-display: var(--font-quicksand), Quicksand, sans-serif;
   --card: #ffffff;
   --card-foreground: #000000;
   --popover: #ffffff;

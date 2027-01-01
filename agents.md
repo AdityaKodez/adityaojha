@@ -50,7 +50,7 @@ visitor stats directly.
 | Primitives | Radix UI and Base UI, vendored into `components/ui/`; Vaul for the mobile suggestion drawer |
 | Motion | Motion 12 |
 | Icons | Scribbles (`scribbles-icons` 1.0.1), fill weight (Search uses bold), for site controls via `components/shared/site-icons.tsx`; `lucide-react` remains in shared UI, published registry components, and demos. Custom sticker icons, illustrations, brand icons from `react-icons`, and local brand assets stay unchanged; do not use a global Scribbles provider |
-| Fonts | Figtree 300/400/500 (body) via `--font-sans`, Geist Mono for code. DM Sans and Instrument Serif load only on component routes through `lib/preview-fonts.ts` for the `.component-preview` scope; OG TTFs in `lib/fonts/` |
+| Fonts | Figtree 300/400/500 (body) via `--font-sans`, Quicksand via `--font-display` for Aditya's name, Geist Mono for code. DM Sans and Instrument Serif load only on component routes through `lib/preview-fonts.ts` for the `.component-preview` scope; OG TTFs in `lib/fonts/` |
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
 | Tooling | ESLint 9 via `eslint-config-next`, shadcn CLI 4 |
@@ -92,7 +92,7 @@ All enabled supporters appear on /, /components, /testimonials and /sponsor. Pre
 
 ## 9. Design system
 
-Use semantic tokens for paper, ink, muted surfaces and secondary text. Pictures show colour on fine-pointer hover and keyboard focus. Keep registry previews scoped to .component-preview with their original palette and fonts.
+Use semantic tokens for paper, ink, muted surfaces and secondary text. Pictures keep their colour by default. Keep registry previews scoped to .component-preview with their original palette and fonts.
 Use SiteFrame with the home variant for Work and component variant with staticData for component details. The letter stays on the left above 820px, or above 1280px for component details. On narrower screens the home letter comes first and inner pages place details below the content. Standalone error, claim and 404 pages use SiteNavbar directly.
 Keep the ao navbar, D theme shortcut, Ctrl+K search, and the page-colour sleeping face. Respect reduced motion and keep navigation available without JavaScript.
 Motion stays light: CSS only, opacity and translate, 0.5s or less, eased with `--motion-ease-standard`. `SiteFrame` fades its page content in on every route mount, and `.scroll-rise` (in `globals.css`) lifts cards in as they enter the viewport, using a scroll timeline where the browser supports it. Both sit inside `prefers-reduced-motion: no-preference`. Keep the navbar outside any animated wrapper so its sticky and fixed positioning never meets a transformed ancestor. The hiker scene remains on the 404. Share cards use white Figtree and the ao logo on black.
@@ -146,7 +146,7 @@ Deliberately **excluded**, leave these as authored:
 
 ## 12. Typography
 
-Use Figtree 300 for reading, 400 for links and 500 for names, headings and controls. The letter is 20px on desktop and 19px on phones. Use Geist Mono for code, Caveat for 404 notes, and DM Sans and Instrument Serif inside component previews only.
+Use Figtree 300 for reading, 400 for links and 500 for headings and controls. Use Quicksand 700 through `--font-display` for Aditya's name. The letter is 20px on desktop and 19px on phones. Use Geist Mono for code, Caveat for 404 notes, and DM Sans and Instrument Serif inside component previews only.
 
 ## 13. Markdown rendering
 

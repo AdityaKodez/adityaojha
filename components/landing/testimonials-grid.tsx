@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Plain two-column quote flow for /testimonials: no card boxes, borders or
- * hatching. Each note is a figure with the quote text, a small round grey
+ * hatching. Each note is a figure with the quote text, a small round
  * picture, and the name with its role. Quotes that link back to their
  * original post keep that link. One column on small screens.
  */
@@ -34,8 +34,7 @@ export function TestimonialsGrid({
           <figcaption className="mt-3.5 flex items-center gap-2.5 text-base">
             <Avatar
               className={cn(
-                "size-[34px] grayscale transition-[filter] duration-200",
-                "group-hover:grayscale-0 group-focus-within:grayscale-0 motion-reduce:transition-none",
+                "size-[34px]",
                 "after:hidden",
               )}
             >

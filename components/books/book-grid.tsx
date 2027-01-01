@@ -3,8 +3,8 @@ import { bookshelfConfig } from "@/config/books";
 
 /**
  * The ten covers in one grid for `/books`, mirroring the desk-letter layout:
- * covers align on their bottom edge, sit in grey until hovered or focused,
- * and carry title and author underneath. Site-only rendering, so it reads
+ * covers align on their bottom edge, keep their colour, and carry title and
+ * author underneath. Site-only rendering, so it reads
  * the shared book data in `config/books.ts` and semantic color tokens.
  */
 export function BookGrid({ books }: { books: readonly Book[] }) {
@@ -34,7 +34,7 @@ export function BookGrid({ books }: { books: readonly Book[] }) {
               alt={book.cover.alt}
               loading="lazy"
               decoding="async"
-              className="block w-full rounded-[4px] shadow-[0_0_0_1px_var(--border)] grayscale transition-[filter] duration-200 pointer-fine:group-hover:grayscale-0 group-focus-visible:grayscale-0 motion-reduce:transition-none"
+              className="block w-full rounded-[4px] shadow-[0_0_0_1px_var(--border)]"
             />
             <p className="mt-2.5 text-base leading-snug">
               {book.title}
