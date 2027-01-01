@@ -10,6 +10,7 @@ import {
  * shapes stay a plain example of the component's API.
  */
 export function CopyCommandBlockDemo({
+  copySoundSrc,
   showTabs = true,
   showPrompt = true,
 }: Partial<CopyCommandBlockProps> = {}) {
@@ -22,7 +23,7 @@ export function CopyCommandBlockDemo({
         <CopyCommandBlock
           showTabs={showTabs}
           showPrompt={showPrompt}
-          copySoundSrc="/keyboard-click.mp3"
+          copySoundSrc={copySoundSrc}
           commands={{
             npm: "npx shadcn@latest add https://akoder.xyz/r/dotted-world-map.json",
             pnpm: "pnpm dlx shadcn@latest add https://akoder.xyz/r/dotted-world-map.json",
@@ -39,7 +40,7 @@ export function CopyCommandBlockDemo({
         <CopyCommandBlock
           showTabs={showTabs}
           showPrompt={showPrompt}
-          copySoundSrc="/keyboard-click.mp3"
+          copySoundSrc={copySoundSrc}
           command="git clone https://github.com/AdityaKodez/adityaojha.git"
         />
       </div>

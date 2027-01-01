@@ -144,6 +144,56 @@
   font-size: 10px;
 }
 
+/* Start alignment: the first spine and the shelf share the content edge, and
+   the row only keeps room for the hover lift above the tallest spine. */
+.shelf[data-align="start"] {
+  padding-top: 0;
+}
+
+.shelf[data-align="start"] .books {
+  min-height: 0;
+  margin: 0;
+  padding: 20px 0 0;
+}
+
+.shelf[data-align="start"] .baseline {
+  margin-inline: 0;
+}
+
+.details {
+  max-width: 34rem;
+  padding: 20px 0 0;
+}
+
+.shelf[data-align="center"] .details {
+  margin: 0 auto;
+  padding-inline: 24px;
+  text-align: center;
+}
+
+.detailsTitle {
+  margin: 0;
+  color: var(--foreground, #171717);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.detailsAuthor {
+  margin: 2px 0 0;
+  color: var(--muted-foreground, #737373);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.detailsNote {
+  margin: 12px 0 0;
+  color: var(--foreground, #171717);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1 !important;
@@ -166,6 +216,10 @@
   .books {
     gap: 2px;
     padding-inline: 24px;
+  }
+
+  .shelf[data-align="start"] .books {
+    padding-inline: 0;
   }
 
   .baseline {

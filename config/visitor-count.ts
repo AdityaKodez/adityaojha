@@ -1,19 +1,17 @@
 /**
- * Reconciled on November 13, 2026, using the old Vercel project's Stats API
- * (prj_MOsL3nIgwdNft7obCtUprNefKGgd) and Talvess's native pageview history
- * (website 60de5aa9-eea8-4f05-b1d6-8a3d244d5644).
+ * Reconciled January 1, 2027. Each UTC day uses one source only.
  *
- * Vercel reported 10,159 visitors, with its last traffic on October 27.
- * Exclude that partial day's 15 visitors and use Talvess from October 27
- * 00:00 UTC: 10,144 + 3,421 = 13,565. The periods do not overlap.
- * These are anonymous analytics visitors, not deduplicated individual people.
+ * Through Oct 26, 2026: old Vercel project (10,159 minus 15 on Oct 27).
+ * Oct 27 to Dec 8: Talvess visitors, before collection dropped on Dec 9.
+ * Dec 9 to 17: Vercel production daily visitors (137 + 156 + 215 + 200
+ * + 98 + 30). No traffic recorded Dec 15 to 17. No estimate added.
+ * Dec 18 to 31: Tracwell private-mode visitors from its first event.
  *
- * Freeze both totals together. Future growth is the increase in Talvess's
- * lifetime count, so old Talvess traffic is not added a second time and the
- * API's 365-day custom-range limit never truncates the counter.
+ * Before Tracwell history expires, roll completed UTC days into the
+ * baseline and advance "from" to the first day still to be counted.
  */
 export const visitorCountConfig = {
-  baseline: 13_565,
-  talvessBaseline: 5_680,
-  recordedAt: "2026-11-13T10:04:05.894Z",
+  baseline: 10_144 + 11_333 + 836 + 2_047,
+  projectId: "eb45380c-1776-4446-8518-ac56faa9b2d3",
+  from: "2027-01-01",
 } as const;

@@ -76,7 +76,7 @@ export function usePackageManager(): PackageManager {
   );
 }
 
-/** Shared chrome: dual-border frame, mono code line, copy affordance. */
+/** Shared chrome: muted background, mono code line, copy affordance. */
 function CodeShell({
   children,
   actions,
@@ -90,10 +90,8 @@ function CodeShell({
     // Corner rounding is owned by the caller: a standalone block rounds all
     // four corners, while the tabbed install block keeps its top-left square
     // so the active tab can sit flush against it.
-    <div className={cn("relative border bg-muted/10 p-0.5", className)}>
-      <div className="group/copy relative overflow-hidden rounded-md border bg-muted/10">
-        <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-40" />
-        <div className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset ring-muted-foreground/5" />
+    <div className={cn("relative bg-muted", className)}>
+      <div className="group/copy relative overflow-hidden rounded-xl bg-muted">
         <div className="relative flex items-center gap-3 px-4 py-3">
           <code className="min-w-0 flex-1 overflow-x-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden whitespace-pre font-mono text-[12.5px] leading-relaxed text-foreground">
             {children}
@@ -223,7 +221,7 @@ export function InstallCommand({
   return (
     <div className={cn("relative", className)}>
       {/* Package manager tabs — the active background slides between tabs. */}
-      <div className="flex w-fit items-center gap-1 rounded-t-lg border bg-muted">
+      <div className="flex w-fit items-center gap-1 rounded-t-lg bg-muted">
         {PACKAGE_MANAGERS.map((pm) => {
           const Icon = PM_ICONS[pm];
           const isActive = manager === pm;

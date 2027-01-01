@@ -6,8 +6,7 @@ const root = process.cwd();
 const iconsDir = path.join(root, "node_modules", "scribbles-icons", "dist", "icons");
 const outDir = path.join(root, "public", "icons");
 
-// Split sprites by surface so `/` only preloads the 14 icons it actually uses
-// (~35 KB gz instead of ~173 KB gz). 14 unused legacy glyphs were pruned.
+// Split sprites by surface so `/` only preloads the icons it actually uses.
 const SPRITES = {
   "site-icons": [
     { name: "ArrowBigDown", weight: "fill" },
@@ -23,6 +22,8 @@ const SPRITES = {
     { name: "Sun", weight: "fill" },
     { name: "TrendingDown", weight: "fill" },
     { name: "TrendingUp", weight: "fill" },
+    { name: "Volume2", weight: "fill" },
+    { name: "VolumeX", weight: "fill" },
     { name: "X", weight: "fill" },
   ],
   "sponsor-icons": [

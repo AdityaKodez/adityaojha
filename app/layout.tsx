@@ -1,8 +1,5 @@
-import { BottomNav } from "@/components/landing/bottom-nav";
-import { BackToTop } from "@/components/shared/back-to-top";
-import { FrameGutters } from "@/components/shared/frame-gutters";
 import { PostHogProvider } from "@/components/shared/posthog-provider";
-import { SiteHeader } from "@/components/shared/site-header";
+import { SkipLink } from "@/components/frame/site-frame";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { heroConfig } from "@/config/hero";
@@ -12,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Figtree, Geist_Mono, Quicksand } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -21,22 +18,21 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#141414" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 
-const DmSans = DM_Sans({
+const figtree = Figtree({
   subsets: ["latin"],
+  weight: ["300", "400", "500"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const quicksand = Quicksand({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
+  variable: "--font-quicksand",
+  display: "optional",
 });
 
 const geistMono = Geist_Mono({
@@ -129,31 +125,6 @@ const jsonLd = {
         "PostgreSQL",
         "AWS",
       ],
-      makesOffer: {
-        "@type": "Offer",
-        name: "SaaS MVP Development",
-        description:
-          siteConfig.services.items[0] ??
-          "Founder-led SaaS MVP builds with auth, onboarding, payments, dashboards, and admin tools.",
-        url: siteConfig.meta.url,
-        ...(siteConfig.contact.pricingRange
-          ? {
-              priceCurrency: siteConfig.contact.pricingRange.currency,
-              priceSpecification: {
-                "@type": "PriceSpecification",
-                minPrice: siteConfig.contact.pricingRange.minPrice,
-                maxPrice: siteConfig.contact.pricingRange.maxPrice,
-                priceCurrency: siteConfig.contact.pricingRange.currency,
-              },
-            }
-          : {}),
-        itemOffered: {
-          "@type": "Service",
-          name: "Founder-Led SaaS MVP Development",
-          serviceType: "SaaS MVP Development",
-          description: siteConfig.services.items.join(" "),
-        },
-      },
       sameAs: [
         ...socialsConfig.flatMap((profile) =>
           profile.enabled !== false && profile.action === "external" && profile.href
@@ -176,11 +147,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(
-        "bg-background font-sans",
-        DmSans.variable,
-        instrumentSerif.variable,
-      )}
+      className={cn("bg-background font-sans", figtree.variable, quicksand.variable)}
       suppressHydrationWarning
     >
       <head>
@@ -214,19 +181,8 @@ export default function RootLayout({
         <ThemeProvider>
           <TooltipProvider>
             <PostHogProvider>
-              <div data-site-chrome="" className="contents">
-                <SiteHeader />
-                <FrameGutters />
-              </div>
-              <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
-                <div data-site-surface="" className="relative w-full border-x bg-muted/20">
-                  {children}
-                </div>
-                <div data-site-chrome="" className="contents">
-                  <BottomNav />
-                  <BackToTop />
-                </div>
-              </div>
+              <SkipLink />
+              {children}
             </PostHogProvider>
           </TooltipProvider>
         </ThemeProvider>

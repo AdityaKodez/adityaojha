@@ -2,7 +2,7 @@
 
 this is my portfolio and a record of how i think about shipping products.
 
-i help early-stage founders launch scoped saas mvps. my sweet spot is auth, billing, dashboards, admin tools, and the first core workflow that needs to get into users' hands quickly.
+i build saas products from the first rough idea to the moment real people use them, and share the decisions, mistakes, and lessons along the way.
 
 the site is open source because i want the work to be inspectable, reusable, and easy to learn from.
 

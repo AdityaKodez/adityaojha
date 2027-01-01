@@ -1,0 +1,7 @@
+/* The shelf is the whole page here, so the books grow until the column
+   reaches the letter beside it. Phones keep the shelf's own smaller scale. */
+@media (width >= 480px) {
+  .shelf.shelf {
+    --book-scale: 1.3;
+  }
+}

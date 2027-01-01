@@ -19,5 +19,8 @@ export default async function Image({
   const { id } = await params;
   const component = findComponent(id);
 
-  return renderOgCard(component?.title ?? "Component not found");
+  return renderOgCard(
+    component?.title ?? "Component not found",
+    component?.description,
+  );
 }

@@ -1,57 +1,76 @@
+import "server-only";
+
 import { visitorCountConfig } from "@/config/visitor-count";
 
-/* Reconciled history plus new Talvess visitors. The key is website-scoped
-   and server-only. Talvess caches matching reports for 900 seconds, so the
-   Data Cache entry below uses the same window. */
-
-const TALVESS_STATS_KEY = process.env.TALVESS_STATS_KEY;
-const TALVESS_ORIGIN = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
-
 export async function getVisitorCount(staticCount = false): Promise<number> {
-  const { baseline, talvessBaseline } = visitorCountConfig;
-  if (!TALVESS_STATS_KEY) return baseline;
+  const { baseline, projectId, from } = visitorCountConfig;
+  const key = process.env.TRACWELL_API_KEY;
+  if (!key) return baseline;
+
+  // Tracwell includes both dates. All earlier days are in the snapshot.
+  const to = new Date().toISOString().slice(0, 10);
+  if (to < from) return baseline;
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    const origin = TALVESS_ORIGIN.replace(/\/+$/, "");
-
-    const response = await fetch(
-      `${origin}/api/v1/stats/visitors?period=lifetime`,
-      {
-        next: { revalidate: staticCount ? false : 900 },
-        headers: {
-          Authorization: `Bearer ${TALVESS_STATS_KEY}`,
-          Accept: "application/json",
-        },
-        signal: controller.signal,
+    const response = await fetch("https://tracwell.app/mcp", {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        Accept: "application/json, text/event-stream",
+        "Content-Type": "application/json",
       },
-    ).finally(() => clearTimeout(timeout));
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "analytics_overview",
+          arguments: { projectId, from, to },
+        },
+      }),
+      cache: "force-cache",
+      next: { revalidate: staticCount ? false : 900 },
+      signal: AbortSignal.timeout(8000),
+    });
 
     if (!response.ok) {
-      console.error("Visitor count request failed:", response.status);
+      console.error("Tracwell visitor request failed:", response.status);
       return baseline;
     }
 
-    const data = (await response.json()) as {
-      data?: { count?: number };
-    };
-
-    const visitors = data.data?.count;
+    // The MCP endpoint can return its single reply as JSON or an SSE event.
+    const body = await response.text();
+    const json = response.headers.get("content-type")?.includes("text/event-stream")
+      ? body
+          .split(/\r?\n/)
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5))
+          .join("\n")
+      : body;
+    const message = JSON.parse(json);
+    const report = message?.result?.structuredContent;
+    const visitors = report?.metrics?.visitors?.value;
     if (
+      message?.error ||
+      message?.result?.isError ||
+      report?.projectId !== projectId ||
+      report.range?.from !== from ||
+      report.range?.to !== to ||
+      report.range?.timezone !== "UTC" ||
       typeof visitors !== "number" ||
+      visitors < 0 ||
       !Number.isSafeInteger(visitors) ||
-      visitors < talvessBaseline ||
-      !Number.isSafeInteger(baseline + visitors - talvessBaseline)
+      !Number.isSafeInteger(baseline + visitors)
     ) {
-      console.error("Visitor count is invalid or predates the saved snapshot");
+      console.error("Tracwell returned an invalid visitor report");
       return baseline;
     }
 
-    return baseline + (visitors - talvessBaseline);
+    return baseline + visitors;
   } catch (error) {
     console.error(
-      "Visitor count request failed:",
+      "Tracwell visitor request failed:",
       error instanceof Error ? error.name : "Unknown error",
     );
     return baseline;

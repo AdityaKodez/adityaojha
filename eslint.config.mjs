@@ -24,6 +24,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".workbuddy-ai/**",
+    "plans/**",
+    ".superpowers/**",
+    ".kilo/worktrees/**",
     // Vendored third-party bundles and committed skill scripts.
     "public/diwali/vendor/**",
     "dithered-isometric-scenes/**",

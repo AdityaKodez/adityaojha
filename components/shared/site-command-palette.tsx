@@ -5,7 +5,6 @@ import {
   BookmarkCheckIcon,
   FolderOpen,
   HeartHandshake,
-  Home,
   Layers,
   Link,
   MessageSquareQuote,
@@ -15,10 +14,11 @@ import {
 } from "@/components/shared/site-icons";
 import { FaGithub } from "@/components/shared/brand-icons";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useMemo, useState } from "react";
 
+import { AoLogo } from "@/components/shared/ao-logo";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import {
   CommandPalette,
@@ -27,13 +27,23 @@ import {
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
 import { getEnabledComponents } from "@/config/components";
-import { bookshelfConfig } from "@/config/books";
+import { navigationItems } from "@/config/navigation";
+import { getPainting } from "@/config/paintings";
 import projectFavicons from "@/config/project-favicons.generated.json";
 import { projectsConfig } from "@/config/projects";
 import { bannerClientConfig, siteUrl } from "@/config/site-client";
 import type { Project } from "@/config/types";
-import { playCopySound } from "@/lib/copy-sound";
+import { playSound } from "@/lib/site-sounds";
+import { useCopy } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
+import styles from "./site-command-palette.module.css";
+
+const destinations: Record<string, Pick<CommandPaletteItem, "icon" | "keywords">> = {
+  work: { icon: <AoLogo size={12} />, keywords: ["home", "projects", "portfolio"] },
+  components: { icon: <Layers />, keywords: ["registry", "catalog", "showcase"] },
+  "kind-words": { icon: <MessageSquareQuote />, keywords: ["testimonials", "feedback", "quotes"] },
+  books: { icon: <BookmarkCheckIcon />, keywords: ["bookshelf", "reading", "library"] },
+};
 
 const faviconByProject = new Map(Object.entries(projectFavicons));
 
@@ -67,11 +77,7 @@ function ProjectIcon({
   );
 }
 
-/**
- * The site-wide command palette, mounted once in the header. Every route is a
- * couple of keystrokes away — top-level pages, each showcase component, each
- * case study — plus theme controls and quick actions.
- */
+/** Site search shares the registry palette's filtering, recents and keyboard navigation. */
 export function SiteCommandPalette({
   open,
   onOpenChange,
@@ -80,7 +86,9 @@ export function SiteCommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const { setTheme } = useTheme();
+  const pathname = usePathname();
+  const { status, copy } = useCopy();
+  const { theme, setTheme, resolvedTheme, systemTheme } = useTheme();
 
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
@@ -97,62 +105,51 @@ export function SiteCommandPalette({
       },
     );
 
-    const projectItems: CommandPaletteItem[] = projectsConfig.map((project) => ({
-      id: `project-${project.id}`,
-      label: project.title,
-      icon: (
-        <ProjectIcon
-          src={faviconByProject.get(project.id)}
-          tone={project.faviconTone}
-        />
-      ),
-      keywords: ["project", "case study", project.category, project.id],
-      onSelect: go(`/project/${project.id}`),
-    }));
+    const projectItems: CommandPaletteItem[] = projectsConfig
+      .filter((project) => project.enabled !== false)
+      .sort((a, b) => a.order - b.order)
+      .map((project) => {
+        const painting = getPainting(project.id);
+        return {
+          id: `project-${project.id}`,
+          label: project.title,
+          icon: (
+            <ProjectIcon
+              src={faviconByProject.get(project.id)}
+              tone={project.faviconTone}
+            />
+          ),
+          keywords: [
+            "project", "case study", project.category, project.id,
+            ...(painting ? [painting.title, painting.artist] : []),
+          ],
+          onSelect: go(`/project/${project.id}`),
+        };
+      });
 
     return [
       {
-        label: "Navigate",
+        label: "Pages",
         items: [
-          {
-            id: "go-home",
-            label: "Home",
-            icon: <Home className="size-4" />,
-            keywords: ["landing", "start", "top"],
-            onSelect: go("/"),
-          },
-          {
-            id: "go-components",
-            label: "All components",
-            icon: <Layers className="size-4" />,
-            keywords: ["registry", "catalog", "showcase"],
-            onSelect: go("/components"),
-          },
-          {
-            id: "go-testimonials",
-            label: "All testimonials",
-            icon: <MessageSquareQuote className="size-4" />,
-            keywords: ["community", "kind words", "feedback", "quotes"],
-            onSelect: go("/testimonials"),
-          },
-          {
-            id: "go-bookshelf",
-            label: bookshelfConfig.title,
-            icon: <BookmarkCheckIcon className="size-4" />,
-            keywords: ["books", "reading", "library", "shelf"],
-            onSelect: go(bookshelfConfig.href),
-          },
+          ...navigationItems.map(({ id, label, href }) => ({
+            ...destinations[id],
+            id: `go-${href.slice(1) || "home"}`,
+            label,
+            badge: pathname === href ? "Current" : undefined,
+            onSelect: go(href),
+          })),
           {
             id: "go-sponsor",
             label: "Sponsor",
+            badge: pathname === "/sponsor" ? "Current" : undefined,
             icon: <HeartHandshake className="size-4" />,
             keywords: ["orbit", "seat", "support", "back the work", "donate"],
             onSelect: go("/sponsor"),
           },
         ],
       },
-      { label: "Components", items: componentItems },
       { label: "Projects", items: projectItems },
+      { label: "Components", items: componentItems },
       {
         label: "Actions",
         items: [
@@ -160,22 +157,17 @@ export function SiteCommandPalette({
             id: "open-github",
             label: "Open GitHub",
             icon: <FaGithub className="size-4" />,
-            badge: "external",
+            badge: "External",
             keywords: ["repo", "source", "repository", "code", "stars"],
             onSelect: () =>
-              window.open(bannerClientConfig.openSourceUrl, "_blank"),
+              window.open(bannerClientConfig.openSourceUrl, "_blank", "noopener,noreferrer"),
           },
           {
             id: "copy-url",
             label: "Copy site URL",
             icon: <Link className="size-4" />,
             keywords: ["link", "share", "address", "copy"],
-            onSelect: () => {
-              navigator.clipboard
-                ?.writeText(siteUrl)
-                .then(() => playCopySound())
-                .catch(() => {});
-            },
+            onSelect: () => void copy(siteUrl),
           },
           {
             id: "change-theme",
@@ -187,10 +179,15 @@ export function SiteCommandPalette({
         ],
       },
     ];
-  }, [router]);
+  }, [copy, pathname, router]);
 
-  const pages = useMemo<CommandPalettePage[]>(
-    () => [
+  const pages = useMemo<CommandPalettePage[]>(() => {
+    const selectTheme = (theme: "light" | "dark" | "system") => {
+      const next = theme === "system" ? systemTheme : theme;
+      if (next && next !== resolvedTheme) playSound(next);
+      setTheme(theme);
+    };
+    return [
       {
         id: "theme",
         label: "Theme",
@@ -199,35 +196,44 @@ export function SiteCommandPalette({
           {
             id: "theme-light",
             label: "Light",
+            badge: theme === "light" ? "Current" : undefined,
             icon: <Sun className="size-4" />,
-            onSelect: () => setTheme("light"),
+            onSelect: () => selectTheme("light"),
           },
           {
             id: "theme-dark",
             label: "Dark",
+            badge: theme === "dark" ? "Current" : undefined,
             icon: <Moon className="size-4" />,
-            onSelect: () => setTheme("dark"),
+            onSelect: () => selectTheme("dark"),
           },
           {
             id: "theme-system",
             label: "System",
+            badge: theme === "system" ? "Current" : undefined,
             icon: <Monitor className="size-4" />,
-            onSelect: () => setTheme("system"),
+            onSelect: () => selectTheme("system"),
           },
         ],
       },
-    ],
-    [setTheme],
-  );
+    ];
+  }, [resolvedTheme, setTheme, systemTheme, theme]);
 
   return (
-    <CommandPalette
-      groups={groups}
-      pages={pages}
-      open={open}
-      onOpenChange={onOpenChange}
-      recents
-      hotkey={false}
-    />
+    <>
+      <CommandPalette
+        className={styles.palette}
+        placeholder="Search pages, projects, and more…"
+        groups={groups}
+        pages={pages}
+        open={open}
+        onOpenChange={onOpenChange}
+        recents
+        hotkey={false}
+      />
+      <div role="status" className={styles.feedback}>
+        {status === "copied" ? "Site URL copied" : status === "error" ? "Copy failed" : null}
+      </div>
+    </>
   );
 }

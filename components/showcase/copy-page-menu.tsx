@@ -69,13 +69,13 @@ export function CopyPageMenu({
       <ButtonGroup
         aria-label="Copy page and open options"
         data-status={status}
-        className="shrink-0 bg-background ring-1 ring-inset ring-border transition-shadow duration-300 data-[status=copied]:ring-primary/50 data-[status=error]:ring-destructive/50"
+        className="shrink-0 bg-background ring-1 ring-inset ring-border transition-shadow duration-(--motion-duration-slow) ease-[var(--motion-ease-standard)] data-[status=copied]:ring-primary/50 data-[status=error]:ring-destructive/50"
       >
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="relative overflow-hidden rounded-none bg-transparent px-2.5 text-xs transition-transform duration-150 ease-out hover:bg-foreground/5 active:scale-[0.96] dark:hover:bg-foreground/5 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="relative overflow-hidden rounded-none bg-transparent px-2.5 text-xs transition-transform duration-(--motion-duration-fast) ease-[var(--motion-ease-standard)] hover:bg-foreground/5 active:scale-[0.96] dark:hover:bg-foreground/5 motion-reduce:transition-none motion-reduce:active:scale-100"
           onClick={() => copy(markdown)}
         >
           <AnimatePresence>
@@ -181,7 +181,7 @@ export function CopyPageMenu({
           >
             <ChevronDown
               aria-hidden="true"
-              className="transition-transform duration-200 ease-out group-aria-expanded/button:rotate-180 motion-reduce:transition-none"
+              className="transition-transform duration-(--motion-duration-base) ease-[var(--motion-ease-standard)] group-aria-expanded/button:rotate-180 motion-reduce:transition-none"
             />
           </Button>
         </DropdownMenuTrigger>
@@ -199,7 +199,7 @@ export function CopyPageMenu({
               <span className="flex-1">{label}</span>
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-3.5 -translate-x-1 translate-y-1 text-muted-foreground opacity-0 transition-[opacity,translate] duration-200 group-data-highlighted/dropdown-menu-item:translate-0 group-data-highlighted/dropdown-menu-item:opacity-100 motion-reduce:transition-none"
+                className="size-3.5 -translate-x-1 translate-y-1 text-muted-foreground opacity-0 transition-[opacity,translate] duration-(--motion-duration-base) ease-[var(--motion-ease-standard)] group-data-highlighted/dropdown-menu-item:translate-0 group-data-highlighted/dropdown-menu-item:opacity-100 motion-reduce:transition-none"
               />
             </a>
           </DropdownMenuItem>

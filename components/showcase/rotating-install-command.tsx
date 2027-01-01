@@ -136,10 +136,8 @@ export function RotatingInstallCommand({
         })}
       </div>
 
-      <div className="relative rounded-lg border bg-muted/10 p-0.5">
-        <div className="group/copy relative overflow-hidden rounded-md border bg-muted/10">
-          <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-40" />
-          <div className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset ring-muted-foreground/5" />
+      <div className="relative rounded-lg bg-muted p-0.5">
+        <div className="group/copy relative overflow-hidden rounded-md">
           <div className="relative flex items-center gap-3 px-4 py-3">
             <span className="flex select-none items-center gap-1.5 font-mono text-[12.5px] text-muted-foreground/60">
               <Terminal className="size-3.5" />

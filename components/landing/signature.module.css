@@ -1,0 +1,30 @@
+/* The pen: each mask stroke grows from its first point to its last. Without
+   motion the dash rules never apply, so the signature is simply there, also
+   with JavaScript off. The offset starts just past 1 so the round cap leaves
+   no dot before the pen touches down. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-animate] .pen {
+    stroke-dasharray: 1 2;
+    animation: penStroke var(--pen-duration) cubic-bezier(0.45, 0.05, 0.3, 1)
+      var(--pen-start) both;
+  }
+
+  /* The i is dotted with a quick tap. */
+  [data-animate] .pen[data-motion="tap"] {
+    animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
+  }
+
+  /* The t is crossed with a flick that is fastest as it leaves the paper. */
+  [data-animate] .pen[data-motion="flick"] {
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6);
+  }
+}
+
+@keyframes penStroke {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

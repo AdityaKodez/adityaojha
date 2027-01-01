@@ -51,10 +51,7 @@ function PaletteControl({
   onChange: (next: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-xs font-medium text-foreground">
-        {control.label ?? "Palette"}
-      </span>
+    <ControlRow label={control.label ?? "Palette"}>
       <div className="flex flex-wrap items-center gap-2" role="group">
         {playgroundPalettes.map((palette) => {
           const isActive = palette.id === value;
@@ -91,7 +88,7 @@ function PaletteControl({
           );
         })}
       </div>
-    </div>
+    </ControlRow>
   );
 }
 
@@ -117,9 +114,9 @@ function SliderControl({
         step={control.step}
         onValueChange={([next]) => onChange(next)}
         onValueCommit={onCommit}
-        className="relative flex h-5 grow touch-none items-center select-none"
+        className="relative flex h-5 w-full max-w-64 touch-none items-center select-none"
       >
-        <SliderPrimitive.Track className="relative h-1 w-full grow rounded-full bg-muted">
+        <SliderPrimitive.Track className="relative h-1 w-full grow rounded-full bg-foreground/15">
           <SliderPrimitive.Range className="absolute h-full rounded-full bg-foreground/50" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
@@ -127,7 +124,7 @@ function SliderControl({
           className="block size-3 rounded-full border border-foreground/30 bg-background shadow-sm micro-transition hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </SliderPrimitive.Root>
-      <span className="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums text-foreground">
+      <span className="shrink-0 font-mono text-[11px] tabular-nums text-foreground">
         {readout}
       </span>
     </ControlRow>
@@ -144,17 +141,7 @@ function ToggleControl({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="flex min-w-0 flex-col">
-        <span className="text-xs font-medium text-foreground">
-          {control.label}
-        </span>
-        {control.description ? (
-          <span className="text-xs text-muted-foreground">
-            {control.description}
-          </span>
-        ) : null}
-      </div>
+    <ControlRow label={control.label}>
       <SwitchPrimitive.Root
         checked={value}
         onCheckedChange={onChange}
@@ -163,7 +150,12 @@ function ToggleControl({
       >
         <SwitchPrimitive.Thumb className="block size-3 translate-x-px rounded-full bg-background shadow-sm micro-transition data-[state=checked]:translate-x-3" />
       </SwitchPrimitive.Root>
-    </div>
+      {control.description ? (
+        <span className="min-w-0 text-xs text-muted-foreground">
+          {control.description}
+        </span>
+      ) : null}
+    </ControlRow>
   );
 }
 
@@ -260,74 +252,92 @@ export function PropsPanel({
     });
   };
 
-  const controls = (
-    <div className="flex flex-col gap-5">
-      {schema.controls.map((control) => {
-        if (control.kind === "palette") {
-          return (
-            <PaletteControl
-              key={control.key}
-              control={control}
-              value={String(values[control.key])}
-              onChange={(next) => {
-                setValue(control, next);
-                commit(control);
-              }}
-            />
-          );
-        }
+  const renderControl = (control: PlaygroundControl) => {
+    if (control.kind === "palette") {
+      return (
+        <PaletteControl
+          key={control.key}
+          control={control}
+          value={String(values[control.key])}
+          onChange={(next) => {
+            setValue(control, next);
+            commit(control);
+          }}
+        />
+      );
+    }
 
-        if (control.kind === "slider") {
-          return (
-            <SliderControl
-              key={control.key}
-              control={control}
-              value={Number(values[control.key])}
-              onChange={(next) => setValue(control, next)}
-              onCommit={() => commit(control)}
-            />
-          );
-        }
+    if (control.kind === "slider") {
+      return (
+        <SliderControl
+          key={control.key}
+          control={control}
+          value={Number(values[control.key])}
+          onChange={(next) => setValue(control, next)}
+          onCommit={() => commit(control)}
+        />
+      );
+    }
 
-        if (control.kind === "toggle") {
-          return (
-            <ToggleControl
-              key={control.key}
-              control={control}
-              value={Boolean(values[control.key])}
-              onChange={(next) => {
-                setValue(control, next);
-                commit(control);
-              }}
-            />
-          );
-        }
+    if (control.kind === "toggle") {
+      return (
+        <ToggleControl
+          key={control.key}
+          control={control}
+          value={Boolean(values[control.key])}
+          onChange={(next) => {
+            setValue(control, next);
+            commit(control);
+          }}
+        />
+      );
+    }
 
-        return (
-          <SegmentedControl
-            key={control.key}
-            control={control}
-            value={String(values[control.key])}
-            onChange={(next) => {
-              setValue(control, next);
-              commit(control);
-            }}
-          />
-        );
-      })}
+    return (
+      <SegmentedControl
+        key={control.key}
+        control={control}
+        value={String(values[control.key])}
+        onChange={(next) => {
+          setValue(control, next);
+          commit(control);
+        }}
+      />
+    );
+  };
+
+  /* Wide choices (segmented, palette) fill the left column, compact ones
+     (toggles, sliders) the right. Narrow panels stack them in one column. */
+  const wide = schema.controls.filter(
+    (control) => control.kind === "segmented" || control.kind === "palette",
+  );
+  const compact = schema.controls.filter(
+    (control) => control.kind === "toggle" || control.kind === "slider",
+  );
+  const split = wide.length > 0 && compact.length > 0;
+
+  const controls = split ? (
+    <div className="grid gap-4 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-x-10">
+      <div className="flex min-w-0 flex-col gap-4">
+        {wide.map(renderControl)}
+      </div>
+      <div className="flex min-w-0 flex-col gap-4">
+        {compact.map(renderControl)}
+      </div>
+    </div>
+  ) : (
+    <div className="flex flex-col gap-4">
+      {schema.controls.map(renderControl)}
     </div>
   );
 
   return (
-    <section
-      aria-label="Props"
-      className="mx-3 mb-4 rounded-2xl bg-muted/20 p-4 sm:mx-6 sm:p-5"
-    >
+    <section aria-label="Props" className="mb-4 rounded-[28px] bg-muted p-5">
       {/* One container, one level. The tint is the whole separation: no
-          border, and no second box nested inside to hold the controls. The
-          column cap keeps the sliders from running the full page width. */}
-      <div className="flex max-w-2xl flex-col gap-5">
-        <div className="flex items-center justify-between gap-2">
+          border, and no second box nested inside to hold the controls. Every
+          control sits right after its label, so nothing stretches across. */}
+      <div className="@container flex flex-col gap-5">
+        <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-base font-medium tracking-tight">Props</h2>
           <div className="flex items-center gap-1">
             <Tooltip>

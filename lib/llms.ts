@@ -9,6 +9,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { getEnabledBooks } from "@/config/books";
 import { componentRegistry, getEnabledComponents } from "@/config/components";
 import { experienceConfig } from "@/config/experience";
 import { projectsConfig } from "@/config/projects";
@@ -133,12 +134,21 @@ function testimonialSummaryLines(): string[] {
   ];
 }
 
+function bookSummaryLines(): string[] {
+  const books = getEnabledBooks();
+  return [
+    `- [Books](${siteUrl}/books): ${books.length} books Aditya keeps coming back to, ${books
+      .map((book) => `${oneLine(book.title)} by ${oneLine(book.author)}`)
+      .join(", ")}.`,
+  ];
+}
+
 /**
  * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
  * a blockquote summary, then `##` sections of `- [name](url): description`.
  */
 export function buildLlmsTxt(): string {
-  const { meta, personal, about, services, contact } = siteConfig;
+  const { meta, personal, about } = siteConfig;
 
   const sections: string[] = [
     `# ${personal.fullName}`,
@@ -150,14 +160,6 @@ export function buildLlmsTxt(): string {
     "## About",
     "",
     oneLine(about.body),
-    "",
-    "## Services & MVP Engagement",
-    "",
-    ...services.items.map((item) => `- ${oneLine(item)}`),
-    ...contact.pricing.map(
-      (tier) =>
-        `- ${oneLine(tier.label)}: ${oneLine(tier.value)} (${oneLine(tier.note)})`,
-    ),
     "",
     "## Projects",
     "",
@@ -176,6 +178,10 @@ export function buildLlmsTxt(): string {
     "## Testimonials",
     "",
     ...testimonialSummaryLines(),
+    "",
+    "## Books",
+    "",
+    ...bookSummaryLines(),
     "",
     "## Stack",
     "",
@@ -224,7 +230,7 @@ async function readComponentDoc(component: ComponentDoc): Promise<string | null>
  * so a model can answer from this file alone.
  */
 export async function buildLlmsFullTxt(): Promise<string> {
-  const { meta, personal, about, services, workflow, contact } = siteConfig;
+  const { meta, personal, about } = siteConfig;
 
   const sections: string[] = [
     `# ${personal.fullName}`,
@@ -304,21 +310,6 @@ export async function buildLlmsFullTxt(): Promise<string> {
     sections.push(doc ?? "_No documentation file published yet._", "");
   }
 
-  sections.push("## Services", "");
-  for (const item of services.items) {
-    sections.push(`- ${dedash(item)}`);
-  }
-
-  sections.push("", "## How a project runs", "");
-  for (const item of workflow.items) {
-    sections.push(`- ${oneLine(item.label)}: ${dedash(item.description)}`);
-  }
-
-  sections.push("", "## Engagement", "");
-  for (const tier of contact.pricing) {
-    sections.push(`- ${oneLine(tier.label)}: ${oneLine(tier.value)}. ${dedash(tier.note)}`);
-  }
-
   const activeTier =
     sponsorTiers.find((item) => item.enabled !== false) ?? sponsorTiers[0];
   sections.push(
@@ -351,6 +342,18 @@ export async function buildLlmsFullTxt(): Promise<string> {
     ...getAllTestimonials().map(
       (item) =>
         `- "${oneLine(item.content)}" - ${oneLine(item.name)} (${oneLine(item.role)})`,
+    ),
+  );
+
+  sections.push(
+    "",
+    "## Books",
+    "",
+    `Page: ${siteUrl}/books`,
+    "",
+    ...getEnabledBooks().map(
+      (book) =>
+        `- ${oneLine(book.title)} by ${oneLine(book.author)}: ${oneLine(book.cover.alt)}`,
     ),
   );
 

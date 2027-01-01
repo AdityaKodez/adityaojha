@@ -21,12 +21,11 @@ import {
   type CommandPaletteGroup,
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
-import { playCopySound } from "@/lib/copy-sound";
 
 const INSTALL_COMMAND =
   "npx shadcn@latest add https://akoder.xyz/r/command-palette.json";
 
-export function CommandPaletteDemo() {
+export function CommandPaletteDemo({ onCopy }: { onCopy?: () => void } = {}) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -41,12 +40,12 @@ export function CommandPaletteDemo() {
       if (typeof navigator !== "undefined" && navigator.clipboard) {
         navigator.clipboard
           .writeText(value)
-          .then(() => playCopySound())
+          .then(() => onCopy?.())
           .catch(() => {});
       }
       report(label);
     },
-    [report],
+    [onCopy, report],
   );
 
   const groups: CommandPaletteGroup[] = [

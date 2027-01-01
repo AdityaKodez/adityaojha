@@ -1,51 +1,4 @@
 import type { MetadataRoute } from "next";
-import type { ComponentType, SVGProps } from "react";
-
-export type SectionId =
-  | "socials"
-  | "skills"
-  | "components"
-  | "about"
-  | "testimonials"
-  | "projects"
-  | "experience"
-  | "services"
-  | "workflow"
-  | "github"
-  | "bookmarks"
-  | "bookshelf"
-  | "certifications"
-  | "insights"
-  | "sponsors"
-  | "contact";
-
-export interface SectionFlags {
-  [key: string]: boolean;
-}
-
-export interface InsightPoint {
-  date: string;
-  visitors: number;
-  pageviews: number;
-}
-
-export interface InsightSummary {
-  visitors: number;
-  sessions: number;
-  pageviews: number;
-  averageEngagedSeconds: number | null;
-}
-
-export interface InsightReport {
-  points: InsightPoint[];
-  summary: InsightSummary;
-  previous: InsightSummary;
-}
-
-export interface SectionNoteConfig {
-  text: string;
-  side: "left" | "right";
-}
 
 export interface SiteMetaConfig {
   url: string;
@@ -115,25 +68,6 @@ export interface AboutConfig {
   title: string;
   body: string;
 }
-
-export interface FooterConfig {
-  quote: string;
-  attribution: string;
-  credit: string;
-  artwork: {
-    src: string;
-    width: number;
-    height: number;
-  };
-}
-
-export interface TrazoColophonConfig {
-  label: string;
-  ctaLabel: string;
-  href: string;
-}
-
-export type AboutGreetings = Record<"morning" | "afternoon" | "evening", string>;
 
 export interface AboutItem {
   id: string;
@@ -251,64 +185,6 @@ export interface ExperienceItem {
   enabled?: boolean;
 }
 
-export interface ListSectionConfig {
-  title: string;
-  items: string[];
-}
-
-export type WorkflowIcon = "scope" | "communication" | "handoff";
-
-export interface WorkflowItem {
-  label: string;
-  description: string;
-  icon?: WorkflowIcon;
-}
-
-export interface PricingAnchor {
-  label: string;
-  value: string;
-  note: string;
-}
-
-export interface ContactPricingRange {
-  minPrice: number;
-  maxPrice: number;
-  currency: string;
-}
-
-export interface ContactConfig {
-  title: string;
-  description: string;
-  pricing: PricingAnchor[];
-  pricingRange?: ContactPricingRange;
-  channels: SocialLink[];
-}
-
-export type LinkCardIcon = ComponentType<
-  SVGProps<SVGSVGElement> & {
-    size?: number | string;
-    color?: string;
-  }
->;
-
-export interface BookmarksConfig {
-  title: string;
-  items: Bookmark[];
-}
-
-export interface CertificationsConfig {
-  title: string;
-  items: Certification[];
-}
-
-export interface Bookmark {
-  id: string;
-  url: string;
-  title: string;
-  domain: string;
-  icon?: LinkCardIcon;
-}
-
 export interface Book {
   id: string;
   title: string;
@@ -323,18 +199,12 @@ export interface Book {
     width: number;
     sourceUrl?: string;
   };
+  /** One line shown under the shelf while the book is open. */
+  note?: string;
   order: number;
   enabled?: boolean;
 }
 
-export interface Certification {
-  id: string;
-  url: string;
-  title: string;
-  domain: string;
-  date?: string;
-  icon?: LinkCardIcon;
-}
 
 export interface Sponsor {
   id: string;
@@ -533,34 +403,20 @@ export interface SiteNavigationItem {
   id: string;
   label: string;
   href: string;
-  icon: "home" | "stack" | "testimonial" | "sparkles";
   order: number;
 }
 
 export interface PortfolioConfig {
   meta: SiteMetaConfig;
   personal: PersonalInfo;
-  sectionOrder: SectionId[];
-  sectionFlags: Record<SectionId, boolean>;
-  bookmarks: BookmarksConfig;
-  certifications: CertificationsConfig;
   banner: {
-    imageSrc: string;
-    imageAlt: string;
     openSourceUrl: string;
     openSourceTooltip: string;
     themeToggleLabel: string;
     themeShortcut: string;
     themeTooltip: string;
-    switchAudioSrc: string;
   };
   about: AboutConfig;
-  services: ListSectionConfig;
-  workflow: {
-    title: string;
-    items: WorkflowItem[];
-  };
-  contact: ContactConfig;
 }
 
 
