@@ -19,7 +19,7 @@ function walk(dir: string): string[] {
 }
 
 describe("frame navigation", () => {
-  it("navigation items are Work, Components, Kind words and Books in order", async () => {
+  it("navigation items are Work, Components, Kind words and Library in order", async () => {
     const { navigationItems } = await import("@/config/navigation");
     assert.deepEqual(
       navigationItems
@@ -30,7 +30,7 @@ describe("frame navigation", () => {
         ["Work", "/"],
         ["Components", "/components"],
         ["Kind words", "/testimonials"],
-        ["Books", "/books"],
+        ["Library", "/library"],
       ],
     );
   });
@@ -65,8 +65,8 @@ describe("frame navigation", () => {
     );
     assert.equal(
       isNavigationItemActive(
-        { id: "books", label: "Books", href: "/books", order: 3 },
-        "/books",
+        { id: "library", label: "Library", href: "/library", order: 3 },
+        "/library",
       ),
       true,
     );
@@ -183,9 +183,9 @@ describe("page composition", () => {
     assert.match(detail, /<SiteFrame variant="component" staticData>/);
   });
 
-  it("links the former bookshelf entry to Books", async () => {
+  it("links the former bookshelf entry to Library", async () => {
     const { bookshelfConfig } = await import("@/config/books");
-    assert.equal(bookshelfConfig.href, "/books");
+    assert.equal(bookshelfConfig.href, "/library");
     assert.doesNotMatch(readFileSync("components/shared/site-command-palette.tsx", "utf8"), /#bookshelf/);
   });
 });

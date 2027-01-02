@@ -1,0 +1,81 @@
+/* Phones let the shelf bleed to the screen edges, so turned books are not cut
+   off at the text column. */
+@media (width <= 820px) {
+  .shelf.shelf {
+    width: auto;
+    margin-inline: -18px;
+  }
+}
+
+.bookmarks {
+  container-type: inline-size;
+}
+
+.bookmark {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: baseline;
+  column-gap: 10px;
+  padding-block: 11px;
+  color: var(--foreground);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+/* Dotted leaders keep each title connected to its source on wide shelves. */
+.bookmark::before {
+  content: "";
+  grid-area: 1 / 2;
+  align-self: center;
+  height: 2px;
+  background: radial-gradient(circle, var(--muted-foreground) 0.75px, transparent 1px)
+    left center / 6px 2px repeat-x;
+  opacity: 0.35;
+}
+
+.domain,
+.bookmark svg {
+  color: var(--muted-foreground);
+}
+
+.domain {
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.bookmark svg {
+  align-self: center;
+}
+
+.bookmark:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.bookmark:is(:hover, :focus-visible) .title {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.bookmark:is(:hover, :focus-visible) svg {
+  color: var(--foreground);
+}
+
+@container (width < 500px) {
+  .bookmark {
+    grid-template-columns: 1fr auto;
+    row-gap: 2px;
+    font-size: 16px;
+    text-wrap: balance;
+  }
+
+  .bookmark::before {
+    content: none;
+  }
+
+  .bookmark svg {
+    grid-area: 1 / 2 / 3;
+  }
+}

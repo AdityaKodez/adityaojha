@@ -107,7 +107,7 @@ export const siteConfig: PortfolioConfig = {
         priority: 0.6,
       },
       {
-        url: `${siteUrl}/books`,
+        url: `${siteUrl}/library`,
         changeFrequency: "monthly",
         priority: 0.6,
       },

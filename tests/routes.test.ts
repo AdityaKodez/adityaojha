@@ -7,6 +7,7 @@ import sitemap from "@/app/sitemap";
 import { openGraphConfig } from "@/config/opengraph";
 import { siteUrl } from "@/config/registry";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/llms";
+import nextConfig from "@/next.config";
 
 const ROOT = process.cwd();
 
@@ -14,43 +15,51 @@ function read(rel: string): string {
   return readFileSync(path.join(ROOT, rel), "utf-8");
 }
 
-describe("the /books route entries", () => {
-  it("sitemap() includes the books page", () => {
+describe("the /library route entries", () => {
+  it("sitemap() includes the library page", () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.ok(urls.includes(`${siteUrl}/books`), "sitemap missing /books");
+    assert.ok(urls.includes(`${siteUrl}/library`), "sitemap missing /library");
   });
 
-  it("llms.txt links to the books page", () => {
+  it("permanently redirects the old /books address", async () => {
+    const redirects = await nextConfig.redirects?.();
+    assert.deepEqual(redirects, [
+      { source: "/books", destination: "/library", permanent: true },
+    ]);
+  });
+
+  it("llms.txt links to the library page", () => {
     const indexTxt = buildLlmsTxt();
     assert.ok(
-      indexTxt.includes(`${siteUrl}/books`),
-      "llms.txt missing the Books link",
+      indexTxt.includes(`${siteUrl}/library`),
+      "llms.txt missing the Library link",
     );
-    assert.match(indexTxt, /\[Books\]/);
+    assert.match(indexTxt, /\[Library\]/);
   });
 
-  it("llms-full.txt lists the books page", async () => {
+  it("llms-full.txt lists the library page and its bookmarks", async () => {
     const fullTxt = await buildLlmsFullTxt();
     assert.ok(
-      fullTxt.includes(`${siteUrl}/books`),
-      "llms-full.txt missing the Books entry",
+      fullTxt.includes(`${siteUrl}/library`),
+      "llms-full.txt missing the Library entry",
     );
+    assert.match(fullTxt, /\[Attention Is All You Need\]\(https:\/\/arxiv\.org/);
   });
 
-  it("openGraphConfig carries a books entry with a title and description", () => {
-    const books = openGraphConfig.routes.books;
-    assert.ok(books, "openGraphConfig.routes.books is missing");
-    assert.equal(typeof books.title, "string");
-    assert.ok(books.title.length > 0);
-    assert.equal(typeof books.description, "string");
-    assert.ok(books.description.length > 0);
+  it("openGraphConfig carries a library entry with a title and description", () => {
+    const library = openGraphConfig.routes.library;
+    assert.ok(library, "openGraphConfig.routes.library is missing");
+    assert.equal(typeof library.title, "string");
+    assert.ok(library.title.length > 0);
+    assert.equal(typeof library.description, "string");
+    assert.ok(library.description.length > 0);
   });
 
-  it("ships a books share image route", () => {
-    const source = read("app/books/opengraph-image.tsx");
+  it("ships a library share image route", () => {
+    const source = read("app/library/opengraph-image.tsx");
     assert.match(
       source,
-      /renderOgCard\(openGraphConfig\.routes\.books\.title\)/,
+      /renderOgCard\(\s*openGraphConfig\.routes\.library\.title,\s*openGraphConfig\.routes\.library\.description,?\s*\)/,
     );
   });
 
@@ -65,8 +74,8 @@ describe("the /books route entries", () => {
     const card = read("lib/og/card.tsx");
     assert.match(card, /Figtree/);
     assert.match(card, /<AoLogo /);
-    assert.equal(openGraphConfig.colors.foreground, "rgb(255, 255, 255)");
-    assert.equal(openGraphConfig.colors.background, "rgb(0, 0, 0)");
+    assert.equal(openGraphConfig.colors.foreground, "rgb(0, 0, 0)");
+    assert.equal(openGraphConfig.colors.background, "rgb(255, 255, 255)");
     assert.equal(
       card.includes("public/favicon.svg"),
       false,

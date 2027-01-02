@@ -74,13 +74,13 @@ There is no typecheck script; run `npx tsc --noEmit` directly.
 ## 5. Directory map
 
 - `app/` owns routes, page metadata, share images, API handlers, and global styles.
-- `components/frame/` contains SiteFrame, the sticky letter, supporters, the Stretch navbar and the sleeping face. Work has a dedicated component directory; /books renders the published Bookshelf from `components/ui/`.
+- `components/frame/` contains SiteFrame, the sticky letter, supporters, the Stretch navbar and the sleeping face. Work has a dedicated component directory; /library renders the published Bookshelf from `components/ui/`, followed by bookmarks.
 - `components/showcase/` owns the catalog, preview, installation controls and documentation UI. Published files live at the paths in registry.json.
 - `lib/` contains server data, Markdown and registry helpers. Keep private design files in gitignored plans/.
 
 ## 6. Data layer
 
-Use typed config in config/ for content. Site metadata and the longer About text live in site.ts. Letter copy, affiliations and social links live in letter.ts. Use navigation.ts for tabs, projects.ts and paintings.ts for Work, books.ts for Books, testimonials.ts for quotes, and components.ts and playground.ts for demos. Shared types live in types.ts. Skills and experience remain available in text exports.
+Use typed config in config/ for content. Site metadata and the longer About text live in site.ts. Letter copy, affiliations and social links live in letter.ts. Use navigation.ts for tabs, projects.ts and paintings.ts for Work, books.ts and bookmarks.ts for Library, testimonials.ts for quotes, and components.ts and playground.ts for demos. Shared types live in types.ts. Skills and experience remain available in text exports.
 
 ## 7. Content
 
@@ -88,7 +88,7 @@ Keep service offers, pricing for development and hiring calls out of all pages, 
 
 ## 8. Routes and sponsors
 
-Work lives at /, Components at /components, Kind words at /testimonials and Books at /books. Projects open /project/[id] first. Keep /#projects and /#sponsors working.
+Work lives at /, Components at /components, Kind words at /testimonials and Library at /library. /books redirects permanently to /library. Projects open /project/[id] first. Keep /#projects and /#sponsors working.
 All enabled supporters appear on /, /components, /testimonials and /sponsor. Preserve referral parameters, analytics and paid seat indices. Add manual supporters in config/sponsors.ts without a seat. The webhook and claim flow own sponsors.generated.json. Checkout uses a button that navigates to /api/sponsor-checkout. Never link to API routes in crawlable anchors or the sitemap.
 
 ## 9. Design system
@@ -97,7 +97,7 @@ Use semantic tokens for paper, ink, muted surfaces and secondary text. Pictures 
 Use SiteFrame with the home variant for Work and component variant with staticData for component details. The letter stays on the left above 820px, or above 1280px for component details. On narrower screens the home letter comes first and inner pages place details below the content. Standalone error, claim and 404 pages use SiteNavbar directly.
 Keep the ao navbar, D theme shortcut, and the page-colour sleeping face. Respect reduced motion and keep navigation available without JavaScript.
 Discord presence from `/api/discord-status` drives two spots through one shared poll in `components/frame/use-discord-presence.ts`: a live sentence after "I'm most active on X." and the sleeping face, awake when online or busy, drowsy when idle, asleep when offline. The sentence shows only activity names plus song and artist, never editor details.
-Motion stays light: CSS only, opacity and translate, 0.5s or less, eased with `--motion-ease-standard`. `SiteFrame` fades its page content in on every route mount, and `.scroll-rise` (in `globals.css`) lifts cards in as they enter the viewport, using a scroll timeline where the browser supports it. Home staggers instead of fading as one block: the letter arrives line by line (`frame.module.css`), then the first work cards follow, each plate a step before its caption (`project-grid.module.css`). The one exception is the signature on home, which the pen writes stroke by stroke through SVG masks (`components/landing/signature.module.css`): it starts at 0.4s, finishes at about 2.6s, and is simply shown with reduced motion. Keep every entrance delay under 0.7s. All of it sits inside `prefers-reduced-motion: no-preference`. Keep the navbar outside any animated wrapper so its sticky and fixed positioning never meets a transformed ancestor. The hiker scene remains on the 404. Share cards are light: black ink on white, Aditya’s name in Quicksand, the ao logo, the title in Figtree Medium and a Figtree Light description (`lib/og/card.tsx`). The home card is only the large ao logo, black on white, as a static image in `public/images/og/home.png`.
+Motion stays light: CSS only, opacity and translate, 0.5s or less, eased with `--motion-ease-standard`. The Bookshelf is the one 3D surface: CSS `preserve-3d` boxes that translate and rotate when a book opens, within the same 0.5s. `SiteFrame` fades its page content in on every route mount, and `.scroll-rise` (in `globals.css`) lifts cards in as they enter the viewport, using a scroll timeline where the browser supports it. Home staggers instead of fading as one block: the letter arrives line by line (`frame.module.css`), then the first work cards follow, each plate a step before its caption (`project-grid.module.css`). The one timing exception is the signature on home, which the pen writes stroke by stroke through SVG masks (`components/landing/signature.module.css`): it starts at 0.4s, finishes at about 2.6s, and is simply shown with reduced motion. Keep every entrance delay under 0.7s. All of it sits inside `prefers-reduced-motion: no-preference`. Keep the navbar outside any animated wrapper so its sticky and fixed positioning never meets a transformed ancestor. The hiker scene remains on the 404. Share cards are light: black ink on white, Aditya’s name in Quicksand, the ao logo, the title in Figtree Medium and a Figtree Light description (`lib/og/card.tsx`). The home card is only the large ao logo, black on white, as a static image in `public/images/og/home.png`.
 
 ## 10. Borders
 
@@ -257,7 +257,7 @@ Rules:
 
 ## 16. Environment
 
-The /books page and the published bookshelf demo render the same Bookshelf from config/books.ts. Keep the reusable shelf self-contained and preserve its cover and spine assets.
+The /library page and the published bookshelf demo render the same Bookshelf from config/books.ts. Keep the reusable shelf self-contained and preserve its cover and spine assets.
 
 | Variable | Used by | Behaviour when missing |
 | --- | --- | --- |

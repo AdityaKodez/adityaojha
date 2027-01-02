@@ -21,10 +21,10 @@ export const openGraphConfig = {
       description:
         "Support independent work with $5, paid once. Your name, link, and logo stay in the supporter list for good.",
     },
-    books: {
-      title: "Books",
+    library: {
+      title: "Library",
       description:
-        "Ten books Aditya keeps coming back to, from habits and power to philosophy and money.",
+        "The books and bookmarks Aditya keeps coming back to, from habits and power to computer science and money.",
     },
   },
 };

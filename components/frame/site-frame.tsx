@@ -26,20 +26,15 @@ export type SiteFrameVariant = "home" | "page" | "component";
  * pages stay fully static. Exactly one copy of the letter is visible and
  * reachable at a time: the sticky one on wide layouts, the inline details
  * below the switch point.
- *
- * `fit` lets a short page end with its content: the letter stops stretching
- * to the window height, so no empty band opens above the sleeping face.
  */
 export async function SiteFrame({
   children,
   variant = "page",
   staticData,
-  fit,
 }: {
   children: ReactNode;
   variant?: SiteFrameVariant;
   staticData?: boolean;
-  fit?: boolean;
 }) {
   const data = await getLetterData({
     staticData: variant === "component" || staticData,
@@ -55,12 +50,7 @@ export async function SiteFrame({
   return (
     <>
       <div
-        className={cn(
-          styles.wrap,
-          home && styles.home,
-          fit && styles.fit,
-          switchClass,
-        )}
+        className={cn(styles.wrap, home && styles.home, switchClass)}
       >
         <Letter data={data} home={home} />
         <div className={styles.content}>

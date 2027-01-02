@@ -42,7 +42,7 @@ const destinations: Record<string, Pick<CommandPaletteItem, "icon" | "keywords">
   work: { icon: <AoLogo size={12} />, keywords: ["home", "projects", "portfolio"] },
   components: { icon: <Layers />, keywords: ["registry", "catalog", "showcase"] },
   "kind-words": { icon: <MessageSquareQuote />, keywords: ["testimonials", "feedback", "quotes"] },
-  books: { icon: <BookmarkCheckIcon />, keywords: ["bookshelf", "reading", "library"] },
+  library: { icon: <BookmarkCheckIcon />, keywords: ["books", "bookshelf", "bookmarks", "reading"] },
 };
 
 const faviconByProject = new Map(Object.entries(projectFavicons));

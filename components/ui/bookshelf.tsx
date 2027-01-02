@@ -1,43 +1,26 @@
 "use client";
 
-import { LazyMotion, m, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { cn } from "@/lib/utils";
-import { reveal, revealDelay } from "@/lib/motion";
 import styles from "./bookshelf.module.css";
 
-// Load layout-projection features only once the bookshelf approaches the
-// viewport or is interacted with, so below-the-fold shelves do not download
-// domMax or force layout reads during initial page load.
-type DomMaxBundle = typeof import("motion/react").domMax;
-let domMaxPromise: Promise<DomMaxBundle> | null = null;
-const domMaxWaiters = new Set<(bundle: DomMaxBundle) => void>();
+/* Layout values are in spine pixels, before the shelf is scaled to fit. */
+const BOOK_GAP = 1.5;
+const OPEN_GAP = 34;
+const EDGE_ROOM = 24;
+const MIN_SCALE = 0.8;
+const MAX_SCALE = 1.3;
 
-function triggerDomMaxLoad() {
-  if (!domMaxPromise) {
-    domMaxPromise = import("motion/react").then((mod) => mod.domMax);
-  }
-  if (domMaxWaiters.size > 0) {
-    domMaxPromise.then((bundle) => {
-      for (const resolve of domMaxWaiters) resolve(bundle);
-      domMaxWaiters.clear();
-    });
-  }
-}
-
-const loadDomMax = () =>
-  domMaxPromise ??
-  new Promise<DomMaxBundle>((resolve) => {
-    domMaxWaiters.add(resolve);
-  });
-
-const TRANSITION = { duration: 0.38, ease: [0.22, 1, 0.36, 1] as const };
-const LIFT_TRANSITION = {
-  type: "spring",
-  stiffness: 340,
-  damping: 25,
-  mass: 0.7,
-} as const;
+const SWIPE_DISTANCE = 40;
+const WHEEL_DISTANCE = 60;
+const WHEEL_PAUSE_MS = 350;
 
 export interface BookshelfBook {
   id: string;
@@ -70,17 +53,56 @@ export interface BookshelfProps {
   className?: string;
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function getCoverWidth(book: BookshelfBook) {
+  return book.spine.height * (book.cover.width / book.cover.height);
+}
+
+/** Places every spine in a row, leaving room around the open cover. */
+function layoutBooks(books: readonly BookshelfBook[], activeId: string | null) {
+  let cursor = 0;
+  const placed = books.map((book, index) => {
+    const open = book.id === activeId;
+    if (index > 0) {
+      cursor += open || books[index - 1].id === activeId ? OPEN_GAP : BOOK_GAP;
+    }
+    const x = cursor;
+    const coverWidth = getCoverWidth(book);
+    const footprint = open ? coverWidth : book.spine.width;
+    cursor += footprint;
+    return { book, open, x, coverWidth, footprint };
+  });
+  return { placed, rowWidth: cursor };
+}
+
+/** The widest the row can get, so the scale holds still between books. */
+function getWidestRow(books: readonly BookshelfBook[]) {
+  const closed =
+    books.reduce((total, book) => total + book.spine.width, 0) +
+    BOOK_GAP * Math.max(0, books.length - 1);
+  const opening = Math.max(
+    0,
+    ...books.map((book) => getCoverWidth(book) - book.spine.width),
+  );
+  return closed + opening + 2 * (OPEN_GAP - BOOK_GAP) + EDGE_ROOM;
+}
+
 function BookCover({
   book,
+  open,
   unavailableMessage,
 }: {
   book: BookshelfBook;
+  open: boolean;
   unavailableMessage: string;
 }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className={styles.cover}>
+    <span className={cn(styles.face, styles.cover)}>
       {failed ? (
         <span className={styles.fallback}>
           <span>{book.title}</span>
@@ -95,9 +117,9 @@ function BookCover({
           width={book.cover.width}
           height={book.cover.height}
           alt={book.cover.alt}
-          loading="lazy"
+          loading={open ? "eager" : "lazy"}
           decoding="async"
-          className={styles.coverImage}
+          className={styles.image}
           onError={() => setFailed(true)}
         />
       )}
@@ -118,68 +140,137 @@ export function Bookshelf({
   detailsHint = "Pick a spine to open a book.",
   className,
 }: BookshelfProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(() =>
-    books.some((book) => book.id === defaultBookId) ? defaultBookId : null,
-  );
-  const activeId = books.some((book) => book.id === selectedId)
-    ? selectedId
-    : null;
-  const activeBook = books.find((book) => book.id === activeId) ?? null;
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [nearViewport, setNearViewport] = useState(false);
+  const [shelf, setShelf] = useState(() => {
+    const initial = books.some((book) => book.id === defaultBookId)
+      ? defaultBookId
+      : null;
+    return { selected: initial, anchor: initial };
+  });
+  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
+  const [ready, setReady] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const rail = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const instant = reduceMotion !== false;
-  const transition = instant ? { duration: 0 } : TRANSITION;
-  const lift = Number.isFinite(liftAmount)
-    ? Math.min(20, Math.max(0, liftAmount))
-    : 10;
+  const viewport = useRef<HTMLDivElement>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+
+  const empty = books.length === 0;
+  const activeBook = books.find((book) => book.id === shelf.selected) ?? null;
+  const lift = Number.isFinite(liftAmount) ? clamp(liftAmount, 0, 20) : 10;
+
+  const { placed, rowWidth } = layoutBooks(books, activeBook?.id ?? null);
+  const tallest = Math.max(0, ...books.map((book) => book.spine.height));
+  const scale =
+    viewportWidth === null
+      ? null
+      : clamp(viewportWidth / getWidestRow(books), MIN_SCALE, MAX_SCALE);
+
+  // A row wider than its container slides to keep the current book in view.
+  let shift = 0;
+  if (scale !== null && viewportWidth !== null) {
+    const overflow = viewportWidth - rowWidth * scale;
+    const focus =
+      placed.find((item) => item.book.id === shelf.anchor) ?? placed[0];
+    if (overflow < 0 && focus) {
+      const center = (focus.x + focus.footprint / 2) * scale;
+      shift = clamp(viewportWidth / 2 - center, overflow, 0);
+    }
+  }
+
+  const step = useCallback(
+    (delta: number) => {
+      setShelf((current) => {
+        const from = books.findIndex(
+          (book) => book.id === (current.selected ?? current.anchor),
+        );
+        const next = from < 0 ? 0 : clamp(from + delta, 0, books.length - 1);
+        const id = books[next]?.id ?? null;
+        return { selected: id, anchor: id };
+      });
+    },
+    [books],
+  );
+
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    let frame = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      setViewportWidth(entry.contentRect.width);
+      // Transitions start only after the first fitted frame has painted.
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        frame = window.requestAnimationFrame(() => setReady(true));
+      });
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [empty]);
+
+  // Sideways scrolling turns the shelf. Vertical scrolling stays with the page.
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    let travelled = 0;
+    let pausedUntil = 0;
+    function onWheel(event: WheelEvent) {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      if (event.timeStamp < pausedUntil) return;
+      travelled += event.deltaX;
+      if (Math.abs(travelled) < WHEEL_DISTANCE) return;
+      step(Math.sign(travelled));
+      travelled = 0;
+      pausedUntil = event.timeStamp + WHEEL_PAUSE_MS;
+    }
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [step, empty]);
 
   useEffect(() => {
     const node = root.current;
-    if (!node) return;
-    if (typeof IntersectionObserver === "undefined") {
-      triggerDomMaxLoad();
-      const id = window.requestAnimationFrame(() => setNearViewport(true));
-      return () => window.cancelAnimationFrame(id);
+    if (!node || !revealOnScroll) return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      return;
     }
+    if (node.getBoundingClientRect().top < window.innerHeight) return;
+    node.dataset.shelfReveal = "pending";
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNearViewport(true);
-          triggerDomMaxLoad();
-          observer.disconnect();
-        }
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        node.dataset.shelfReveal = "done";
+        observer.disconnect();
       },
-      { rootMargin: "450px 0px" },
+      { rootMargin: "0px 0px -120px 0px" },
     );
     observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      delete node.dataset.shelfReveal;
+    };
+  }, [revealOnScroll, empty]);
 
   useEffect(() => {
-    function dismissOutside(event: PointerEvent) {
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        root.current?.contains(target) &&
-        target.closest("[data-bookshelf-book]")
-      ) {
-        return;
-      }
-      // The header floats over the page; pressing its controls (theme,
-      // search, GitHub, menu) must not close an open book.
-      if (target instanceof Element && target.closest("header")) {
-        return;
-      }
-      setSelectedId(null);
+    function close() {
+      setShelf((current) => ({ ...current, selected: null }));
     }
 
-    function dismissOnEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setSelectedId(null);
-      setHoveredId(null);
+    function dismissOutside(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element) {
+        // Presses inside the shelf pick books or start a swipe.
+        if (viewport.current?.contains(target)) return;
+        // The header floats over the page; pressing its controls (theme,
+        // search, GitHub, menu) must not close an open book.
+        if (target.closest("header")) return;
+      }
+      close();
+    }
+
+    function dismissOnEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") close();
     }
 
     document.addEventListener("pointerdown", dismissOutside);
@@ -190,28 +281,26 @@ export function Bookshelf({
     };
   }, []);
 
-  useEffect(() => {
-    if (!activeId || !nearViewport) return;
-    const frameId = window.requestAnimationFrame(() => {
-      const book = root.current?.querySelector<HTMLElement>(
-        `[data-bookshelf-book="${CSS.escape(activeId)}"]`,
-      );
-      const position = book?.parentElement;
-      const railElement = rail.current;
-      if (!position || !railElement) return;
-      const max = railElement.scrollWidth - railElement.clientWidth;
-      const centered =
-        position.offsetLeft -
-        (railElement.clientWidth - position.offsetWidth) / 2;
-      const next = Math.max(0, Math.min(max, centered));
-      if (Math.abs(next - railElement.scrollLeft) > 1) {
-        railElement.scrollLeft = next;
-      }
-    });
-    return () => window.cancelAnimationFrame(frameId);
-  }, [activeId, books, nearViewport]);
+  function moveWithKeys(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const targets: Record<string, number> = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: books.length - 1,
+    };
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    const next = clamp(targets[event.key], 0, books.length - 1);
+    setShelf({ selected: books[next].id, anchor: books[next].id });
+    root.current
+      ?.querySelectorAll<HTMLButtonElement>("[data-bookshelf-book]")
+      [next]?.focus({ preventScroll: true });
+  }
 
-  if (books.length === 0) {
+  if (empty) {
     return (
       <div
         role="group"
@@ -226,106 +315,95 @@ export function Bookshelf({
   }
 
   return (
-    <LazyMotion features={loadDomMax}>
     <div
       ref={root}
       role="group"
       aria-label={label}
       className={cn(styles.shelf, className)}
       data-align={align}
-      onPointerEnter={triggerDomMaxLoad}
-      onFocusCapture={triggerDomMaxLoad}
+      data-ready={ready}
+      style={
+        {
+          ...(scale !== null && { "--book-scale": scale }),
+          "--lift": `${lift}px`,
+        } as CSSProperties
+      }
     >
-      <noscript>
-        <style>{`.${styles.reveal} { opacity: 1 !important; transform: none !important; }`}</style>
-      </noscript>
-      <div ref={rail} className={styles.rail}>
-        <div className={styles.books}>
-          {books.map((book, index) => {
-            const active = activeId === book.id;
-            const bookStyle = {
-              "--book-height": `${book.spine.height}px`,
-              "--spine-width": `${book.spine.width}px`,
-              "--cover-ratio": book.cover.width / book.cover.height,
-            } as CSSProperties;
-
-            return (
-              <m.div
+      <div
+        ref={viewport}
+        className={styles.viewport}
+        onPointerDown={(event) => {
+          swiped.current = false;
+          swipeStart.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerUp={(event) => {
+          const start = swipeStart.current;
+          swipeStart.current = null;
+          if (!start) return;
+          const x = event.clientX - start.x;
+          const y = event.clientY - start.y;
+          if (Math.abs(x) < SWIPE_DISTANCE || Math.abs(x) < Math.abs(y)) return;
+          swiped.current = true;
+          step(x < 0 ? 1 : -1);
+        }}
+        onPointerCancel={() => {
+          swipeStart.current = null;
+        }}
+        onClickCapture={(event) => {
+          // The click that ends a swipe must not also toggle a book.
+          if (!swiped.current) return;
+          swiped.current = false;
+          event.stopPropagation();
+        }}
+      >
+        <div className={styles.stage}>
+          <div
+            className={styles.books}
+            style={
+              {
+                "--row": rowWidth,
+                "--tallest": tallest,
+                "--shift": `${shift}px`,
+              } as CSSProperties
+            }
+          >
+            {placed.map(({ book, open, x, coverWidth }, index) => (
+              <div
                 key={book.id}
-                className={styles.reveal}
-                {...(revealOnScroll && !reduceMotion
-                  ? reveal({
-                      y: 28,
-                      delay: revealDelay(index, 0.06, 0.36),
-                      margin: "0px 0px -120px 0px",
-                      amount: 0.3,
-                    })
-                  : { initial: false })}
+                className={styles.slot}
+                data-open={open}
+                style={
+                  {
+                    "--x": x,
+                    "--w": book.spine.width,
+                    "--h": book.spine.height,
+                    "--c": coverWidth,
+                    "--binding": `url(${JSON.stringify(book.spine.src)})`,
+                  } as CSSProperties
+                }
               >
-                <m.button
+                <button
                   type="button"
-                  layout="position"
-                  layoutDependency={activeId}
-                  transition={transition}
                   data-bookshelf-book={book.id}
-                  data-open={active}
-                  className={styles.book}
-                  style={bookStyle}
+                  className={styles.hit}
                   aria-label={`${book.title}, by ${book.author}`}
-                  aria-pressed={active}
-                  onPointerEnter={(event) => {
-                    if (
-                      event.pointerType === "mouse" &&
-                      window.matchMedia("(hover: hover) and (pointer: fine)")
-                        .matches
-                    ) {
-                      setHoveredId(book.id);
-                    }
-                  }}
-                  onPointerLeave={() => setHoveredId(null)}
+                  aria-pressed={open}
                   onClick={() =>
-                    setSelectedId((current) =>
-                      current === book.id ? null : book.id,
-                    )
+                    setShelf({
+                      selected: open ? null : book.id,
+                      anchor: book.id,
+                    })
                   }
-                >
-                  <m.span
-                    className={styles.artwork}
-                    initial={false}
-                    animate={{
-                      y:
-                        !instant && !active && hoveredId === book.id
-                          ? -lift
-                          : 0,
-                    }}
-                    transition={
-                      instant
-                        ? { duration: 0 }
-                        : active
-                          ? TRANSITION
-                          : LIFT_TRANSITION
-                    }
-                  >
-                    <m.span
-                      className={styles.volume}
-                      initial={false}
-                      animate={{ opacity: active ? 1 : 0 }}
-                      transition={{ duration: instant ? 0 : 0.18 }}
-                      aria-hidden="true"
-                    >
-                      <BookCover
-                        key={book.cover.src}
-                        book={book}
-                        unavailableMessage={coverUnavailableMessage}
-                      />
-                    </m.span>
-                    <m.span
-                      className={styles.spine}
-                      initial={false}
-                      animate={{ opacity: active ? 0 : 1 }}
-                      transition={{ duration: instant ? 0 : 0.18 }}
-                      aria-hidden="true"
-                    >
+                  onFocus={(event) => {
+                    if (!event.currentTarget.matches(":focus-visible")) return;
+                    setShelf((current) => ({ ...current, anchor: book.id }));
+                  }}
+                  onKeyDown={(event) => moveWithKeys(event, index)}
+                />
+                <span className={styles.shadow} aria-hidden="true" />
+                <span className={styles.pull} aria-hidden="true">
+                  <span className={styles.box}>
+                    <span className={cn(styles.face, styles.spine)}>
                       {/* Artwork uses the supplied URL without a framework image loader. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -335,33 +413,40 @@ export function Bookshelf({
                         height={book.spine.height}
                         loading="lazy"
                         decoding="async"
-                        className={styles.spineImage}
+                        className={styles.image}
                       />
-                    </m.span>
-                  </m.span>
-                </m.button>
-              </m.div>
-            );
-          })}
+                    </span>
+                    <BookCover
+                      key={book.cover.src}
+                      book={book}
+                      open={open}
+                      unavailableMessage={coverUnavailableMessage}
+                    />
+                    <span className={cn(styles.face, styles.back)} />
+                    <span className={cn(styles.face, styles.top)} />
+                    <span className={cn(styles.face, styles.edge)} />
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-      <div className={styles.baseline} aria-hidden="true" />
       {showDetails ? (
         <div className={styles.details} aria-live="polite">
           {activeBook ? (
-            <>
+            <div key={activeBook.id} className={styles.caption}>
               <p className={styles.detailsTitle}>{activeBook.title}</p>
               <p className={styles.detailsAuthor}>{activeBook.author}</p>
               {activeBook.note ? (
                 <p className={styles.detailsNote}>{activeBook.note}</p>
               ) : null}
-            </>
+            </div>
           ) : (
             <p className={styles.detailsAuthor}>{detailsHint}</p>
           )}
         </div>
       ) : null}
     </div>
-    </LazyMotion>
   );
 }

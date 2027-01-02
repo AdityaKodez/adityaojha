@@ -1,128 +1,276 @@
+/* Each book is a box: spine in front, front cover on its right side. Opening
+   one pulls it forward and turns it so the cover faces the reader. */
 .shelf {
-  --book-scale: 1;
+  --book-scale: 1.3;
+  --u: calc(var(--book-scale) * 1px);
+  --pop: 60px;
+  --turn: -80deg;
+  --ease: var(--motion-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
   margin: 0 auto;
-  padding: 8px 0 24px;
+  padding: 0 0 24px;
 }
 
-.rail {
-  position: relative;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  /* A cover opening changes the row width, so the bar would flicker for the
-     length of the animation. The shelf still scrolls by wheel, trackpad, touch,
-     and keyboard focus. */
-  scrollbar-width: none;
+.viewport {
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
 }
 
-.rail::-webkit-scrollbar {
-  display: none;
+.stage {
+  padding: 40px 0 32px;
+  perspective: 2200px;
+  perspective-origin: 50% -4%;
 }
 
 .books {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  width: max-content;
-  min-height: calc(320px * var(--book-scale));
+  position: relative;
+  width: calc(var(--row) * var(--u));
+  height: calc(var(--tallest) * var(--u));
   margin: 0 auto;
-  padding: 24px 32px 0;
+  transform: translate3d(var(--shift, 0px), 0, 0);
+  transform-style: preserve-3d;
 }
 
-.book {
-  --depth: calc(var(--spine-width) * var(--book-scale));
-  position: relative;
-  display: block;
-  flex: 0 0 auto;
-  width: calc(var(--depth) + 4px);
-  height: calc(var(--book-height) * var(--book-scale));
+.shelf[data-align="start"] .books {
+  margin: 0;
+}
+
+.slot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  transform: translate3d(calc(var(--x) * var(--u)), 0, 0);
+  transform-style: preserve-3d;
+}
+
+/* A flat target in front of the art, so presses never land on a turned face. */
+.hit {
+  position: absolute;
+  inset: 0;
   padding: 0;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition-property: none;
   outline: none;
+  transform: translateZ(1px);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.reveal {
-  flex: 0 0 auto;
+.slot[data-open="true"] .hit {
+  width: calc(var(--c) * var(--u));
+  transform: translateZ(calc(var(--pop) + 1px));
 }
 
-.book[data-open="true"] {
-  width: calc(
-    var(--book-height) * var(--book-scale) * var(--cover-ratio) + 5px
-  );
-  z-index: 1;
-}
-
-.book:focus-visible {
+.hit:focus-visible {
   outline: 2px solid var(--ring, currentColor);
   outline-offset: 5px;
-  border-radius: var(--radius-sm, 0.25rem);
+  border-radius: 2px;
 }
 
-.artwork {
+.pull,
+.box {
   position: absolute;
   inset: 0;
   display: block;
-  overflow: clip;
   pointer-events: none;
+  transform-style: preserve-3d;
 }
 
-.volume {
+.pull {
+  transform: translate3d(0, 0, calc(var(--c) * var(--u) / -2));
+}
+
+.box {
+  transform: rotateY(0deg);
+}
+
+.slot[data-open="true"] .pull {
+  transform: translate3d(
+    calc((var(--c) - var(--w)) * var(--u) / 2),
+    0,
+    calc(var(--pop) - var(--w) * var(--u) / 2)
+  );
+}
+
+.slot[data-open="true"] .box {
+  transform: rotateY(var(--turn));
+}
+
+.face {
   position: absolute;
-  inset: 0 auto 0 2px;
   display: block;
-  width: calc(var(--book-height) * var(--book-scale) * var(--cover-ratio));
-  pointer-events: none;
-}
-
-.cover,
-.spine {
-  position: absolute;
-  display: block;
-}
-
-.cover {
-  inset: 0;
   overflow: hidden;
-  background: var(--card, #fafafa);
-  border-radius: 0 calc(var(--radius-sm, 0.25rem) / 2)
-    calc(var(--radius-sm, 0.25rem) / 2) 0;
+  backface-visibility: hidden;
 }
 
-.coverImage,
-.spineImage {
+.image {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.coverImage {
+/* Only covers can crop. Keep the entire title on narrower spine scans. */
+.cover .image {
   object-fit: cover;
 }
 
 .spine {
-  inset: 0 auto 0 2px;
-  width: var(--depth);
-  overflow: hidden;
-  border-radius: calc(var(--radius-sm, 0.25rem) / 2);
-  pointer-events: none;
+  inset: 0;
+  border-radius: 7% / 0.5%;
+  transform: translateZ(calc(var(--c) * var(--u) / 2));
 }
 
-.cover::after,
+/* A fine, stationary grain keeps the printed surfaces matte. */
+.spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23paper)' d='M0 0h144v144H0z'/%3E%3C/svg%3E");
+  opacity: 0.11;
+}
+
+/* Soft daylight on the fold and a narrow shadow between bindings. */
 .spine::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--border, #d4d4d4);
-  pointer-events: none;
+  background:
+    linear-gradient(
+      rgb(255 248 229 / 0.09),
+      transparent 28% 66%,
+      rgb(30 19 10 / 0.11) 97%,
+      rgb(22 14 8 / 0.2)
+    ),
+    linear-gradient(
+      90deg,
+      rgb(19 12 6 / 0.36),
+      rgb(24 16 8 / 0.08) 4%,
+      rgb(255 252 238 / 0.12) 9%,
+      transparent 26% 68%,
+      rgb(30 17 8 / 0.07) 87%,
+      rgb(19 12 6 / 0.19) 95%,
+      rgb(19 12 6 / 0.44)
+    );
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.25);
 }
 
-.baseline {
-  margin: 0 24px;
-  height: 8px;
-  border-radius: var(--radius-lg, 0.5rem);
-  background: var(--border, #d4d4d4);
+.cover,
+.back {
+  top: 0;
+  left: calc((var(--w) - var(--c)) * var(--u) / 2);
+  width: calc(var(--c) * var(--u));
+  height: 100%;
+}
+
+.cover {
+  border-radius: 1px 3px 3px 1px;
+  background: var(--card, #fafafa);
+  transform: rotateY(90deg) translateZ(calc(var(--w) * var(--u) / 2));
+}
+
+/* The hinge crease beside the spine. */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.26),
+    rgb(255 255 255 / 0.09) 2%,
+    transparent 4%,
+    rgb(0 0 0 / 0.14) 5%,
+    rgb(255 255 255 / 0.12) 5.8%,
+    transparent 8% 98%,
+    rgb(0 0 0 / 0.08)
+  );
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+/* A closed book's cover is turned away from the light. */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(15 10 6 / 0.26), rgb(15 10 6 / 0.52));
+}
+
+.slot[data-open="true"] .cover::before {
+  opacity: 0;
+}
+
+/* The binding wraps around the paper and continues onto the back. */
+.top,
+.back {
+  background-image: var(--binding);
+  background-position: left center;
+  background-size: 4000% 100%;
+}
+
+.back {
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.24);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) * var(--u) / 2));
+}
+
+.top::after,
+.edge {
+  background:
+    linear-gradient(90deg, #84735b38, transparent 12% 88%, #84735b45),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 2px,
+      #79664612 3px,
+      transparent 4px 6px,
+      #7966460d 7px
+    ),
+    linear-gradient(#e2dbce, #f6f2e9 65%, #eae4d8 96%, #cec4b1);
+}
+
+.top {
+  top: calc(var(--c) * var(--u) / -2);
+  width: 100%;
+  height: calc(var(--c) * var(--u));
+  transform: rotateX(90deg);
+}
+
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    90deg,
+    #0004,
+    #000 2px calc(100% - 2px),
+    #0004
+  );
+}
+
+.edge {
+  inset: 2px;
+  transform: rotateY(180deg) translateZ(calc(var(--c) * var(--u) / 2 - 2px));
+}
+
+/* Contact shadow: spine wide while closed, cover wide while open. */
+.shadow {
+  position: absolute;
+  bottom: -10px;
+  left: calc((var(--w) - var(--c)) * var(--u) / 2);
+  width: calc(var(--c) * var(--u));
+  height: 22px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 18%, rgb(26 16 8 / 0.38), transparent),
+    radial-gradient(closest-side, rgb(26 16 8 / 0.21), transparent);
+  transform: translate3d(0, 0, -1px)
+    scaleX(calc(var(--w) / var(--c) * 1.9));
+}
+
+.slot[data-open="true"] .shadow {
+  transform: translate3d(
+      calc((var(--c) - var(--w)) * var(--u) / 2),
+      0,
+      calc(var(--pop) - 1px)
+    )
+    rotate(-1.7deg) scaleX(1.2);
 }
 
 .fallback {
@@ -144,25 +292,10 @@
   font-size: 10px;
 }
 
-/* Start alignment: the first spine and the shelf share the content edge, and
-   the row only keeps room for the hover lift above the tallest spine. */
-.shelf[data-align="start"] {
-  padding-top: 0;
-}
-
-.shelf[data-align="start"] .books {
-  min-height: 0;
-  margin: 0;
-  padding: 20px 0 0;
-}
-
-.shelf[data-align="start"] .baseline {
-  margin-inline: 0;
-}
-
 .details {
+  min-height: 8rem;
   max-width: 34rem;
-  padding: 20px 0 0;
+  padding: 12px 0 0;
 }
 
 .shelf[data-align="center"] .details {
@@ -194,36 +327,67 @@
   line-height: 1.6;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
-  .artwork {
-    transform: none !important;
-  }
-}
-
 @media (width < 480px) {
   .shelf {
-    --book-scale: 0.78;
-    padding-top: 28px;
+    --book-scale: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shelf[data-ready="true"] .books,
+  .shelf[data-ready="true"] .slot {
+    transition: transform 0.5s var(--ease);
   }
 
-  .books {
-    gap: 2px;
-    padding-inline: 24px;
+  /* Opening pulls the book out, then turns it. Closing runs in reverse. */
+  .shelf[data-ready="true"] .pull {
+    transition:
+      transform 0.32s var(--ease),
+      translate 0.2s var(--ease);
   }
 
-  .shelf[data-align="start"] .books {
-    padding-inline: 0;
+  .shelf[data-ready="true"] .slot[data-open="false"] .pull {
+    transition-delay: 0.18s, 0s;
   }
 
-  .baseline {
-    margin-inline: 0;
-    border-radius: var(--radius, 0.45rem);
+  .shelf[data-ready="true"] .box,
+  .shelf[data-ready="true"] .shadow {
+    transition: transform 0.4s var(--ease);
+  }
+
+  .shelf[data-ready="true"] .slot[data-open="true"] .box {
+    transition-delay: 0.1s;
+  }
+
+  .shelf[data-ready="true"] .cover::before {
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .caption {
+    animation: captionIn 0.4s var(--ease) backwards;
+  }
+
+  .shelf[data-shelf-reveal] {
+    transition:
+      opacity 0.4s var(--ease),
+      translate 0.4s var(--ease);
+  }
+
+  .shelf[data-shelf-reveal="pending"] {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .slot[data-open="false"] .hit:hover ~ .pull {
+    translate: 0 calc(var(--lift) * -1);
+  }
+}
+
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }

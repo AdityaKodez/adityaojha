@@ -59,6 +59,9 @@ const nextConfig: NextConfig = {
       "scribbles-icons",
     ],
   },
+  async redirects() {
+    return [{ source: "/books", destination: "/library", permanent: true }];
+  },
   async headers() {
     const staticAssetCache = [
       {

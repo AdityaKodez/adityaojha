@@ -21,7 +21,7 @@ export const navigationItems: SiteNavigationItem[] = [
   { id: "work", label: "Work", href: "/", order: 0 },
   { id: "components", label: "Components", href: "/components", order: 1 },
   { id: "kind-words", label: "Kind words", href: "/testimonials", order: 2 },
-  { id: "books", label: "Books", href: "/books", order: 3 },
+  { id: "library", label: "Library", href: "/library", order: 3 },
 ];
 
 /** `/project/*` belongs to the Work tab; every other tab matches its subtree. */

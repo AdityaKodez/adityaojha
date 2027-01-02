@@ -107,7 +107,7 @@ export const componentRegistry: ComponentDoc[] = [
     title: "Bookshelf",
     summary: "An interactive shelf with book spines and expanding covers.",
     description:
-      "A single-row bookshelf with spring hover lift, flat cover reveals, keyboard selection, and horizontal scrolling on narrow screens.",
+      "A 3D bookshelf in plain CSS: pick a spine and the book slides out and turns to show its cover. Works with keys, swipe and reduced motion.",
     icon: "bookshelf",
     demoPath: "app/components/[id]/demos/bookshelf-demo.tsx",
     docPath: "content/components/bookshelf.md",

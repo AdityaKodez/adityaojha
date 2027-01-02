@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { SiteFrame } from "@/components/frame/site-frame";
+import { ArrowUpRight } from "@/components/shared/site-icons";
 import { Bookshelf } from "@/components/ui/bookshelf";
+import { bookmarksConfig } from "@/config/bookmarks";
 import { bookshelfConfig, getEnabledBooks } from "@/config/books";
 import { openGraphConfig } from "@/config/opengraph";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-import styles from "./books.module.css";
+import styles from "./library.module.css";
 
-const { title, description } = openGraphConfig.routes.books;
+const { title, description } = openGraphConfig.routes.library;
 const url = siteConfig.meta.url + bookshelfConfig.href;
 
 export const metadata: Metadata = {
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export default function BooksPage() {
+export default function LibraryPage() {
   const books = getEnabledBooks();
   const jsonLd = {
     "@context": "https://schema.org",
@@ -62,7 +64,7 @@ export default function BooksPage() {
   };
 
   return (
-    <SiteFrame fit>
+    <SiteFrame>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -78,11 +80,31 @@ export default function BooksPage() {
         label={bookshelfConfig.title}
         emptyMessage={bookshelfConfig.empty}
         coverUnavailableMessage={bookshelfConfig.coverUnavailable}
-        align="start"
         showDetails
         detailsHint={bookshelfConfig.detailsHint}
         className={cn("w-full min-w-0", styles.shelf)}
       />
+      <section aria-labelledby="bookmarks-heading" className="mt-6">
+        <h2 id="bookmarks-heading" className="mb-2 text-xl font-medium">
+          {bookmarksConfig.title}
+        </h2>
+        <ul className={styles.bookmarks}>
+          {bookmarksConfig.items.map((bookmark) => (
+            <li key={bookmark.id}>
+              <a
+                href={bookmark.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.bookmark}
+              >
+                <span className={styles.title}>{bookmark.title}</span>
+                <span className={styles.domain}>{bookmark.domain}</span>
+                <ArrowUpRight size={16} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </SiteFrame>
   );
 }

@@ -185,6 +185,13 @@ export interface ExperienceItem {
   enabled?: boolean;
 }
 
+export interface Bookmark {
+  id: string;
+  title: string;
+  url: string;
+  domain: string;
+}
+
 export interface Book {
   id: string;
   title: string;

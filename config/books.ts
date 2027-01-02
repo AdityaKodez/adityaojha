@@ -3,7 +3,7 @@ import type { Book } from "@/config/types";
 export const bookshelfConfig = {
   title: "Bookshelf",
   pageHeading: "Books I keep coming back to",
-  href: "/books",
+  href: "/library",
   defaultBookId: "48-laws-of-power",
   coverUnavailable: "Cover unavailable",
   empty: "More books will find their way here.",
@@ -17,20 +17,20 @@ export const booksConfig: Book[] = [
     author: "James Clear",
     cover: {
       src: "/images/books/atomic-habits.webp",
-      width: 1045,
-      height: 1600,
+      width: 784,
+      height: 1200,
       alt: "Atomic Habits by James Clear, cream cover with dotted brown lettering",
     },
     sourceUrl:
       "https://www.penguinrandomhouse.com/books/543993/atomic-habits-by-james-clear/9780735211292/",
     coverSourceUrl:
-      "https://hermiene.net/images/books/hi-res/atomic-habits--clear_front.png",
+      "https://www.hermiene.net/images/books/hi-res/atomic-habits--clear_front.png",
     spine: {
       src: "/images/books/atomic-habits-spine.webp",
       height: 252,
-      width: 29,
+      width: 25,
       sourceUrl:
-        "https://hermiene.net/images/books/hi-res/atomic-habits--clear_spine.png",
+        "https://www.hermiene.net/images/books/hi-res/atomic-habits--clear_spine.png",
     },
     note: "Small habits, repeated daily, compound into big changes.",
     order: 0,
@@ -41,15 +41,15 @@ export const booksConfig: Book[] = [
     author: "Robert Greene",
     cover: {
       src: "/images/books/48-laws-of-power.webp",
-      width: 1124,
-      height: 1600,
+      width: 843,
+      height: 1200,
       alt: "The 48 Laws of Power by Robert Greene, red and blue cover",
     },
     sourceUrl:
       "https://www.penguinrandomhouse.com/books/330912/the-48-laws-of-power-by-robert-greene/9780140280197/",
     coverSourceUrl:
       "https://images1.penguinrandomhouse.com/cover/tif/9780140280197",
-    spine: { src: "/images/books/48-laws-of-power-spine.webp", height: 278, width: 54 },
+    spine: { src: "/images/books/48-laws-of-power-spine.webp", height: 278, width: 36 },
     note: "A study of how power is gained, kept and lost, told through history.",
     order: 1,
   },
@@ -59,15 +59,15 @@ export const booksConfig: Book[] = [
     author: "Phil Knight",
     cover: {
       src: "/images/books/shoe-dog.webp",
-      width: 1067,
-      height: 1600,
+      width: 800,
+      height: 1200,
       alt: "Shoe Dog by Phil Knight, black cover with gold lettering and a red swoosh",
     },
     sourceUrl:
       "https://www.simonandschuster.com/books/Shoe-Dog/Phil-Knight/9781501135927",
     coverSourceUrl:
       "https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781501135927/shoe-dog-9781501135927_hr.jpg",
-    spine: { src: "/images/books/shoe-dog-spine.webp", height: 260, width: 37 },
+    spine: { src: "/images/books/shoe-dog-spine.webp", height: 260, width: 32 },
     note: "The Nike founder's memoir of the messy early years of building a company.",
     order: 2,
   },
@@ -77,8 +77,8 @@ export const booksConfig: Book[] = [
     author: "Eric Jorgenson",
     cover: {
       src: "/images/books/book-of-elon.webp",
-      width: 1035,
-      height: 1600,
+      width: 776,
+      height: 1200,
       alt: "The Book of Elon by Eric Jorgenson, red cover with a sweeping white curve",
     },
     sourceUrl: "https://www.elonmuskbook.org/",
@@ -94,15 +94,15 @@ export const booksConfig: Book[] = [
     author: "Walter Isaacson",
     cover: {
       src: "/images/books/steve-jobs.webp",
-      width: 1051,
-      height: 1600,
-      alt: "Steve Jobs by Walter Isaacson, cover with a monochrome vector portrait",
+      width: 788,
+      height: 1200,
+      alt: "Steve Jobs by Walter Isaacson, cover with a black-and-white photograph of Jobs",
     },
     sourceUrl:
       "https://www.simonandschuster.com/books/Steve-Jobs/Walter-Isaacson/9781451648539",
     coverSourceUrl:
       "https://d28hgpri8am2if.cloudfront.net/book_images/cvr9781451648539_9781451648539_hr.jpg",
-    spine: { src: "/images/books/steve-jobs-spine.webp", height: 286, width: 46 },
+    spine: { src: "/images/books/steve-jobs-spine.webp", height: 286, width: 53 },
     note: "The authorised biography of Apple's co-founder and his obsession with product.",
     order: 4,
   },
@@ -119,7 +119,7 @@ export const booksConfig: Book[] = [
     sourceUrl: "https://markmanson.net/books/subtle-art",
     coverSourceUrl:
       "https://www.harpercollins.com/cdn/shop/files/9780062457714.jpg?v=1720267464&width=1400",
-    spine: { src: "/images/books/subtle-art-spine.webp", height: 242, width: 34 },
+    spine: { src: "/images/books/subtle-art-spine.webp", height: 242, width: 32 },
     note: "An argument for caring about fewer things, and choosing them well.",
     order: 5,
   },
@@ -129,9 +129,9 @@ export const booksConfig: Book[] = [
     author: "Morgan Housel",
     cover: {
       src: "/images/books/psychology-of-money.webp",
-      width: 1035,
-      height: 1600,
-      alt: "The Psychology of Money by Morgan Housel, white cover with a vector illustration of a brain made of banknotes",
+      width: 776,
+      height: 1200,
+      alt: "The Psychology of Money by Morgan Housel, white cover with a brain made of banknotes",
     },
     sourceUrl:
       "https://www.harriman-house.com/authors/morgan-housel/the-psychology-of-money/9780857197689",
@@ -147,8 +147,8 @@ export const booksConfig: Book[] = [
     author: "Marcus Aurelius",
     cover: {
       src: "/images/books/meditations.webp",
-      width: 1562,
-      height: 2401,
+      width: 781,
+      height: 1200,
       alt: "Meditations by Marcus Aurelius, black cover with a red raven and a white wing",
     },
     sourceUrl:
@@ -165,15 +165,15 @@ export const booksConfig: Book[] = [
     author: "Eliezer Yudkowsky & Nate Soares",
     cover: {
       src: "/images/books/if-anyone-builds-it.webp",
-      width: 1677,
-      height: 2600,
+      width: 774,
+      height: 1200,
       alt: "If Anyone Builds It, Everyone Dies by Eliezer Yudkowsky and Nate Soares, black cover with white type and a red glow",
     },
     sourceUrl:
       "https://www.hachettebookgroup.com/titles/eliezer-yudkowsky/if-anyone-builds-it-everyone-dies/9780316595643/",
     coverSourceUrl:
       "https://www.hbglibrary.com/wp-content/uploads/2025/12/9780316595643.jpg",
-    spine: { src: "/images/books/if-anyone-builds-it-spine.webp", height: 254, width: 35 },
+    spine: { src: "/images/books/if-anyone-builds-it-spine.webp", height: 254, width: 30 },
     note: "The case that superhuman AI built too early would end humanity.",
     order: 8,
   },

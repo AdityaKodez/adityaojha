@@ -9,6 +9,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { bookmarksConfig } from "@/config/bookmarks";
 import { getEnabledBooks } from "@/config/books";
 import { componentRegistry, getEnabledComponents } from "@/config/components";
 import { experienceConfig } from "@/config/experience";
@@ -134,12 +135,12 @@ function testimonialSummaryLines(): string[] {
   ];
 }
 
-function bookSummaryLines(): string[] {
+function librarySummaryLines(): string[] {
   const books = getEnabledBooks();
   return [
-    `- [Books](${siteUrl}/books): ${books.length} books Aditya keeps coming back to, ${books
+    `- [Library](${siteUrl}/library): ${books.length} books Aditya keeps coming back to, ${books
       .map((book) => `${oneLine(book.title)} by ${oneLine(book.author)}`)
-      .join(", ")}.`,
+      .join(", ")}. Also ${bookmarksConfig.items.length} bookmarked talks, posts and papers.`,
   ];
 }
 
@@ -179,9 +180,9 @@ export function buildLlmsTxt(): string {
     "",
     ...testimonialSummaryLines(),
     "",
-    "## Books",
+    "## Library",
     "",
-    ...bookSummaryLines(),
+    ...librarySummaryLines(),
     "",
     "## Stack",
     "",
@@ -347,13 +348,21 @@ export async function buildLlmsFullTxt(): Promise<string> {
 
   sections.push(
     "",
-    "## Books",
+    "## Library",
     "",
-    `Page: ${siteUrl}/books`,
+    `Page: ${siteUrl}/library`,
+    "",
+    "### Books",
     "",
     ...getEnabledBooks().map(
       (book) =>
         `- ${oneLine(book.title)} by ${oneLine(book.author)}: ${oneLine(book.cover.alt)}`,
+    ),
+    "",
+    "### Bookmarks",
+    "",
+    ...bookmarksConfig.items.map(
+      (bookmark) => `- [${oneLine(bookmark.title)}](${bookmark.url})`,
     ),
   );
 
