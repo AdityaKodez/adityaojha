@@ -5,6 +5,7 @@ import Peerlist from "@/public/peerlist";
 import Gmail from "@/public/stacks/gmail";
 
 import { SupportersRow } from "./supporters-row";
+import { VisitorTicker } from "./visitor-ticker";
 import styles from "./frame.module.css";
 
 const socialIcons = {
@@ -91,7 +92,7 @@ export function LetterDetails({
         })}
       </ul>
       <p className={styles.visitors}>
-        {new Intl.NumberFormat("en-US").format(visitors)} people have stopped by
+        <VisitorTicker initial={visitors} /> people have stopped by
       </p>
     </div>
   );

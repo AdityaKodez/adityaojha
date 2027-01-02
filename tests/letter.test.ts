@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
 import { visitorCountConfig } from "@/config/visitor-count";
-import { getVisitorCount } from "@/lib/visitor-count";
+import { getLiveVisitorCount, getVisitorCount } from "@/lib/visitor-count";
 
 describe("lib/github/stars", () => {
   const originalToken = process.env.GITHUB_TOKEN;
@@ -181,6 +181,7 @@ describe("lib/letter", () => {
     };
     assert.equal(await getVisitorCount(), baseline + 37);
     assert.equal(request?.method, "POST");
+    assert.equal(request?.redirect, "manual");
     assert.equal(request?.next?.revalidate, 900);
     assert.equal(request?.cache, "force-cache");
     assert.equal(
@@ -191,6 +192,25 @@ describe("lib/letter", () => {
       name: "analytics_overview",
       arguments: { projectId, from, to },
     });
+  });
+
+  it("reuses the live count for 15 seconds and keeps it after a failure", async (t) => {
+    t.mock.method(console, "error", () => {});
+    let calls = 0;
+    let status = 200;
+    globalThis.fetch = async () => {
+      calls += 1;
+      return Response.json({ result: { structuredContent: report } }, { status });
+    };
+    assert.equal(await getLiveVisitorCount(), baseline + 37);
+    assert.equal(await getLiveVisitorCount(), baseline + 37);
+    assert.equal(calls, 1);
+
+    status = 429;
+    mock.timers.tick(15_000);
+    assert.equal(await getLiveVisitorCount(), baseline + 37);
+    assert.equal(await getLiveVisitorCount(), baseline + 37);
+    assert.equal(calls, 2);
   });
 
   it("keeps the snapshot without fetching when the key is missing", async () => {

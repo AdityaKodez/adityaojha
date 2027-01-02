@@ -2,10 +2,16 @@ import "server-only";
 
 import { visitorCountConfig } from "@/config/visitor-count";
 
-export async function getVisitorCount(staticCount = false): Promise<number> {
+const LIVE_TTL_MS = 15_000;
+
+let live: { count: number | null; readAt: number } = { count: null, readAt: 0 };
+
+async function readVisitorCount(
+  caching: Pick<RequestInit, "cache" | "next">,
+): Promise<number | null> {
   const { baseline, projectId, from } = visitorCountConfig;
   const key = process.env.TRACWELL_API_KEY;
-  if (!key) return baseline;
+  if (!key) return null;
 
   // Tracwell includes both dates. All earlier days are in the snapshot.
   const to = new Date().toISOString().slice(0, 10);
@@ -14,7 +20,8 @@ export async function getVisitorCount(staticCount = false): Promise<number> {
   try {
     const response = await fetch("https://tracwell.app/mcp", {
       method: "POST",
-      redirect: "error",
+      // Workers rejects "error". "manual" also keeps the key off redirects.
+      redirect: "manual",
       headers: {
         Authorization: `Bearer ${key}`,
         Accept: "application/json, text/event-stream",
@@ -29,14 +36,13 @@ export async function getVisitorCount(staticCount = false): Promise<number> {
           arguments: { projectId, from, to },
         },
       }),
-      cache: "force-cache",
-      next: { revalidate: staticCount ? false : 900 },
+      ...caching,
       signal: AbortSignal.timeout(8000),
     });
 
     if (!response.ok) {
       console.error("Tracwell visitor request failed:", response.status);
-      return baseline;
+      return null;
     }
 
     // The MCP endpoint can return its single reply as JSON or an SSE event.
@@ -64,15 +70,36 @@ export async function getVisitorCount(staticCount = false): Promise<number> {
       !Number.isSafeInteger(baseline + visitors)
     ) {
       console.error("Tracwell returned an invalid visitor report");
-      return baseline;
+      return null;
     }
 
     return baseline + visitors;
   } catch (error) {
     console.error(
       "Tracwell visitor request failed:",
-      error instanceof Error ? error.name : "Unknown error",
+      error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error",
     );
-    return baseline;
+    return null;
   }
+}
+
+export async function getVisitorCount(staticCount = false): Promise<number> {
+  const count = await readVisitorCount({
+    cache: "force-cache",
+    next: { revalidate: staticCount ? false : 900 },
+  });
+  return count ?? visitorCountConfig.baseline;
+}
+
+/**
+ * The count for the polling endpoint, held in memory so each Worker isolate
+ * asks Tracwell about once per TTL, including after a failure. A failed read
+ * keeps the last good count. Null until one read has succeeded.
+ */
+export async function getLiveVisitorCount(): Promise<number | null> {
+  if (Date.now() - live.readAt < LIVE_TTL_MS) return live.count;
+
+  const count = await readVisitorCount({ cache: "no-store" });
+  live = { count: count ?? live.count, readAt: Date.now() };
+  return live.count;
 }

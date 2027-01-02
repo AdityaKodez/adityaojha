@@ -1,0 +1,49 @@
+.ticker {
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+.slot {
+  display: inline-block;
+  position: relative;
+  clip-path: inset(0);
+}
+
+.in {
+  display: inline-block;
+}
+
+.out {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .in {
+    animation: roll-in 0.5s var(--motion-ease-standard) both;
+  }
+
+  .out {
+    animation: roll-out 0.5s var(--motion-ease-standard) both;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+@keyframes roll-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+}

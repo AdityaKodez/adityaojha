@@ -31,8 +31,9 @@ at `/components` that doubles as a public shadcn registry. There is no runtime
 database or user auth; site content lives in typed configuration, while Next.js
 API route handlers power Dodo Payments sponsor checkout/webhook/claim flows
 (committing supporter records via the GitHub Contents API), Discord presence,
-and moderated component suggestions, and server components fetch Tracwell
-visitor stats directly.
+and moderated component suggestions. Server components fetch Tracwell visitor
+stats directly, and `/api/visitors` serves the live count that
+`components/frame/visitor-ticker.tsx` polls every 15 seconds.
 
 - Production: https://akoder.xyz
 - Repository: github.com/AdityaKodez/adityaojha
@@ -291,6 +292,8 @@ Gotchas:
   Tailwind inline the value instead of emitting the variable, so use the
   `font-mono` utility or `var(--font-geist-mono)`.
 - `plans/` is gitignored and is not part of the shipped site.
+- Workers rejects `fetch` with `redirect: "error"`, although Node accepts it.
+  Use `"manual"` and treat a non-OK response as a failure.
 
 ## 17. Definition of done
 
